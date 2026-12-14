@@ -2,9 +2,10 @@
    choreography. A background tab or an offscreen row consumes no frames. */
 const LightDemos = (() => {
   'use strict';
-  // Source start, end, representative still, painter.
+  // Source start, end, representative still, painter, optional ambient drift.
   const cues = {
     generating: [763, 824, 795, Surfaces.generating],
+    phone: [891, 929, 911, Surfaces.phone, true],
   };
 
   function mount(motion) {
@@ -17,10 +18,11 @@ const LightDemos = (() => {
       raf = 0;
       for (const item of items.values()) {
         if (!item.visible || document.hidden) continue;
-        const [start, end, still, draw] = item.cue;
+        const [start, end, still, draw, drift] = item.cue;
         if (item.last != null) item.elapsed += (now - item.last) * 0.06;
         item.last = now;
-        const frame = motion.matches ? (item.alternate ? end : still) : Math.min(end, start + item.elapsed);
+        const frame = motion.matches ? (item.alternate ? end : still) :
+          start + (drift ? item.elapsed : Math.min(end - start, item.elapsed));
         if (frame !== item.painted) {
           const {canvas, ctx} = item;
           ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -28,7 +30,7 @@ const LightDemos = (() => {
           draw(ctx, frame); ctx.restore();
           item.painted = frame;
         }
-        if (!motion.matches && frame < end) schedule();
+        if (!motion.matches && (frame < end || drift)) schedule();
       }
     }
     const observer = new IntersectionObserver(entries => {

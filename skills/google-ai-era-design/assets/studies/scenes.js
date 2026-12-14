@@ -125,17 +125,11 @@ const Studies = (() => {
         c.save(); c.translate(960,y); c.rotate((f-836)*0.066);
         star(0,0,87,gradient(-62,43,62,-43,green,yellow,red,blue)); c.restore(); return;
       }
-      const phone = f<930;
-      c.save(); c.globalAlpha = phone ? 0.48 : 1;
-      field(c,1920,1080,(f-938)*0.012,unit(f,938,985)); c.restore();
-      c.save(); c.translate(960,540);
-      if (phone) {
-        const s = 1.28-0.39*unit(f,891,929); c.scale(s,s);
-        box(0,0,502,1030,76,'#151219'); box(0,0,490,1018,74,'#050405');
-        text('Hi, Jordan',0,-159,30,white); text('What can I help with?',0,-110,28,white);
-        for (let i=0;i<30;i++) box((i%10-4.5)*45,215+Math.floor(i/10)*57,39,48,10,'#312a34');
-        box(0,408,217,48,10,'#312a34'); c.translate(0,75); c.scale(0.49,0.49);
+      if (f < 930) {
+        c.save(); c.translate(960,540); Surfaces.phone(c,f); c.restore(); return;
       }
+      field(c,1920,1080,(f-938)*0.012,unit(f,938,985));
+      c.save(); c.translate(960,540);
       const width = 941-74*unit(f,930,990);
       box(0,0,width,213,108,gradient(-width/2,0,width/2,0,'#050305','#050305','#928787','#050305','#050305'));
       box(0,0,width-2,211,106,'#050305');

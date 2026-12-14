@@ -15,3 +15,15 @@ test('the blue fill crosses before the light reaches the right cap and returns a
   for (let f = 770; f < 835; f++) assert.ok(pose(f + 1).turn >= pose(f).turn);
   assert.equal(pose(835).light, 0);
 });
+
+test('the phone pulls back while the keyboard settles and the wave keeps moving', () => {
+  const pose = S.phonePose;
+  assert.ok(pose(891).rise > 250 && pose(901).rise < 80);
+  for (let f = 891; f < 929; f++) {
+    assert.ok(pose(f + 1).zoom <= pose(f).zoom);
+    assert.ok(pose(f + 1).rise <= pose(f).rise);
+    assert.ok(pose(f + 1).phase > pose(f).phase);
+  }
+  assert.equal(pose(915).rise, 0);
+  assert.equal(pose(929).hue, 1);
+});

@@ -91,5 +91,110 @@ const Surfaces = (() => {
     c.restore();
   }
 
-  return {generating, generationPose};
+  function line(c, pts, width, color) {
+    c.beginPath();
+    for (const [x, y] of pts) c.lineTo(x, y);
+    c.lineCap = c.lineJoin = 'round'; c.lineWidth = width;
+    c.strokeStyle = color; c.stroke();
+  }
+  function microphone(c, x, y, size, color) {
+    c.save(); c.translate(x, y); c.scale(size / 40, size / 40);
+    c.strokeStyle = color; c.lineWidth = 2.8;
+    c.beginPath(); c.roundRect(-7, -19, 14, 24, 7); c.stroke();
+    c.beginPath(); c.arc(0, -2, 13, 0, Math.PI); c.stroke();
+    line(c, [[0, 11], [0, 19]], 2.8, color); c.restore();
+  }
+  function tools(c, x, y, size, color) {
+    line(c, [[x-size, y], [x+size, y]], 0.145*size, color);
+    line(c, [[x, y-size], [x, y+size]], 0.145*size, color);
+    [0.46, 0.96, 0.32].forEach((h, i) => {
+      const a = -x + (i - 1) * size * 0.62;
+      line(c, [[a,y-h*size], [a,y+h*size]], 0.16*size, color);
+    });
+  }
+
+  // Staggered rows stay registered. Moving ridges modulate both the footprint
+  // and exposure, leaving empty troughs even in the brightest part of a wave.
+  function diamonds(c, cx, cy, w, h, pitch, phase, color, depth) {
+    const bands = Array.from({length:10}, () => new Path2D());
+    const dy = pitch * 0.52;
+    for (let j = 0; j <= h/dy; j++) {
+      const v = j*dy/h;
+      const bend = Math.sin(8*v + phase) * 0.9;
+      for (let i = 0; i <= w/pitch; i++) {
+        const u = (i + 0.5*(j&1)) * pitch/w;
+        const wave = Math.sin(14*u + 8*v + bend + phase);
+        const x = cx + (u-0.5)*w + pitch * (bend + wave*0.34);
+        const y = cy + (v-0.5)*h + pitch * Math.cos(10*u - phase + wave);
+        const fold = Math.cos(16*u - 7*v + 2*wave - phase);
+        const d = clamp(depth(x, y) * (0.64 + 0.31*fold + 0.19*wave));
+        if (d < 0.085) continue;
+        spark(bands[Math.round(d*9)], x, y, pitch*(0.06 + 0.34*d));
+      }
+    }
+    c.save(); c.fillStyle = color;
+    const opacity = c.globalAlpha;
+    bands.forEach((path, i) => {
+      c.globalAlpha = opacity * (0.1 + 0.1*i); c.fill(path);
+    });
+    c.restore();
+  }
+  function phonePose(f) {
+    return {
+      zoom:sample(f, [[891,1.17], [902,1.047], [915,0.938], [929,0.88]]),
+      rise:sample(f, [[891,292], [896,162], [902,57], [909,8], [914,0]]),
+      hue:smooth(f, 895, 929), phase:(f-891)*0.092, light:smooth(f, 894, 905),
+    };
+  }
+  function keyboard(c, top) {
+    c.save(); c.translate(0, top);
+    panel(c, 0, 193, 480, 386, 30, '#0a0f1ceb');
+    function key(text, x, y, w = 41, size = 26) {
+      panel(c, x, y, w, 52, 8, '#28282c');
+      label(c, text, x, y+1, size, '#dfdde4');
+    }
+    ['qwertyuiop','asdfghjkl','zxcvbnm'].forEach((row, j) => {
+      [...row].forEach((letter, i) => key(letter, (i-(row.length-1)/2)*46, 52+j*64));
+    });
+    key('⇧',-204,180,52); key('⌫',204,180,52,22);
+    key('ABC',-176,244,109,19); key('',0,244,226); key('↵',176,244,109);
+    label(c, '☺', -177, 315, 34); microphone(c, 177, 315, 28, '#fff'); c.restore();
+  }
+  function phone(c, f) {
+    const {zoom, rise, hue, phase, light} = phonePose(f);
+    const tint = `hsl(${345-92*hue} 78% 71%)`;
+    c.save();
+    c.globalAlpha *= light * 0.53;
+    diamonds(c, 0, 60, 1150, 1030, 19, phase, tint,
+      (x, y) => clamp(1.15 - Math.abs(x)/577) * clamp(1 - Math.abs(y-62)/509));
+    c.restore();
+    c.save(); c.scale(zoom,zoom);
+    const glass = panel(c, 0, 0, 504, 1040, 78, '#060509');
+    c.strokeStyle = `hsl(${345-92*hue} 35% 23%)`; c.lineWidth = 2; c.stroke(glass);
+    c.clip(panel(c, 0, -14, 478, 984, 67, '#09090c'));
+    panel(c, 0, -474, 480, 63, 0, '#020203');
+    panel(c, 0, -473, 30, 30, 15, '#101013');
+    label(c,'9:30',-183,-473,17); label(c, '▴  ◉  ▰', 167,-473,18);
+    for (const x of [-198,198]) panel(c,x,-405,54,54,27,'#19191b');
+    label(c, '☰',-198,-404,29,'#e1dfe1'); label(c, '✎',198,-405,33,'#e1dfe1');
+    label(c, 'Hi Jordan, what’s on',0,-190,36); label(c, 'your mind?',0,-146,36);
+    const y = 44 + rise;
+    c.save(); c.globalAlpha *= light;
+    pool(c, 0, y, 506, 186, '#922969', 0.83*(1-hue));
+    pool(c, 0, y, 492, 194, '#484fb0', 0.81*hue);
+    pool(c, 171*Math.sin(phase), y-28, 262, 163, '#b053ab', 0.44);
+    diamonds(c, 0, y-20, 554, 340, 11, phase, tint,
+      (x, b) => clamp(1.2 - Math.abs(b-y+20)/141));
+    c.restore();
+    panel(c, 0, y, 438, 93, 47, '#0f070ffa');
+    pool(c, 0, y, 240, 53, '#81203e', 0.46 * (1-hue));
+    pool(c, 0, y, 240, 54, '#3c2468', 0.4*hue);
+    const g = stops(c.createLinearGradient(-135,0,63,0), ['#ffffff00','#ffffff90','#ffffff00']);
+    line(c, [[-135,y-46],[63,y-46]], 1.7, g);
+    tools(c,-176,y,11,'#f1e2ec'); label(c, 'Ask Gemini', -140,y+1,20,'#b7aab7','left');
+    microphone(c, 114, y, 23, '#f4eff9');
+    keyboard(c, y+62); c.restore();
+  }
+
+  return {generating, phone, phonePose, generationPose};
 })();
