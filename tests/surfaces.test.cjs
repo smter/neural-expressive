@@ -104,3 +104,59 @@ test('the itinerary rolls into a rounded square, recoils and resolves into four 
   assert.equal(pose(1602).percent, 43);
   for (let f=1537; f<1667; f++) assert.ok(pose(f+1).percent >= pose(f).percent);
 });
+
+const demos = runInNewContext(readFileSync(resolve(__dirname,'../light-demos.js'),'utf8') + '\nLightDemos', {Surfaces:S});
+
+test('the waiting rim continues from the filmed position without refilling the button', () => {
+  const end = S.generationPose(824);
+  for (let f=824; f<1300; f++) {
+    const a = S.generationPose(f,true), b = S.generationPose(f+120,true);
+    assert.ok(Math.abs(b.turn-a.turn-1)<1e-10);
+    assert.ok(Math.abs(b.light-a.light)<1e-10 && a.light > 0.7);
+    assert.equal(a.fill,end.fill);
+  }
+  assert.equal(S.generationPose(824,true).turn,end.turn);
+});
+
+test('ambient light stays out of the label and does not replay an entrance', () => {
+  for (let t=64; t<1400; t++) {
+    const pose = key => demos.sample(key,t,false,false).frame;
+    assert.equal(S.phonePose(pose('phone')).rise,0);
+    assert.equal(S.dockPose(pose('dock')).width,804);
+    assert.ok(S.packingPose(pose('packing')).rows.every(a=>a===1));
+    assert.equal(S.clockPose(pose('clock')).zoom,1.14);
+    assert.equal(S.createPose(pose('create')).width,456);
+  }
+});
+
+test('sustained demonstrations ease through the seam, hold on alternate ticks and respect reduced motion', () => {
+  for (const key of ['generating','phone','create','clock','packing','focus','pulse','dock','task']) {
+    const values = Array.from({length:60},(_,i)=>demos.sample(key,200+i,false,false).frame);
+    assert.equal(new Set(values).size<=31,true);
+    assert.ok(new Set(values).size>1);
+    assert.equal(demos.sample(key,10,true,false).frame,demos.sample(key,500,true,false).frame);
+    assert.equal(demos.sample(key,500,true,true).running,false);
+  }
+  for (const key of ['focus','pulse']) {
+    const last = key === 'focus' ? 65 : 64;
+    const frame = t => demos.sample(key,last+t,false,false).frame;
+    assert.equal(frame(0),frame(320));
+    assert.ok(Math.abs(frame(318)-frame(320))<0.05);
+  }
+});
+
+test('the watch settles and the itinerary reaches a stable result without winding backwards', () => {
+  assert.equal(demos.sample('watch',33).running,false);
+  let previous = 0;
+  for (let t=0; t<400; t++) {
+    const {frame,running} = demos.sample('plan',t);
+    const {percent,finish} = S.planPose(frame);
+    assert.ok(percent>=previous && percent<=100);
+    previous = percent;
+    if (t>=259) {
+      assert.equal(percent,100);
+      assert.equal(finish,1);
+      assert.equal(running,false);
+    }
+  }
+});

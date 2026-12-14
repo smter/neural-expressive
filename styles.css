@@ -696,6 +696,32 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 @media (max-width: 680px) {
   .light-scene .light-plan { width: 89%; padding-block: 10% 1%; margin-bottom: 2%; }
 }
+/* Keep the playback control outside each illustration and its hit area. */
+.light-plan:not(.is-ready) .plan-ready, .light-plan.is-ready .plan-working { display: none; }
+.light-story .story-intro { grid-template-columns: .95fr 1.05fr 44px; gap: 5%; }
+.scene-control {
+  display: grid; place-items: center; align-self: center; width: 44px; height: 44px;
+  color: #f3f6fa; border: 1px solid #ffffff36; background: #ffffff09; border-radius: 50%; padding: 0;
+}
+.scene-control:is(:hover,:focus-visible) { background: #ffffff24; }
+.scene-control:focus-visible { outline: 2px solid #a4d7ff; outline-offset: 3px; }
+.scene-control::before { content: ""; width: 13px; height: 15px; background: linear-gradient(to right,currentColor 31%,transparent 31% 69%,currentColor 69%); }
+.scene-control[data-action="Play"]::before { background: currentColor; clip-path: polygon(12% 0,100% 50%,12% 100%); }
+.scene-control[data-action="Replay"]::before { width: 22px; height: 22px; background: center / contain no-repeat
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23deedff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10a8 8 0 1 1 1 7M4 4v6h6'/%3E%3C/svg%3E"); }
+@media (max-width: 760px) {
+  .light-story .story-intro { grid-template-columns: 1fr 44px; gap: 12px; align-items: center; }
+  .scene-control { grid-area: 1 / 2; }
+  .light-story .story-intro p { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-control { display: none; }
+  .light-story .story-intro { grid-template-columns: .95fr 1.05fr; }
+  .light-scene button[data-light]::after { transition: none; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .light-story .story-intro { grid-template-columns: 1fr; }
+}
 /* Light layout end */
 
 .borealis-frame {

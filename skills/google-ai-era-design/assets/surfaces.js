@@ -33,18 +33,24 @@ const Surfaces = (() => {
     c.filter = radius ? `blur(${radius * Math.hypot(a, b)}px)` : 'none';
   }
 
-  function generationPose(f) {
+  // Beyond the recorded poses, only the active light keeps moving. A
+  // raised cosine joins a held pose at zero velocity and returns to it.
+  function breathe(f, start, period) {
+    return (1 - Math.cos(tau * Math.max(0, f-start) / period)) / 2;
+  }
+  function generationPose(f, waiting = false) {
+    const tail = waiting ? Math.max(0, f-824) : 0;
     return {
       fill:sample(f, [[769,-0.48], [776,0.54], [783,1.08], [795,1.85]]),
       // Travel clockwise up the left cap, across the top and back under the text.
-      turn:sample(f, [[774,0.375], [782,0.48], [791,0.70], [798,0.88], [804,1], [810,1.18], [823,1.39], [835,1.49]]),
-      light:smooth(f, 774, 779) * (1 - smooth(f, 824, 834)),
+      turn:tail/120 + sample(f-tail, [[774,0.375], [782,0.48], [791,0.70], [798,0.88], [804,1], [810,1.18], [823,1.39], [835,1.49]]),
+      light:waiting && f >= 824 ? 1 - 0.26*breathe(f,824,120) : smooth(f, 774, 779) * (1 - smooth(f, 824, 834)),
       width:sample(f,[[763,312],[768,312],[770,382],[774,476],[780,476]]),
       zoom:sample(f,[[769,1],[774,1.034],[780,1.137],[789,1.19],[803,1.223],[824,1.235]]),
     };
   }
-  function generating(c, f) {
-    const {width:w, fill, turn, light, zoom} = generationPose(f);
+  function generating(c, f, waiting = false) {
+    const {width:w, fill, turn, light, zoom} = generationPose(f, waiting);
     const h = 140;
     c.save();
     c.scale(zoom,zoom);
@@ -226,10 +232,11 @@ const Surfaces = (() => {
     c.restore();
   }
   function createPose(f) {
+    const drift = breathe(f, 1153, 108);
     return {
       width:sample(f, [[1119,290],[1126,376],[1134,380],[1145,402],[1153,456]]),
-      bottom:smooth(f,1119,1133), top:smooth(f,1126,1146),
-      hotspot:sample(f, [[1120,0.32],[1132,-0.46],[1146,-0.17],[1153,-0.06]]),
+      bottom:smooth(f,1119,1133), top:smooth(f,1126,1146) - drift*0.22,
+      hotspot:drift*0.37 + sample(f, [[1120,0.32],[1132,-0.46],[1146,-0.17],[1153,-0.06]]),
     };
   }
   function create(c, f) {
@@ -249,7 +256,7 @@ const Surfaces = (() => {
     return {
       zoom:sample(f, [[1154,0.84],[1162,0.95],[1179,1.03],[1186,1.14]]),
       x:sample(f, [[1154,0],[1164,-9],[1171,2],[1186,3]]),
-      energy:sample(f, [[1154,0.34],[1159,0.85],[1169,1],[1180,0.74],[1186,0.78]]),
+      energy:0.22*breathe(f,1186,82) + sample(f, [[1154,0.34],[1159,0.85],[1169,1],[1180,0.74],[1186,0.78]]),
       signal:smooth(f,1154,1166),
     };
   }
@@ -297,8 +304,8 @@ const Surfaces = (() => {
     return {
       zoom:sample(f, [[1187,0.91],[1198,0.98],[1215,1.035]]),
       // Horizontal centroid of blue excess, relative to the shot centre.
-      x:sample(f, [[1187,158],[1190,120],[1194,78],[1209,66],[1212,82],[1215,158]]),
-      spread:sample(f, [[1187,0.12],[1190,0.64],[1195,0.91],[1209,1],[1215,0.36]]),
+      x:-96*breathe(f,1215,120) + sample(f, [[1187,158],[1190,120],[1194,78],[1209,66],[1212,82],[1215,158]]),
+      spread:0.59*breathe(f,1215,120) + sample(f, [[1187,0.12],[1190,0.64],[1195,0.91],[1209,1],[1215,0.36]]),
       rows:Array.from({length:8}, (_, i) => smooth(f,1189+i*1.9,1199+i*1.9)),
     };
   }
@@ -379,8 +386,8 @@ const Surfaces = (() => {
     return {
       width:sample(f, [[1415,310],[1418,562],[1424,738],[1435,791],[1470,804]]),
       top:1 - smooth(f,1415,1433),
-      floor:sample(f, [[1415,0.25],[1424,0.78],[1443,1],[1452,0.98],[1470,0.52]]),
-      inward:smooth(f,1452,1470), phase:(f-1415)*0.085,
+      floor:0.18*breathe(f,1470,78) + sample(f, [[1415,0.25],[1424,0.78],[1443,1],[1452,0.98],[1470,0.52]]),
+      inward:smooth(f,1452,1470) - 0.15*breathe(f,1470,78), phase:(f-1415)*0.085,
     };
   }
   function shortcuts(c) {
@@ -461,7 +468,7 @@ const Surfaces = (() => {
       zoom:sample(f,[[1471,0.756],[1475,0.84],[1482,0.91],[1490,0.966],[1503,1]]),
       left:sample(f,[[1471,-292],[1477,-197],[1484,-126],[1492,6],[1503,105]]),
       right:sample(f,[[1471,231],[1475,303],[1482,377],[1503,377]]),
-      hotspot:sample(f,[[1471,311],[1480,256],[1493,236],[1503,182]]),
+      hotspot:-224*breathe(f,1503,96) + sample(f,[[1471,311],[1480,256],[1493,236],[1503,182]]),
     };
   }
   function task(c, f) {
@@ -496,9 +503,19 @@ const Surfaces = (() => {
     label(c,'Preparing your trip in Expedia',-261,-140,31,'#f2fff9','left',500);
     label(c,'Searching for snowshoe guides',-261,-93,29,'#d7e3de','left');
     label(c,'in Fairbanks…',-261,-53,29,'#d7e3de','left');
-    line(c,[[-377,40],[left-26,40]],3,'#546361');
-    if (right<350) line(c,[[right+26,40],[377,40]],3,'#546361');
-    line(c,[[left,40],[right,40]],12,'#8a9c98');
+    if (f <= 1503) {
+      line(c,[[-377,40],[left-26,40]],3,'#546361');
+      if (right<350) line(c,[[right+26,40],[377,40]],3,'#546361');
+      line(c,[[left,40],[right,40]],12,'#8a9c98');
+    } else {
+      // Wrap the indeterminate segment through the left edge as it leaves.
+      const shift = (f-1503)*9 % 754;
+      line(c,[[-377,40],[377,40]],3,'#546361');
+      for (const offset of [shift-754,shift]) {
+        const x = Math.max(-377,left+offset), end = Math.min(377,right+offset);
+        if (end > x) line(c,[[x,40],[end,40]],12,'#8a9c98');
+      }
+    }
     for (const x of [-191,191]) {
       const path = panel(c,x,130,366,87,44,'#011b1b26');
       c.lineWidth = 1.5; c.strokeStyle = '#708c865e'; c.stroke(path);
@@ -549,23 +566,27 @@ const Surfaces = (() => {
   // without wrapping at the cut or the change from a square to four lobes.
   function planPose(f) {
     const small = f >= 1602;
+    // The source cuts away at 57%. This final turn and acknowledgement
+    // belong to the interactive example, never to a real progress meter.
+    const finish = smooth(f, 1762, 1796);
+    const spin = smooth(f, 1667, 1788) * tau * 1.45;
     const radius = sample(f, [[1537,162],[1540,155],[1543,152],[1545,162],[1552,168],
       [1560,163],[1572,157],[1584,152],[1595,149],[1597,143],[1599,132],[1601,126],
       [1602,94],[1603,92],[1607,97],[1614,96],[1626,94],[1667,88]]);
     const angle = sample(f, [[1543,-224],[1544,-121],[1546,5],[1548,130],[1551,170],
       [1560,117],[1566,135],[1578,150],[1595,180],[1596,188],[1597,219],[1599,332],
       [1600,458],[1601,509],[1603,678],[1606,858],[1609,1007],[1614,1057],[1622,1013],
-      [1635,1041],[1667,1080]]) * Math.PI / 180;
+      [1635,1041],[1667,1080]]) * Math.PI / 180 + spin;
     const four = sample(f, [[1543,0],[1544,6],[1546,12],[1551,16.6],[1560,13.4],
       [1577,15.2],[1595,15],[1598,8.8],[1602,2.32],[1605,9.5],[1609,13.5],[1614,12.3],
-      [1623,14.6],[1667,13.3]]);
+      [1623,14.6],[1667,13.3]]) * (1-finish);
     const oval = sample(f, [[1548,0],[1553,3.2],[1574,0],[1595,0],[1599,7.8],[1601,10.1],[1607,1.7],[1612,0]]);
     const petals = sample(f,[[1537,7.5],[1543,6.7],[1545,2.8],[1549,0]]);
-    const percent = Math.floor(sample(f,[[1537,14],[1549,17.5],[1560,20.5],[1580,25.8],[1601,31.5],[1602,43.4],[1614,46.6],[1667,57.6]]));
-    return {angle, radius, four, petals, oval, percent, small};
+    const percent = Math.floor(sample(f,[[1537,14],[1549,17.5],[1560,20.5],[1580,25.8],[1601,31.5],[1602,43.4],[1614,46.6],[1667,57.6],[1762,90],[1796,100]]));
+    return {angle, radius, four, petals, oval, percent, small, spin, finish};
   }
   function plan(c, f) {
-    const {angle, radius, four, petals, oval, small} = planPose(f);
+    const {angle, radius, four, petals, oval, small, spin, finish} = planPose(f);
     const phase = (f-1537)*0.092;
     const flower = sample(f,[[1537,-64],[1542,-31],[1543,51],[1544,338],[1545,498],[1546,650],[1548,950]])*Math.PI/180;
     const radiusAt = a => radius + petals*Math.cos(10*a-flower) + oval*Math.cos(2*a-angle/2+Math.PI*(small?1:0))
@@ -580,9 +601,9 @@ const Surfaces = (() => {
     // The secondary light lags the rotating shape. Displace the lattice with
     // a curl, retaining a dark gap on the opposite edge.
     const wake = sample(f,[[1537,-54],[1546,-25],[1556,-16],[1563,-36],[1573,-65],
-      [1581,-46],[1594,-18],[1602,71],[1612,125],[1635,181],[1656,145],[1667,155]])*Math.PI/180;
+      [1581,-46],[1594,-18],[1602,71],[1612,125],[1635,181],[1656,145],[1667,155]])*Math.PI/180 + spin*0.75;
     const edgeLight = sample(f,[[1537,-99],[1556,-93],[1570,-62],[1583,-43],[1598,-20],
-      [1603,90],[1618,123],[1640,156],[1667,183]])*Math.PI/180;
+      [1603,90],[1618,123],[1640,156],[1667,183]])*Math.PI/180 + spin*0.75;
     const ex = Math.cos(edgeLight), ey = Math.sin(edgeLight);
     const dx = Math.cos(wake), dy = Math.sin(wake);
     pool(c,dx*radius,dy*radius,0.56*radius,0.5*radius,'#63fff0',0.14);
@@ -595,6 +616,7 @@ const Surfaces = (() => {
     c.save(); c.clip(path);
     pool(c,dx*radius*0.73,dy*radius*0.73,radius*0.78,radius*0.7,'#7bffee',0.42);
     c.restore();
+    c.save(); c.globalAlpha *= 1-finish;
     const extent = radius*2.74;
     diamonds(c,0,0,extent,extent,radius*0.036,phase,'#aafff4',(x,y) => {
       const a = Math.atan2(y,x);
@@ -603,6 +625,11 @@ const Surfaces = (() => {
       const energy = Math.max(0,Math.cos(a-wake))**6+0.40*Math.max(0,Math.cos(a-wake-2.7))**12;
       return clamp(1-d/0.235)*energy*0.88;
     });
+    c.restore();
+    if (finish > 0) {
+      c.globalAlpha *= finish;
+      line(c,[[-39,0],[-11,28],[42,-29]],14,'#073d34');
+    }
     c.restore();
   }
 
