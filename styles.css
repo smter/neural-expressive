@@ -217,7 +217,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .opening :is(.top-nav, .hero-copy, .hero-extras, .hero-response-card.visible, .energized .hero-dotfield, .act:not(.act-hero)) {
   opacity: var(--intro-page, 0);
 }
-.opening .prompt-pill-shell::before, .opening .prompt-pill-shell::after {
+.opening .prompt-trace, .opening .prompt-pill-shell::before, .opening .prompt-pill-shell::after {
   /* The ridge uncovers the blue seam first and then rounds the warm edge. */
   mask-image: radial-gradient(ellipse 65% 55% at 36.5% 33.333%, black calc(var(--intro-light, 0) * 120%), transparent calc(var(--intro-light, 0) * 120% + 22%));
 }
@@ -361,8 +361,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   transition: opacity .52s;
 }
 .has-rim .prompt-trace { opacity: 1; }
-.opening .prompt-trace { opacity: 0; transition: none; }
-.opening .prompt-pill-shell::before, .opening .prompt-pill-shell::after { opacity: 1; transition: none; }
+.opening .prompt-trace, .opening .prompt-pill-shell::before, .opening .prompt-pill-shell::after { transition: none; }
 .prompt-pill::before {
   content: "";
   position: absolute;

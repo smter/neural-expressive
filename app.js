@@ -209,6 +209,7 @@
       if (reelActive) stopReel();
       window.scrollTo({top: 0, behavior: "instant"});
       root.classList.add("opening");
+      if (!heroSection.classList.contains("energized")) updatePrompt("idle");
       dotMode.value = "full";
       first = 0;
       dotSeek.min = 0;
@@ -351,8 +352,8 @@
 
   function paintHero(now) {
     const on = heroSection.classList.contains("energized");
-    if (root.classList.contains("opening") && !on) return false;
-    const pose = feedback.sample(now, motion.matches);
+    const landing = root.classList.contains("opening") && !on;
+    const pose = feedback.sample(now, landing || motion.matches);
     if (on) {
       const ctx = promptContext(dotCanvas);
       const w = dotCanvas.clientWidth, h = dotCanvas.clientHeight;

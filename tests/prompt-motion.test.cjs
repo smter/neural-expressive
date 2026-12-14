@@ -105,3 +105,20 @@ test('the rim travels at constant speed across both joins and both bends', () =>
     }
   }
 });
+
+test('the first moving frame keeps the revealed blue stop in place even on replay', () => {
+  const m = create();
+  m.cue('send', 500);
+  m.cue('idle', 800);
+  const held = m.sample(7300, true);
+  m.cue('idle', 7300);
+  const start = m.sample(7300);
+  for (const key of ['head', 'span', 'alpha']) assert.equal(start[key], held[key]);
+  for (const [w, h] of [[720, 121], [288, 60]]) {
+    const [x, y] = rimPoint(w, h, start.head - start.span * 0.1);
+    assert.ok(Math.abs(0.5 + x / w - 0.32) < 0.03);
+    assert.equal(y, -h / 2);
+  }
+  assert.ok(m.sample(7317).head - start.head < 0.0001);
+  assert.ok(m.sample(7700).head - start.head > 0.02);
+});

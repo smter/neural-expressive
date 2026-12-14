@@ -5,16 +5,23 @@ const PromptMotion = (() => {
   const easeOut = t => 1 - (1 - t) ** 3;
   const smooth = t => t * t * (3 - 2 * t);
   const tint = length => clamp(length / 22) ** 2.5;
-  const idleHead = elapsed => 0.703 + elapsed / 8800;
+  // The bright blue stop sits 0.1 spans behind the tip, at the landing
+  // point of Opening.projection. Ease into exactly one turn in 8.8 seconds.
+  const seam = {head:0.658, span:0.51, alpha:1};
+  function idleHead(elapsed) {
+    const ramp = 400;
+    const distance = elapsed < ramp ? elapsed ** 2 / (2 * ramp) : elapsed - ramp / 2;
+    return seam.head + distance / 8600;
+  }
 
   function create() {
     let from = {phase:0, hue:0, lift:0}, to = from;
     let start = 0, duration = 0, traceStart = 0, trace = 'idle', origin = 0;
 
     function rim(now, reduced) {
-      if (reduced) return trace === 'idle' ? {head:0.703, span:0.51, alpha:1} : {head:0, span:0, alpha:0};
+      if (reduced) return trace === 'idle' ? seam : {head:0, span:0, alpha:0};
       const elapsed = Math.max(0, now - traceStart);
-      if (trace === 'idle') return {head:idleHead(elapsed), span:0.51, alpha:1};
+      if (trace === 'idle') return {...seam, head:idleHead(elapsed)};
       if (trace === 'focus') {
         const u = unit(elapsed, 0, 860);
         return {head:origin + 0.098 * u + 0.17 * u ** 2, span:0.51, alpha:1 - smooth(unit(u, 0.23, 1))};
