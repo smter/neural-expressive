@@ -133,16 +133,24 @@
 
   function paintDots() {
     const film = preview.classList.contains("film");
-    if (film && (position >= 157 || position === first)) {
+    const projection = film && position < Opening.interactive
+      ? Opening.projection(position, preview.getBoundingClientRect(), promptForm.getBoundingClientRect())
+      : null;
+    if (film && (position >= Opening.start || position === first)) {
       for (const [key, value] of Object.entries(Opening.reveal(position))) {
-        root.style.setProperty(`--${key}`, value);
+        root.style.setProperty(`--intro-${key}`, value);
       }
+    }
+    // Let the user type as soon as the overlay disappears. Title and nav
+    // finish fading in on the same clock, without painting hidden canvases.
+    if (film && !projection) {
+      if (preview.open) preview.close();
+      return;
     }
     const shape = dotShape.getAttribute("aria-pressed") === "true" ? "diamond" : "circle";
     const instant = Math.min(position, last);
     drawPreview(instant, {
-      projection: film && Opening.projection(position, preview.getBoundingClientRect(), promptForm.getBoundingClientRect()),
-      mode: dotMode.value, shape,
+      mode: dotMode.value, shape, projection,
       lit: light.getAttribute("aria-pressed") === "true",
       showEdges: edge.getAttribute("aria-pressed") === "true",
       showGlow: glow.getAttribute("aria-pressed") === "true",
@@ -152,7 +160,7 @@
     dotFrame.textContent = `F${frame}`;
   }
   function tickDots(now) {
-    if (!preview.open || !running || document.hidden) return;
+    if (!running || document.hidden) return;
     const elapsed = now - (previousTick ?? now);
     previousTick = now;
     const next = position + elapsed * fps * Number(dotSpeed.value) / 1000;
@@ -168,7 +176,7 @@
   function syncDots() {
     cancelAnimationFrame(dotRaf);
     previousTick = null;
-    if (preview.open && running && !document.hidden) dotRaf = requestAnimationFrame(tickDots);
+    if (running && !document.hidden) dotRaf = requestAnimationFrame(tickDots);
   }
   function setDotPlayback(play) {
     running = play;
@@ -184,13 +192,14 @@
   function closeOpening() {
     setDotPlayback(false);
     root.classList.remove("opening");
-    for (const key of Object.keys(Opening.reveal(0))) root.style.removeProperty(`--${key}`);
+    for (const key of Object.keys(Opening.reveal(0))) root.style.removeProperty(`--intro-${key}`);
     preview.close();
   }
   // The public film plays once. The existing direct preview link keeps its
   // transport controls for deterministic rendering checks outside the tour.
   function showDots(withControls = false) {
     if (preview.open) return;
+    if (running) closeOpening();
     const surface = document.getElementById("dot-surface");
     drawPreview ??= Preloader.createRenderer(surface);
     preview.classList.toggle("film", !withControls);
@@ -206,7 +215,10 @@
       for (const toggle of [dotShape, light, edge, glow]) toggle.setAttribute("aria-pressed", "true");
     }
     position = motion.matches ? anchor : first;
+    root.classList.remove("intro-pending");
     preview.showModal();
+    // Start on the dialog itself. Tab still reaches Pause and Skip in order.
+    (withControls ? dotPlay : preview).focus({preventScroll: true});
     paintDots();
     setDotPlayback(!motion.matches);
   }
@@ -251,12 +263,12 @@
   });
   document.addEventListener("visibilitychange", syncDots);
   motion.addEventListener("change", () => {
-    if (!motion.matches || !preview.open) return;
+    if (!motion.matches || (!preview.open && !running)) return;
     if (preview.classList.contains("film")) closeOpening();
     else seekDots(anchor);
   });
   function openDotLink() {
-    if (preview.open) closeOpening();
+    if (preview.open || running) closeOpening();
     if (location.hash === "#preloader") showDots(true);
   }
   window.addEventListener("hashchange", openDotLink);

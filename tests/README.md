@@ -2,9 +2,15 @@
 
 Run `node --test tests/*.test.cjs` first. Then open the files directly from the checkout. Keep captures and optional reference footage outside tracked files. Record the browser, display scale, motion preference and any differences.
 
+## Fullscreen opening into the live prompt
+
+- Open `index.html` at 1440 × 900, 390 × 844 and in landscape. Check that the spark keeps its proportions, both rising bands reach the sides, and the impact touches the bottom. Inspect the small diamonds on portrait screens with and without WebGL2. The opening should fill the viewport through a resize, including while paused.
+- Follow the blue rim into the upper edge of the prompt. Check the plus, hint and heading in that order. The form should hold its position until focused. Type as soon as the film clears, without waiting for the title. Check that replay preserves the draft and that **Skip** and Escape release scroll and restore keyboard access.
+- Switch away during playback and return. Enable reduced motion during playback and reload. The live form should be immediately available. Try `index.html#act-hero` and a lower chapter link with motion enabled. Neither should autoplay.
+
 ## Limitless v42 opening, dot motion, edge light and afterglow
 
-- Open `index.html#preloader` with and without WebGL2. Check that the entire 16:9 surface stays in frame above the controls, including at 320 px wide. Play through F179 → F0 in **Full 6s** and F179 → F131 in **Impact** at each speed. Switch tabs, return and check for a jump. Escape closes the preview and the first act can reopen it.
+- Open `index.html#preloader` with and without WebGL2. Check that the entire 16:9 surface stays in frame above the controls, including at 320 px wide. Play through F179 → F0 in **Full 6s** and F179 → F131 in **Impact** at each speed. Switch tabs, return and check for a jump. Escape closes the preview. **Replay opening** in the first act plays the public version once.
 - In **Full 6s**, check that F0 is dark. The first yellow tip holds on the left as the reveal travels right. At F13 the outline is still hazy. By F50 the edges have resolved. Return to F4 after F126 to check that the descending texture does not leak into the reveal.
 - At 1920 × 1080, use x = 770–1159 and y = 0–849 for F78–122. Select pixels whose largest RGB channel exceeds 79. The midpoint of the first and last selected rows should be near y = 540 at F78, 625 at F98, 427 at F103, 332 at F104 and 131 at F112. Track the blue tip past the apex. The rotation continues as the vertical motion slows.
 - Inspect the yellow tip at F125 and the white core at F130–132. In x = 766–1165, weight each pixel by the positive part of its smallest RGB channel minus 155. The weighted vertical centers in the film are about 673, 841 and 918 px. At F131 and F132, switch to **Impact** while paused. Only the falling light should disappear. The two ranges must render the same pixels for F133–179.

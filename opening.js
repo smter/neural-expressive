@@ -3,7 +3,7 @@
 const Opening = (() => {
   'use strict';
   const {width, height} = DotSurface;
-  const end = 207;
+  const start = 157, interactive = 190, end = 207;
   const mix = (a, b, t) => a + (b - a) * t;
   function ease(frame, start, finish) {
     const t = Math.max(0, Math.min(1, (frame - start) / (finish - start)));
@@ -15,11 +15,12 @@ const Opening = (() => {
   function projection(frame, viewport, form) {
     const x = width / viewport.width;
     const y = height / viewport.height;
-    const travel = ease(frame, 157, 181);
+    const travel = ease(frame, start, 181);
     const flatten = ease(frame, 163, 182);
     const spread = ease(frame, 169, 185);
     const rim = 539;
     return {
+      stretch: Math.max(1, x / y),
       x: mix(width / 2, (form.left + form.width * 0.32) * x, travel),
       y: mix(rim, form.top * y, travel),
       scaleX: mix(x / y, form.width * 0.26 * x / 109, spread),
@@ -30,13 +31,13 @@ const Opening = (() => {
 
   function reveal(frame) {
     return {
-      film: 1 - ease(frame, 171, 190),
-      controls: 1 - ease(frame, 157, 174),
+      film: 1 - ease(frame, 171, interactive),
+      controls: 1 - ease(frame, 169, interactive),
       light: ease(frame, 175, 192),
       plus: ease(frame, 181, 193),
       text: ease(frame, 185, 198),
       page: ease(frame, 189, end),
     };
   }
-  return {end, projection, reveal};
+  return {start, interactive, end, projection, reveal};
 })();

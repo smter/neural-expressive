@@ -200,6 +200,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
    the real input through the transparent dialog, so closing it changes no pixels. */
 .intro-pending body { visibility: hidden; }
 .dot-preview.film::backdrop { background: transparent; }
+.dot-preview.film:focus { outline: none; }
 .dot-preview.film[open] {
   position: fixed;
   inset: 0;
@@ -209,28 +210,33 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   padding: 0;
   grid-template-rows: minmax(0, 1fr);
 }
-.film #dot-surface { object-fit: fill; opacity: var(--film, 1); }
+.film #dot-surface { object-fit: fill; opacity: var(--intro-film, 1); }
 .opening :is(.top-nav, .hero-copy, .hero-extras, .hero-response-card.visible, .energized .hero-dotfield, .act:not(.act-hero)) {
-  opacity: var(--page, 0);
+  opacity: var(--intro-page, 0);
 }
 .opening .prompt-pill-shell::before, .opening .prompt-pill-shell::after {
   /* The ridge uncovers the blue seam first and then rounds the warm edge. */
-  mask-image: radial-gradient(ellipse 65% 55% at 36.5% 33.333%, black calc(var(--light, 0) * 120%), transparent calc(var(--light, 0) * 120% + 22%));
+  mask-image: radial-gradient(ellipse 65% 55% at 36.5% 33.333%, black calc(var(--intro-light, 0) * 120%), transparent calc(var(--intro-light, 0) * 120% + 22%));
 }
-.opening .prompt-plus { opacity: var(--plus, 0); }
+.opening .prompt-plus { opacity: var(--intro-plus, 0); }
 .opening .prompt-input {
-  opacity: var(--text, 0);
-  filter: blur(calc(5px * (1 - var(--text, 0))));
+  opacity: var(--intro-text, 0);
+  filter: blur(calc(5px * (1 - var(--intro-text, 0))));
 }
 #dot-close span, .film #dot-close svg { display: none; }
 .film #dot-close span { display: inline; }
 .dot-preview.film #dot-close { width: auto; padding: 0 14px; }
 .dot-preview.film #dot-play { width: 40px; }
-.dot-preview.film :is(#dot-play, #dot-close) { height: 40px; font: 14px var(--page-font); }
+.dot-preview.film :is(#dot-play, #dot-close) {
+  height: 40px;
+  font: 14px var(--page-font);
+  background: #ffffff0c;
+  color: #ddd;
+}
 .dot-preview.film .dot-controls {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
-  opacity: var(--controls, 1);
+  opacity: var(--intro-controls, 1);
   right: 4%;
   display: flex;
   gap: 10px;
@@ -240,8 +246,8 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   background: transparent;
   border: none;
 }
+.dot-preview.film .dot-controls:has(#dot-play[data-playing="false"], :focus-visible) { opacity: 1; }
 .dot-preview.film .dot-controls > :not(#dot-play, #dot-close) { display: none; }
-.dot-preview.film :is(#dot-play, #dot-close) { background: #ffffff0c; color: #ddd; }
 .dot-preview.film :is(#dot-play, #dot-close):hover { background: #ffffff22; }
 #dot-surface { width: 100%; height: 100%; object-fit: contain; min-height: 0; min-width: 0; }
 .dot-controls {

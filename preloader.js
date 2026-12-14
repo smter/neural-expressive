@@ -14,7 +14,7 @@ const Preloader = (() => {
     return (frame, {mode = 'full', lit = true, shape = 'diamond', showEdges = true, showGlow = true, projection} = {}) => {
       const full = mode === 'full';
       const f = Math.max(full ? 0 : impact, Math.min(frame, last));
-      if (f > impact-1) field(f, lit, shape);
+      if (f > impact-1) field(f, lit, shape, projection?.stretch);
       if (f < impact) {
         // Fade the field in only between F130 and F131 on high-refresh displays.
         ctx.save();

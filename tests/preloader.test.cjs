@@ -9,7 +9,10 @@ const {resolve} = require('node:path');
 function preview() {
   const calls = [];
   const layer = name => ({createRenderer() {
-    return (...args) => calls.push([name, ...args]);
+    return (...args) => {
+      if (args.at(-1) === undefined) args.pop();
+      calls.push([name, ...args]);
+    };
   }});
   const code = readFileSync(resolve(__dirname, '../preloader.js'), 'utf8');
   const scene = runInNewContext(code + '\nPreloader', {
@@ -19,6 +22,8 @@ function preview() {
   });
   const ctx = {
     save() {}, restore() {},
+    translate(...args) { calls.push(['translate', ...args]); },
+    scale(...args) { calls.push(['scale', ...args]); },
     fillRect(...rect) { calls.push(['background', this.globalAlpha, ...rect]); },
   };
   const draw = scene.createRenderer({getContext: () => ctx});
@@ -51,4 +56,14 @@ test('the isolated surface omits the emitter and keeps independent control of ea
   const pose = draw(138);
   draw(4);
   assert.deepEqual(draw(138, {mode:'impact'}), pose);
+});
+
+test('the viewport transform moves the emitter without moving the impact floor', () => {
+  const draw = preview();
+  const projection = {stretch:4, x:960, y:539, scaleX:4, scaleY:1, rim:539};
+  assert.deepEqual(draw(131, {projection}), [
+    ['field', 131, true, 'diamond', 4], ['edges', 131],
+    ['translate', 960, 539], ['scale', 4, 1], ['translate', -960, -539],
+    ['spark', 131], ['glow', 131],
+  ]);
 });

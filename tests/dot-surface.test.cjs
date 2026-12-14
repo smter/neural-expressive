@@ -169,3 +169,20 @@ test('the diamond has four distinct tips and preserves the light of the round sp
   assert.ok(Math.abs(diamond.total / round.total - 1) < 0.02);
   assert.deepEqual(patch('diamond'), diamond);
 });
+
+test('portrait sampling preserves the stagger and never changes the stored wave', () => {
+  const original = surface.points(138, {crop:false});
+  const narrow = surface.points(138, {crop:false, stretch:4});
+  assert.ok(narrow.length < original.length * 0.27 && narrow.length > original.length * 0.23);
+  assert.ok(narrow.every(Number.isFinite));
+  const columns = [];
+  const rest = surface.points(165, {crop:false, stretch:4});
+  for (let i = 0; i < rest.length; i += 4) {
+    if (rest[i] > 215 && rest[i] < 265 && rest[i+1] < 0) columns.push(rest[i]);
+  }
+  assert.ok(columns.length > 6);
+  closeEnough(columns[1] - columns[0], 18.5);
+  closeEnough(columns[3] - columns[0], 9.25);
+  assert.deepEqual(original, surface.points(138, {crop:false}));
+  function closeEnough(a, b) { assert.ok(Math.abs(a - b) < 0.001, `${a} vs ${b}`); }
+});

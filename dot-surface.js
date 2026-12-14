@@ -139,12 +139,13 @@ const DotSurface = (() => {
     return [p.x - squeeze * across - sweep * up + p.sagX - side.sign * rim,
             p.y + squeeze * up - sweep * across + p.sagY];
   }
+  const halfColumns = 58, rowLength = 2 * halfColumns + 1;
   function lattice() {
     const grid = [], reference = interpolate(wave, anchor);
     const left = sideAt(anchor, true), right = sideAt(anchor, false);
     const pitch = 18.5, half = pitch / 2;
     for (let j = -68; j <= 68; j++) {
-      for (let i = -58; i <= 58; i++) {
+      for (let i = -halfColumns; i <= halfColumns; i++) {
         const x = width / 2 - 0.25 + i * pitch + ((j + 1) & 1) * half;
         const y = height / 2 + j * half;
         const u = x - width / 2, v = height - y, radius = Math.hypot(u, v) || 1;
@@ -239,13 +240,13 @@ const DotSurface = (() => {
     }
     return target;
   }
-  function points(frame = anchor, {lit = true, crop = true} = {}) {
-    const data = sample(frame, lit);
+  function points(frame = anchor, {lit = true, crop = true, stretch = 1} = {}) {
+    const data = fitColumns(sample(frame, lit), stretch);
     if (!crop) return data;
     let count = 0;
     for (let i = 0; i < data.length; i += 4) {
       const x = data[i], y = data[i+1];
-      if (x < -6 || y < -6 || x > width+6 || y > height+6) continue;
+      if (x < -6 || y < -6 || x > width / Math.max(1, stretch)+6 || y > height+6) continue;
       data.copyWithin(count, i, i+4);
       count += 4;
     }
@@ -393,6 +394,28 @@ const DotSurface = (() => {
     };
   }
 
+  // On portrait screens sample fewer columns along the same wave. Keep the
+  // stagger between rows and draw the diamonds at the vertical pixel scale.
+  // The resulting narrow strip fills the screen after CSS scales the canvas.
+  function fitColumns(data, stretch) {
+    if (stretch <= 1) return data;
+    const columns = Math.ceil(halfColumns / stretch);
+    let write = 0;
+    for (let row = 0; row * rowLength * 4 < data.length; row++) {
+      const stagger = row % 2 ? 0 : 0.5;
+      for (let i = -columns; i <= columns; i++) {
+        const column = halfColumns + (i + stagger) * stretch - stagger;
+        if (column < 0 || column >= rowLength - 1) continue;
+        const read = (row * rowLength + Math.floor(column)) * 4;
+        for (let k = 0; k < 4; k++) {
+          const value = mix(data[read + k], data[read + k + 4], column % 1);
+          data[write++] = k === 0 ? value / stretch : value;
+        }
+      }
+    }
+    return data.subarray(0, write);
+  }
+
   // Keep one program, vertex buffer and working array for the whole preview.
   // The presentation canvas retains a paused pose after the GL buffer clears.
   function createRenderer(canvas) {
@@ -406,16 +429,19 @@ const DotSurface = (() => {
     } catch (error) {
       console.warn('Rendering the dot study in 2D', error);
     }
-    return (frame, lit = true, shape = 'diamond') => {
+    return (frame, lit = true, shape = 'diamond', stretch = 1) => {
       const diamond = shape === 'diamond';
       data = sample(frame, lit, data);
-      if (drawGL && drawGL(data, diamond)) {
-        ctx.drawImage(gpu, 0, 0);
-      } else {
+      const dots = fitColumns(data, stretch);
+      let source = gpu;
+      if (!drawGL || !drawGL(dots, diamond)) {
         drawGL = null;
         drawPixels ??= createPixels(ctx);
-        drawPixels(data, diamond);
+        drawPixels(dots, diamond);
+        source = canvas;
       }
+      if (stretch > 1) ctx.drawImage(source, 0, 0, width / stretch, height, 0, 0, width, height);
+      else if (source === gpu) ctx.drawImage(gpu, 0, 0);
     };
   }
   return {width, height, first, anchor, last, fps, points, createRenderer};

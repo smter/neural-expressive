@@ -49,3 +49,11 @@ The [review checklist](../tests/README.md) gives the crops and thresholds. A nat
 | F132, weighted white core | 917.8 | 916.2 |
 
 In both the film and the reconstruction, the largest whole-frame change is at F134. To repeat that test, shrink each image to 480 × 270 and count pixels with an absolute change above 12 in any RGB channel from the preceding image. A burst of changes alone does not imply a skipped frame. Compare the same interval of the reference and check whether the floor is still lit when the core disappears. The reconstruction has smoother color boundaries on the descent and a more regular field. These measurements describe timing and position only.
+
+## Carry a light into a working control
+
+The transition in [the demo](../index.html) is our design for the page. Its timing extends beyond the six-second source. The bright part of the last arc sits below the center of the bowl. Track that rim as it moves to the blue highlight on the real form. Flatten the light vertically while it spreads along the edge. Reveal the warm return around the left cap, then the plus sign, the hint and finally the rest of the page. Keeping one clock for the canvas and the CSS reveal lets pause, resume and skip affect both together.
+
+Measure the destination from the live control. Here the blue highlight falls about a third of the way across its top edge. A different control may have a different focal point. Leave the underlying input in its final position and release it as soon as the canvas clears. On a phone, focusing the field expands it to make room for actions. Check alignment before focus, then test immediate typing as a separate interaction.
+
+Scale the floor and sides to meet the actual viewport. Preserve the proportions of the moving mark and the arc separately. Our first portrait pass compressed the diamonds into vertical strokes. Sampling fewer columns along the same waves and keeping the stagger between rows preserves the open spaces. Compare a full-width impact and a narrow portrait impact to check both the sweep and each mark.
