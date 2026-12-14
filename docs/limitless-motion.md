@@ -26,6 +26,12 @@ When reviewing a new implementation, compare the event order at normal speed, th
 
 ## A failed pass worth keeping in mind
 
-In the first contact pass, fading the silhouette from F123 produced four round patches at F125–126. The center moved at about the right speed but the yellow tip and the concave edges disappeared early. Keeping a directional exposure of the rotating texture through F126, then reducing its contribution through F129, preserved the tips while the core formed. The small overlapping light sources fill in the remaining spill. Their centers, spreads and colors are fitted to this shot. They are tuning data, not a palette for other products.
+In the first contact pass, fading the silhouette from F123 produced four round patches at F125–126. The center moved at about the right speed but the yellow tip and the concave edges disappeared early. Keeping a directional exposure of the rotating texture through F126, then reducing its contribution through F129, preserved the tips while the core formed. The small overlapping light sources fill in the remaining spill. Their centers, spreads and colors are fitted to this shot. Keep those values local to the shot.
 
 To diagnose a similar problem, pause one or two frames before the main flash. Check whether the original shape is still legible, which tip leads and whether a gap remains between the light and the surface. Then compare those same frames with the diffuse light hidden. If the shape vanishes early, fix its exposure and lifetime before increasing brightness.
+
+## Review the pause, the flash and the handoff independently
+
+A silent viewing made the hold feel long and the dark beat around 4.43 s look like a missing frame. Inspect F132–134 at full width. The lower light keeps moving during the one frame when the core and the blue arc are both absent. That continuity is a reason to keep the beat in the study. A product loader can shorten the earlier hold when it is ready to continue.
+
+The first descent was too white even after the center tracked correctly. Compare the area where **all three** channels exceed 225 in a native-size crop around the mark. At F125 it covered 384 pixels against 8 in the supplied source. Delaying the rise in exposure reduced it to 11. Accumulate the light before limiting the channels so the warmer and cooler sides remain distinguishable. Recheck several neighboring frames. This count is sensitive to compression and should only guide visual review.

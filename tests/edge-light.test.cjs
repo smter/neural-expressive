@@ -65,3 +65,13 @@ test('the blue bands span the corners and sides, then clear from below', () => {
   assert.ok(crest(145, 540)[2] < 5);
   assert.ok(crest(960, 540)[2] < 5);
 });
+
+test('the floor emerges from black before any reflected green impact', () => {
+  const black = render(0), hold = render(50), landing = render(130);
+  for (const x of [50, 966, 1860]) {
+    assert.equal(Math.max(...black(x,1070)), 0);
+    assert.ok(hold(x,1070)[2] > 0);
+  }
+  assert.ok(hold(50,1070)[2] < landing(50,1070)[2]);
+  assert.ok(landing(966,1070)[1] < 10);
+});

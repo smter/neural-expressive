@@ -186,8 +186,8 @@ const SparkFlight = (() => {
     while (j < radii.length-2 && radii[j+1] < softness) j++;
     const t = unit((softness-radii[j])/(radii[j+1]-radii[j]));
     const a = levels[j], b = levels[j+1];
-    const intensity = 1 + 1.6*smooth((frame-122)/6);
-    const white = 0.42*smooth((frame-122)/5);
+    const intensity = 1 + 1.6*smooth((frame-122.7)/5.3);
+    const white = 0.42*smooth((frame-122.6)/4.4);
     for (let i = 0; i < data.length; i += 4) {
       const add = white*mix(a[i+3], b[i+3], t);
       for (let c = i; c < i+3; c++) data[c] = intensity*mix(a[c], b[c], t) + add;
@@ -250,13 +250,12 @@ const SparkFlight = (() => {
       [   0,  82,  39,  36,  77, 175, 168], [ -61,  12,  31,  45, 188, 190, 148],
     ],
   ];
-  function paintWake(layer, frame) {
+  function paintWake(layer, frame, energy) {
     const {data, canvas:{width, height}} = layer;
     const phase = Math.max(0, frame-123);
     const key = Math.min(wake.length-2, Math.floor(phase));
     const t = unit(phase-key);
-    data.fill(0);
-    for (let i = 3; i < data.length; i += 4) data[i] = 255;
+    energy.fill(0);
     const horizontal = new Float32Array(width);
     wake[key].forEach((source, i) => {
       const next = wake[key+1][i];
@@ -268,17 +267,23 @@ const SparkFlight = (() => {
         if (strength < 0.001) continue;
         for (let col = 0; col < width; col++) {
           const p = (row*width+col)*4, light = horizontal[col]*strength;
-          data[p] += r*light;
-          data[p+1] += g*light;
-          data[p+2] += b*light;
+          energy[p] += r*light;
+          energy[p+1] += g*light;
+          energy[p+2] += b*light;
         }
       }
     });
-    // Roll off the brightest colors slightly where the lobes overlap.
+    // Retain color differences in very bright regions. Red rolls off first
+    // while the mark is still visible, then catches up at the floor.
+    const cool = bell((frame-127.6)/0.68);
+    const shoulder = 36 - 15*unit(frame-131) - 5*bell((frame-129)/0.5);
+    const rolloff = [shoulder+55*cool, shoulder, shoulder-9*cool];
     for (let i = 0; i < data.length; i += 4) {
-      for (let c = i; c < i+3; c++) {
-        if (data[c] > 215) data[c] = 215 + 0.83*(data[c]-215);
+      for (let c = 0; c < 3; c++) {
+        const value = energy[i+c];
+        data[i+c] = value <= 215 ? value : 255 - 40*Math.exp((215-value)/rolloff[c]);
       }
+      data[i+3] = 255;
     }
     layer.upload();
   }
@@ -287,13 +292,14 @@ const SparkFlight = (() => {
     const ctx = canvas.getContext('2d');
     const mark = layer(160,160), opening = layer(size,size), haze = layer(112,112);
     const core = layer(224,420);
+    const energy = new Float32Array(core.data.length);
     mark.data.set(makeMark());
     mark.upload();
     const levels = focusLevels(mark.data);
     return frame => {
       if (frame <= 0 || frame >= 133) return;
-      ctx.save();
       if (frame < 50) {
+        ctx.save();
         resolveMark(opening.data, levels, frame);
         halo(haze.data, frame);
         opening.upload();
@@ -301,8 +307,12 @@ const SparkFlight = (() => {
         ctx.globalCompositeOperation = 'screen';
         ctx.drawImage(haze.canvas, 742,316,448,448);
         ctx.drawImage(opening.canvas, 854,428.5);
-      } else if (frame < 129) {
-        const {angle,y,radius,exposure} = pose(frame);
+        ctx.restore();
+        return;
+      }
+      const {angle,y,radius,exposure} = pose(frame);
+      if (frame < 129) {
+        ctx.save();
         const falling = frame > 122;
         const texture = falling ? opening : mark;
         if (falling) {
@@ -321,15 +331,15 @@ const SparkFlight = (() => {
           ctx.drawImage(texture.canvas,-half,-half,2*half,2*half);
           ctx.restore();
         }
+        ctx.restore();
       }
-      ctx.restore();
       if (frame > 122) {
-        paintWake(core, frame);
+        paintWake(core, frame, energy);
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
         ctx.globalAlpha = unit(frame-122)*unit(133-frame);
         const sink = 72*smooth(frame-132);
-        ctx.drawImage(core.canvas, 742,pose(frame).y-420+sink,448,840);
+        ctx.drawImage(core.canvas, 742,y-420+sink,448,840);
         ctx.restore();
       }
     };
