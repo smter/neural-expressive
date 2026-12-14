@@ -107,6 +107,7 @@
   const dotSeek = document.getElementById("dot-seek");
   const dotFrame = document.getElementById("dot-frame");
   const dotSpeed = document.getElementById("dot-speed");
+  const dotShape = document.getElementById("dot-shape");
   const light = document.getElementById("dot-light");
   const {first, last, anchor, fps} = DotSurface;
   dotSeek.min = first;
@@ -114,7 +115,8 @@
   let drawDots, position = first, running = false, previousTick = null, dotRaf = 0;
 
   function paintDots() {
-    drawDots(Math.min(position, last), light.getAttribute("aria-pressed") === "true");
+    const shape = dotShape.getAttribute("aria-pressed") === "true" ? "diamond" : "circle";
+    drawDots(Math.min(position, last), light.getAttribute("aria-pressed") === "true", shape);
     const frame = Math.min(last, Math.round(position));
     dotSeek.value = frame;
     dotFrame.textContent = `F${frame}`;
@@ -159,10 +161,12 @@
     else setDotPlayback(true);
   });
   dotSeek.addEventListener("input", () => seekDots(dotSeek.valueAsNumber));
-  light.addEventListener("click", () => {
-    light.setAttribute("aria-pressed", String(light.getAttribute("aria-pressed") !== "true"));
-    paintDots();
-  });
+  for (const toggle of [dotShape, light]) {
+    toggle.addEventListener("click", () => {
+      toggle.setAttribute("aria-pressed", String(toggle.getAttribute("aria-pressed") !== "true"));
+      paintDots();
+    });
+  }
   preview.addEventListener("keydown", event => {
     if (event.target === dotSpeed || event.metaKey || event.altKey || event.ctrlKey) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {

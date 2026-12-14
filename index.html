@@ -11,7 +11,7 @@
 </head>
 <body>
   <dialog class="dot-preview" id="dot-preview" aria-labelledby="dot-title">
-    <canvas id="dot-surface" width="1920" height="1080" role="img" aria-label="Rows of dots ripple from the bottom center toward both upper corners and settle behind the wave."></canvas>
+    <canvas id="dot-surface" width="1920" height="1080" role="img" aria-label="Two folds of light rise along the left and right edges of a field of tiny marks."></canvas>
     <div class="dot-controls">
       <span id="dot-title">Dot terrain <small>V42</small></span>
       <button id="dot-play" type="button" aria-label="Play" autofocus>
@@ -26,6 +26,13 @@
         <option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option>
       </select>
       <button id="dot-anchor" type="button" title="Pause at the approved still" aria-label="Pause at frame 138">F138</button>
+      <button id="dot-shape" type="button" aria-label="Diamond marks" aria-pressed="true" title="Switch between diamonds and circles">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path class="dot-diamond" d="M10 1Q12.25 7.75 19 10Q12.25 12.25 10 19Q7.75 12.25 1 10Q7.75 7.75 10 1Z"/>
+          <circle class="dot-circle" cx="10" cy="10" r="6"/>
+        </svg>
+        <span class="dot-diamond">Diamond</span><span class="dot-circle">Circle</span>
+      </button>
       <button id="dot-light" type="button" aria-pressed="true">Lighting</button>
       <button id="dot-close" type="button" aria-label="Close dot preview">
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 4l12 12M4 16L16 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
