@@ -166,9 +166,12 @@ const Surfaces = (() => {
     ['qwertyuiop','asdfghjkl','zxcvbnm'].forEach((row, j) => {
       [...row].forEach((letter, i) => key(letter, (i-(row.length-1)/2)*46, 52+j*64));
     });
-    key('⇧',-204,180,52); key('⌫',204,180,52,22);
-    key('ABC',-176,244,109,19); key('',0,244,226); key('↵',176,244,109);
-    label(c, '☺', -177, 315, 34); microphone(c, 177, 315, 28, '#fff'); c.restore();
+    key('',-204,180,52); key('',204,180,52);
+    MaterialGlyphs.draw(c,'shift',-204,180,29,'#dfdde4');
+    MaterialGlyphs.draw(c,'backspace',204,180,28,'#dfdde4');
+    key('ABC',-176,244,109,19); key('',0,244,226); key('',176,244,109);
+    MaterialGlyphs.draw(c,'keyboard_return',176,244,30,'#dfdde4');
+    MaterialGlyphs.draw(c,'sentiment_satisfied',-177,315,37,'#fff'); microphone(c, 177, 315, 28, '#fff'); c.restore();
   }
   function phone(c, f) {
     const {zoom, rise, hue, phase, light} = phonePose(f);
@@ -184,9 +187,14 @@ const Surfaces = (() => {
     c.clip(panel(c, 0, -14, 478, 984, 67, '#09090c'));
     panel(c, 0, -474, 480, 63, 0, '#020203');
     panel(c, 0, -473, 30, 30, 15, '#101013');
-    label(c,'9:30',-183,-473,17); label(c, '▴  ◉  ▰', 167,-473,18);
+    label(c,'9:30',-183,-473,17);
+    MaterialGlyphs.draw(c,'signal_cellular_alt',139,-473,24,'#fff');
+    MaterialGlyphs.draw(c,'wifi',166,-473,23,'#fff');
+    c.save(); c.translate(197,-473); c.rotate(Math.PI/2);
+    MaterialGlyphs.draw(c,'battery_full',0,0,26,'#fff'); c.restore();
     for (const x of [-198,198]) panel(c,x,-405,54,54,27,'#19191b');
-    label(c, '☰',-198,-404,29,'#e1dfe1'); label(c, '✎',198,-405,33,'#e1dfe1');
+    MaterialGlyphs.draw(c,'menu',-198,-404,36,'#e1dfe1');
+    MaterialGlyphs.draw(c,'edit',198,-405,33,'#e1dfe1');
     label(c, 'Hi Jordan, what’s on',0,-190,36); label(c, 'your mind?',0,-146,36);
     const y = 44 + rise;
     c.save(); c.globalAlpha *= light;
@@ -321,7 +329,7 @@ const Surfaces = (() => {
       c.save(); c.globalAlpha *= rows[i];
       c.beginPath(); c.arc(-217,y,13,0,tau); c.strokeStyle = fg; c.lineWidth = 2; c.stroke();
       label(c,name,-182,y+1,32,fg,'left');
-      if (i === 0 || i === 2) label(c,'★',214,y+1,43,fg);
+      if (i === 0 || i === 2) MaterialGlyphs.draw(c,'star',214,y+1,45,fg);
       c.restore();
     });
     c.restore();
@@ -380,22 +388,12 @@ const Surfaces = (() => {
     for (let i=0; i<4; i++) {
       c.save(); c.translate((i-1.5)*237,-148);
       panel(c,0,0,146,146,73,'#47b49cdb');
-      if (i===0) {
-        c.rotate(-0.54);
-        line(c,[[5,-34],[-8,-29],[-11,-15],[-11,15],[-8,29],[5,34]],12,ink);
-        for (const y of [-24,24]) panel(c,9,y,19,25,6,ink);
-      } else if (i===1) {
-        panel(c,4,-3,68,51,22,ink);
-        c.beginPath(); c.moveTo(-10,8); c.lineTo(3,34); c.lineTo(3,8); c.fill();
-        line(c,[[-35,-8],[-35,9],[-23,23]],4,ink);
-      } else if (i===2) {
+      if (i===2) {
         c.beginPath(); c.arc(0,0,36,0,tau); c.strokeStyle = ink; c.lineWidth = 12; c.stroke();
         panel(c,0,0,33,33,17,ink);
         for (let j=0;j<3;j++) { c.rotate(tau/3); line(c,[[-3,-20],[29,-20]],10,ink); }
       } else {
-        panel(c,0,2,72,55,9,ink); panel(c,0,-25,30,18,7,ink);
-        c.beginPath(); c.arc(0,2,15,0,tau); c.lineWidth = 6; c.strokeStyle = '#47ad96'; c.stroke();
-        panel(c,24,-14,7,7,4,'#47ad96');
+        MaterialGlyphs.draw(c,['call','forum',null,'photo_camera'][i],0,0,96,ink);
       }
       c.restore();
     }
@@ -541,8 +539,8 @@ const Surfaces = (() => {
     label(c,'Fairbanks (FAI)',-133,0,40,'#f2fffd','left');
     label(c,'Sun 11:30AM',-133,50,33,'#d3e9e4','left');
     for (const x of [-121,0,121]) panel(c,x,197,110,110,55,'#1c5048a6');
-    label(c,'☺',-121,197,51,'#77c8b9'); microphone(c,0,197,40,'#70beaf');
-    label(c,'⌨',121,197,45,'#77c8b9'); c.restore();
+    MaterialGlyphs.draw(c,'sentiment_satisfied',-121,197,52,'#77c8b9'); microphone(c,0,197,40,'#70beaf');
+    MaterialGlyphs.draw(c,'keyboard',121,197,55,'#77c8b9'); c.restore();
     panel(c,269,0,12,128,6,'#57857e99');
     panel(c,269,1-offset*0.08,12,33,6,'#d4ece9'); c.restore();
   }

@@ -4,7 +4,7 @@ const {readFileSync} = require('node:fs');
 const {runInNewContext} = require('node:vm');
 const {resolve} = require('node:path');
 const asset = file => readFileSync(resolve(__dirname, '../skills/google-ai-era-design/assets', file), 'utf8');
-const S = runInNewContext(asset('energy.js') + '\n' + asset('surfaces.js') + '\nSurfaces');
+const S = runInNewContext(asset('energy.js') + '\n' + asset('material-glyphs.js') + '\n' + asset('surfaces.js') + '\nSurfaces');
 
 test('the blue fill crosses before the light reaches the right cap and returns along the bottom', () => {
   const pose = S.generationPose;
