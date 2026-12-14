@@ -7,7 +7,8 @@ An independent design skill and six-act prototype studying [Google in the AI Era
 - Open [the interactive prototype](index.html) from a local checkout. The opening fills the viewport once and its blue light becomes the upper edge of the live prompt. Choose **Skip** or press Escape to enter immediately. **Replay opening** plays it again. Chapter links and reduced motion bypass autoplay. [Go straight to the prompt](index.html#act-hero).
 - Type “Help me imagine Alaska” and pause mid-sentence. Press Enter to send, then edit or press Escape to stop. The microphone adds an editable sample question. The separate three-bar button previews a conversation and restores your draft. The plus holds the lights on. Voice and replies work locally without microphone access.
 - Follow [A conversation in light](index.html#light-in-motion) from a mobile question to a finished itinerary. Pause each group beside its heading or activate an illustration to replay it. In the mobile composer, type a question or try a simulated voice example. Escape cancels the preview. The accompanying phone, notification and watch are illustrations. The demo completes the itinerary after the film cuts away.
-- Replay the Gmail sequence, drag a selection, compare tint with hue shift, activate the ring, replay the Chat smile and inspect the final mark. Responses, audio activity and progress are simulated. The demo can use online fonts and falls back to local faces.
+- Start at [the horizon](index.html#horizon). Keep a draft as you open AI Mode, try the speech controls, circle the aurora or play the gesture, and switch to Live. The procedural landscape is a local illustration. The Live preview uses no camera, microphone or account.
+- Inspect the [Gmail conversation](index.html#mail-story) at any step, then explore hue shifts, overlapping colors, the Chat smile and [17 marks](index.html#icons-bento). Secondary examples are available below the conversation. Responses, audio activity and progress are simulated. The demo can use online fonts and falls back to local faces.
 - For playback controls, open [the separate preloader study](index.html#preloader). **Full 6s** loops F0–179 of the *Limitless* v42 study at 30 source frames per second. Watch the yellow tip come into focus before the blue tip. The mark dips, turns in the air and dissolves into light as it lands. At ¼×, follow the blue tip through the turn and step across F131–134 to inspect the transfer to the field. The study plays independently of the first act.
 - Choose **Impact** to loop the isolated field and its lights over F131–179. The left fold moves outward first while the right shoulder rises almost vertically. **Diamond** switches the small, inward-curving marks from *Sizzle* v32 (F938–985) to circles on the same v42 trajectories. Turn **Edges** and **Glow** off to see the field alone. **Lighting** controls the relative brightness and size of the marks.
 - Drag the slider or press ← and → to pause and step. **F138** recalls the reference pose at 4.600 s. Switch ranges while paused at F131–132 to compare the field with and without the falling light. During playback a range change starts its loop from the beginning. Reduced motion starts paused at F138. Escape or the close button returns to the demo.
@@ -55,18 +56,18 @@ Run `node --test tests/*.test.cjs` with Node 22 or newer. The tests use built-in
 
 ## Visual Showcase
 
-| Focused prompt and spark field | WebGL2 Borealis Dome |
+| Focused prompt and spark field | Borealis horizon |
 | --- | --- |
-| ![Hero Prompt](skills/google-ai-era-design/assets/01-hero-prompt.png) | ![Borealis Dome](skills/google-ai-era-design/assets/03-borealis-dome.png) |
+| ![Hero Prompt](skills/google-ai-era-design/assets/01-hero-prompt.png) | ![Borealis horizon](skills/google-ai-era-design/assets/03-borealis-dome.png) |
 
-| Conversational Cadence | Light Products Bento & Circle to Search |
+| A booking and its source | Circle to Search |
 | --- | --- |
-| ![Cadence](skills/google-ai-era-design/assets/02-cadence.png) | ![Products Bento](skills/google-ai-era-design/assets/04-products-bento.png) |
+| ![Cadence](skills/google-ai-era-design/assets/02-cadence.png) | ![Photo selection](skills/google-ai-era-design/assets/04-products-bento.png) |
 
-| Hue-Shifted Palette & Spectral Ring | Interactive 1+1=3 Chromatic Lab |
+| Hue-shifted palette | Interactive 1+1=3 Chromatic Lab |
 | --- | --- |
 | ![Hue Shift](skills/google-ai-era-design/assets/06-hue-shift-pills.png) | ![1+1=3 Lab](skills/google-ai-era-design/assets/07-one-plus-one-equals-three.png) |
 
-| Bioluminescent 3×5 Icons Bento | Resting G |
+| Interactive mark viewer | Resting G |
 | --- | --- |
-| ![Icons Bento](skills/google-ai-era-design/assets/08-icons-bento.png) | ![Fluid Gradient G](skills/google-ai-era-design/assets/10-fluid-gradient-g.png) |
+| ![Icon viewer](skills/google-ai-era-design/assets/08-icons-bento.png) | ![Fluid Gradient G](skills/google-ai-era-design/assets/10-fluid-gradient-g.png) |

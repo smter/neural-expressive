@@ -50,7 +50,7 @@ For the itinerary, sample the silhouette in polar coordinates. The example fades
 
 ## Conversation and cancellation · F2047–2524
 
-![Three interaction samples](../assets/02-cadence.png)
+![An answer in Gmail and its booking source](../assets/02-cadence.png)
 
 | Event | Visible owner | What exits |
 | --- | --- | --- |

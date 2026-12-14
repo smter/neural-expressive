@@ -16,9 +16,9 @@ From F1119 the button, round watch, list and map share a blue lower rim. Draw a 
 
 ## Composer and subject continuity · F1668–2046
 
-![Product examples and selection](../assets/04-products-bento.png)
+![A selection on the aurora illustration](../assets/04-products-bento.png)
 
-Keep the Search text still as attention moves to AI Mode. Expand a pill into a composer, focus the input and return focus to the opener on collapse. Reserve space for the close and submit actions. The voice sequence follows [energy and cadence](energy-and-cadence.md).
+Keep the Search text still as attention moves to AI Mode. Compare the opening in the lens and the large spark on its upper right. Let the colored reflection fade before it completes the circumference. Expand a pill into a composer, focus the input and return focus to the opener on collapse. Reserve space for the close and submit actions. The voice sequence follows [energy and cadence](energy-and-cadence.md).
 
 The aurora travels from a tilted image through a post into selection, results and Live. Keep one subject landmark visible through changes of scale. In a real search tool, preserve the crop and selection when opening results.
 

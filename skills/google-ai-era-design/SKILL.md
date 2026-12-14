@@ -14,6 +14,8 @@ Make the current action visible. Start with the task and its quiet, completed st
 3. Write down the trigger, carrier, path, handoff, stopping condition and reduced-motion pose. For example, when dictation starts, transfer emphasis from the right rim to the waveform. When it stops, clear the live signal and leave the transcript. Do not delay audio or input to match a film cut.
 4. Select one primary motion and a secondary effect only if it clarifies the handoff. Keep text, focus, stop and retry usable throughout. Use the host's working colors and type. The palette in this skill is a starting point for a reference study.
 
+For a page that tells a story, follow one subject through a change in intent. Start with what someone notices, give them a way to ask, show what the system understood, and finish with evidence they can inspect. Introduce the color and shape decisions after the examples have made them visible. Put alternate treatments in a secondary view. Keep the product’s vocabulary and use a subject from its own domain.
+
 ## Load only what the task needs
 
 | Need | Read | Frames to inspect |
@@ -34,8 +36,11 @@ Open [the offline player](assets/studies/index.html) directly in a browser to in
 - **Motion work** — Set keyframes for geometry, color and focus separately. Allow a cut, a direction change or a still hold wherever the evidence calls for it. Use elapsed time. At 60 fps the delay from F390 to F407 is about 283 ms. Preserve the order when shortening for a product.
 - **Reuse** — Copy [energy.js](assets/energy.js) if Canvas is suitable. It is a classic script with no dependencies. Use only the needed functions or port their geometry to the existing stack. [The scene renderer](assets/studies/scenes.js) and [the cue index](assets/studies/score.js) are optional study aids. Do not transplant the entire demo into a product.
 
+[Gesture and speech geometry](assets/interaction.js) uses `Energy` and provides an example envelope, a normalized path and its illuminated stroke. [Mark studies](assets/marks.js) also uses `Energy`. It provides reference drawings for comparing negative space and light placement. Prefer the product’s approved icons in a shipped interface. See [Motion in products](references/motion-in-products.md) for the load order and the difference between presentation timing and real actions.
+
 ## Verify the result
 
 - Compare rest, entry, peak, transition and settled frames at the intended size. Check occupancy, color order, path direction, leading edge, negative space, local focus and what remains after motion stops. A similar palette alone is weak evidence.
 - Try a long localized label, a narrow screen, keyboard navigation, pointer cancellation, quick repeat, reset during work, an error, reduced motion and a missing graphics context when applicable. Preserve text contrast and a non-color status. Stop hidden rendering and clear scheduled work when the component is removed.
+- Capture the real page with its live text, icons and controls in addition to checking an isolated drawing. Compare the ordinary view several seconds after entry, the reduced-motion pose and a second visit. A correct peak that passes unnoticed can still leave the wrong impression.
 - Report the source frames used, product-specific adaptations, checks actually run and any remaining mismatch. Keep measured facts, design interpretations and optional experiments distinct. Never imply official approval, exact assets, or a measured frame rate without supporting evidence.

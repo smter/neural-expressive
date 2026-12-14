@@ -41,8 +41,18 @@ For example, on an audio export button a short inward glow can acknowledge the c
 
 Keep decorative layers out of hit testing. Pause offscreen and in hidden tabs. Use elapsed time, freeze during a pause and resume without catching up. The example samples ongoing light at up to 30 Hz after the entrance. Choose a rate from measurements on the target device. Browser callback intervals alone do not measure energy use, GPU load or input latency.
 
+## Reading order and duration
+
+Keep the subject recognizable through a change in action. The example starts with an unfamiliar sky, progresses from a word to a spoken question and a gesture on the image, then finds a booking in the inbox. An equivalent flow for an audio editor could start with a transient on a waveform, select a range, audition the repair and end on a comparison with the original. A visual effect earns its place when the reader can tell which event it communicates.
+
+The reference and the browser have different clocks. The film reaches a cyan Generating pose around F782 and quickly hands attention to the rim. The page holds that exposure for 1.4 additional seconds, then restores the same contour and badge positions. The optional wash during a long preview repeats without a second tap. In a real product, update service badges from actual activity. Stop waiting cues on completion, cancellation and failure.
+
+For speech, compare F1794, F1807, F1829 and F1852. Read from right to left across 26 positions. Quiet dots widen into four short dashes before the vertical strokes. The tallest active columns move from 21 to 18 to 14 to 9, counting from zero. The local sample has a synthetic tail to bridge to silence. For real audio, replace the envelope with measurements. Keep stop and send accessible throughout.
+
+For a drag, place light by distance along the path. Sampling per input event makes a slow drag brighter than a fast one. Give the leading contact a local lilac glow and orient it along the tangent. Preserve the final bounds independently of the animation. [Interaction geometry](../assets/interaction.js) implements these calculations with coordinates relative to the image.
+
 ## Verification for close studies
 
 Use an authorized local source. Determine the actual frame rate and time origin before sampling. Compare every frame in each chosen interval at source resolution. Record crop center, scale, frame number and any camera cuts. Inspect start, crest, largest errors, handoff and rest side by side. Use an absolute channel difference on equal crops to locate changes. A dark background can hide mismatches, so also inspect a foreground mask and the position of text and highlights. A numeric difference alone cannot establish a match. Keep comparison footage separate from public demos.
 
-For a procedural reference, load [energy.js](../assets/energy.js), [material-glyphs.js](../assets/material-glyphs.js) and [surfaces.js](../assets/surfaces.js) in that order. Translate a saved 2D context to the subject center, draw e.g. `Surfaces.clock(ctx, 1169)`, then restore it. Local Material Symbols use the [included license](../assets/MATERIAL-LICENSE.txt). These drawings contain simulated labels. In production put text, focus, progress and interactive controls in the host UI. Preserve a local comparison when changing fonts or renderer.
+For a procedural reference, load [energy.js](../assets/energy.js), [material-glyphs.js](../assets/material-glyphs.js), [marks.js](../assets/marks.js), [interaction.js](../assets/interaction.js) and [surfaces.js](../assets/surfaces.js) in that order. Translate a saved 2D context to the subject center, draw e.g. `Surfaces.clock(ctx, 1169)`, then restore it. Local Material Symbols use the [included license](../assets/MATERIAL-LICENSE.txt). These drawings contain simulated labels. In production put text, focus, progress and interactive controls in the host UI. Preserve a local comparison when changing fonts or renderer.

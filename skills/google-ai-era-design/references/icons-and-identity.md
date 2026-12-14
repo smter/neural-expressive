@@ -4,9 +4,11 @@
 
 Draw a base path at the smallest intended size. Remove all color and check the opening, counter, weight, corner radius and distinctive detail. If two actions are indistinguishable, change their silhouettes or labels first. Keep a dominant hue for related tools and assign a second color locally where layers meet. Reserve multi-hue fields for marks that need that range. In a new application preserve its own approved assets and brand relationships.
 
-![Demo icon grid, fold, contact and smile](../assets/08-icons-bento.png)
+![One selected mark next to the icon chooser](../assets/08-icons-bento.png)
 
-The demo grid is a comparison fixture. Its optional diagonal wave uses a row-plus-column delay. The film instead holds **one icon at a time**. Inspect both color and monochrome. A grayscale filter preserves luminance variation, so also test a flat one-color rendering when judging shape. Keep accessible names and focus states on every interactive icon. Include halo padding in a vector's viewBox. Namespace IDs in every SVG instance.
+The [17 drawings](../assets/marks.js) share a 100-unit optical box. Compare each large mark with the same geometry at badge scale. The demo gives each selected icon 1.4 seconds during automatic playback. The film has 22 cuts with a much shorter hold at the end. A grayscale filter preserves luminance variation. Use a separate flat mask when testing counters and gaps. Include accessible names and focus states on every control.
+
+Start with an approved icon for the intended service and size. Compare the contour, internal openings and alignment in a single color before adding light. A generic conversation symbol can have square corners where the intended mark uses two overlapping rounded bubbles. On the phone dock, inspect the separated handset, the three clear seams around the browser center and the indicator beside the lens. Treat these as specific identity details. Preserve the host product’s own geometry when transferring the animation.
 
 ## Release one defining detail · F2525–2572
 
