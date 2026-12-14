@@ -69,23 +69,19 @@
           <span class="spark-badge">
             <svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 1c.7 6.3 4.7 10.3 11 11-6.3.7-10.3 4.7-11 11-.7-6.3-4.7-10.3-11-11C7.3 11.3 11.3 7.3 12 1z" fill="url(#spark-hero-grad)"/><defs><linearGradient id="spark-hero-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fc423f"/><stop offset="35%" stop-color="#fec802"/><stop offset="70%" stop-color="#01af57"/><stop offset="100%" stop-color="#3186ff"/></linearGradient></defs></svg>
           </span>
-          <span>VISUAL IDENTITY PROTOTYPE · INTERACTIVE RECREATION</span>
+          <span>INTERACTIVE STUDY · SIMULATED RESPONSES</span>
         </div>
 
         <!-- Interactive Luminous Prompt Pill (from v0 f_002 - f_004 & f_014 & f_017) -->
         <div class="prompt-theater" id="prompt-theater" data-state="idle">
           <div class="prompt-pill-shell">
-            <div class="prompt-aura-outer" aria-hidden="true"></div>
-            <div class="prompt-streak-top" aria-hidden="true"></div>
-            <div class="prompt-streak-bottom" aria-hidden="true"></div>
-            <div class="prompt-beam-ring" aria-hidden="true"></div>
-
+            <canvas id="hero-trace" aria-hidden="true"></canvas>
             <form class="prompt-pill" id="hero-prompt-form" autocomplete="off">
-              <button type="button" class="prompt-plus" id="prompt-plus" aria-label="Add attachment">
+              <button type="button" class="prompt-plus" id="prompt-plus" aria-label="Toggle spark field" title="Toggle spark field" aria-pressed="false">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
               </button>
-              <input type="text" id="hero-prompt-input" class="prompt-input" placeholder="Ask anything" aria-label="Ask anything" />
-              <div class="prompt-generating-view" id="prompt-generating-view" aria-hidden="true">
+              <input type="text" maxlength="240" id="hero-prompt-input" class="prompt-input" placeholder="Ask anything" aria-label="Ask anything" />
+              <div class="prompt-generating-view" id="prompt-generating-view" role="status">
                 <span class="gen-label">Generating</span>
                 <span class="gen-orb-stack">
                   <span class="gen-mini-orb gmo-1"></span>
@@ -94,7 +90,7 @@
                 </span>
               </div>
               <div class="prompt-right-tools">
-                <button type="button" class="prompt-icon-btn" id="hero-mic-btn" title="Voice energy pulse" aria-label="Voice input">
+                <button type="button" class="prompt-icon-btn" id="hero-mic-btn" title="Voice energy pulse" aria-label="Simulate a flight question">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
                 </button>
                 <button type="submit" class="prompt-submit-btn" id="hero-submit-btn" title="Ignite energy" aria-label="Submit prompt">
@@ -112,7 +108,7 @@
           </div>
 
           <!-- Synthesized Response Drawer -->
-          <div class="hero-response-card" id="hero-response-card" aria-live="polite">
+          <div class="hero-response-card" id="hero-response-card" inert aria-live="polite">
             <div class="resp-head">
               <span class="resp-spark">✦</span>
               <span class="resp-tag" id="resp-tag">Gemini · Synthesized</span>
@@ -125,13 +121,15 @@
 
         <div class="hero-copy">
           <h1 class="hero-title">Google in the AI Era</h1>
-          <p class="hero-subtitle">Software is no longer a static surface waiting for a command. Energy translates invisible intelligence into translucent layers, luminous hue-shifted color, and responsive motion.</p>
+          <p class="hero-subtitle">Focus the prompt to reveal the spark field. Try a sample question to see how the light recedes when the answer arrives.</p>
         </div>
-
+        <div class="hero-links">
+        <a class="scroll-cue study-link" href="skills/google-ai-era-design/assets/studies/index.html#F938">Motion studies · 16 chapters ↗</a>
         <a href="#act-borealis" class="scroll-cue" aria-label="Scroll to Borealis Energy">
-          <span>Explore the visual language</span>
+          <span>Explore the demo</span>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
         </a>
+        </div>
       </div>
     </section>
 
@@ -143,7 +141,7 @@
         <div class="section-head">
           <span class="section-index">02 · DESIGNING FOR INTELLIGENCE</span>
           <h2 class="section-title">Luminous gradients give intelligence a calm visual pulse.</h2>
-          <p class="section-desc">Real-time WebGL2 Borealis shader paired with Google’s four-phase conversational cadence: pulsing when idle, gathering presence as you speak, shifting while reasoning, and receding the instant an answer arrives.</p>
+          <p class="section-desc">An experimental aurora illustrates four conversational states, pulsing when idle, gathering presence as you speak, shifting while reasoning, and receding the instant an answer arrives.</p>
         </div>
 
         <!-- Full-bleed Borealis WebGL2 Stage (v1_sheet.png) -->
@@ -151,7 +149,7 @@
           <canvas id="borealis-canvas" class="borealis-canvas"></canvas>
           <div class="borealis-hud">
             <div class="borealis-hud-left">
-              <span class="hud-pill">BOREALIS · WEBGL2 SHADER</span>
+              <span class="hud-pill">BOREALIS · STUDY</span>
               <span class="hud-caption" id="borealis-mode-label">Horizon Pulse · Calm Presence</span>
             </div>
             <div class="borealis-controls" role="tablist" aria-label="Borealis geometry modes">
@@ -184,7 +182,7 @@
               <div class="cad-card-label">VOICE · GATHERING PRESENCE</div>
               <div class="voice-stage">
                 <div class="voice-pill" id="voice-pill">
-                  <button type="button" class="vp-stop" id="vp-toggle" title="Toggle voice wave energy" aria-label="Toggle voice listening">
+                  <button type="button" class="vp-stop" id="vp-toggle" aria-pressed="true" title="Toggle voice wave energy" aria-label="Toggle voice listening">
                     <span class="vp-stop-sq"></span>
                   </button>
                   <canvas id="voice-wave-canvas" width="320" height="72" aria-label="Live luminous voice waveform"></canvas>
@@ -207,11 +205,11 @@
                     <span class="tp-icons">•••</span>
                   </div>
                   <div class="tp-title">Crafting your<br/>itinerary…</div>
-                  <div class="tp-pct" id="tp-pct">53% complete</div>
+                  <div class="tp-pct" id="tp-pct">15% complete</div>
                   <div class="tp-morph-wrap" id="tp-morph-wrap">
                     <canvas id="teal-morph-canvas" width="220" height="220"></canvas>
                   </div>
-                  <button type="button" class="tp-add-btn" id="tp-boost-btn">Boost progress</button>
+                  <button type="button" class="tp-add-btn" id="tp-boost-btn">Next progress sample</button>
                 </div>
               </div>
             </article>
@@ -229,10 +227,10 @@
                       <div class="gl-sub">“What can Gemini do in Gmail?”</div>
                       <div class="gl-listen">••• Listening</div>
                     </div>
-                    <div class="gl-convo" id="gl-convo">
+                    <div class="gl-convo" id="gl-convo" aria-live="polite">
                       <div class="gl-bubble-user" id="gl-user-q">What date is my flight to Fairbanks?</div>
                       <div class="gl-scan-pill" id="gl-scan-pill">
-                        <span class="gl-scan-ic">✦</span> Scanning your inbox.
+                        <span class="gl-scan-ic">✦</span> <span id="gl-status">Scanning your inbox.</span>
                       </div>
                       <div class="gl-bubble-ai" id="gl-ai-a">
                         <span class="gl-ai-badge">✦</span>
@@ -270,10 +268,10 @@
         <div class="section-head section-head-light">
           <span class="section-index">03 · ENERGY ACROSS PRODUCTS</span>
           <h2 class="section-title">The subtle glow of energy scales from Search to Gemini.</h2>
-          <p class="section-desc">Utility-first tools summon energy only when helpful; conversational canvases like Gemini strip back containers so luminous motion takes center stage. Every tile below is live and interactive.</p>
+          <p class="section-desc">The highlight moves between actions. Open the composer, switch a mode or circle a detail to see which element carries the signal.</p>
         </div>
 
-        <!-- Exact 6-Tile Light Bento from v2_sheet.png -->
+        <!-- 6-Tile Light Bento from v2_sheet.png -->
         <div class="products-bento" id="products-bento">
           <!-- Column 1 -->
           <div class="pb-col pb-col-left">
@@ -462,7 +460,7 @@
             </div>
             <div class="const-slider-wrap">
               <span class="cs-label">Energy Intensity</span>
-              <div class="m3-pill-slider" id="m3-pill-slider" role="slider" aria-label="Energy intensity" aria-valuemin="20" aria-valuemax="100" aria-valuenow="72" tabindex="0">
+              <div class="m3-pill-slider" id="m3-pill-slider" role="slider" aria-label="Energy intensity" aria-valuemin="18" aria-valuemax="92" aria-valuenow="72" tabindex="0">
                 <div class="m3-slider-fill" id="m3-slider-fill"></div>
                 <div class="m3-slider-divider" id="m3-slider-divider"></div>
                 <span class="m3-slider-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span>
@@ -514,19 +512,19 @@
         <div class="section-head">
           <span class="section-index">04 · ENERGIZING COLORS</span>
           <h2 class="section-title">Hue-shifting rotates colors into neighboring spectrums as luminance rises.</h2>
-          <p class="section-desc">Linear algorithmic hex ramps turn chalky. Google hand-picked high-luminance counterparts—bending blues toward periwinkle, reds toward pink, yellows toward rose, and greens toward electric cyan.</p>
+          <p class="section-desc">Compare a change in hue with a tint of the same base color. Drag two shapes together to create a third color at their intersection.</p>
         </div>
 
         <!-- 4A: Spectral Ring & Orbiting Droplets (v0 f_008) + 4 Vertical Hue-Shifted Pills (img0) -->
         <div class="color-showcase-top">
-          <!-- Exact 4 Vertical Pills from img0.webp with Linear vs Hue-Shifted Compare -->
+          <!-- 4 Vertical Pills from img0.webp with Linear vs Hue-Shifted Compare -->
           <div class="pills-lab">
             <div class="pills-toolbar">
               <div class="pills-mode-switch" role="group" aria-label="Color interpolation comparison">
-                <button type="button" class="pm-btn active" data-cmode="hueshift">Google Hue-Shifted (Luminous)</button>
-                <button type="button" class="pm-btn" data-cmode="linear">Linear Algorithmic (Chalky)</button>
+                <button type="button" class="pm-btn active" data-cmode="hueshift">Hue shift</button>
+                <button type="button" class="pm-btn" data-cmode="linear">Tint</button>
               </div>
-              <span class="pills-token-readout" id="pills-token-readout">Click any pill to inspect exact Google tokens</span>
+              <span class="pills-token-readout" id="pills-token-readout">Select a pill to inspect its sample gradient</span>
             </div>
 
             <div class="four-pills" id="four-pills" data-cmode="hueshift">
@@ -559,11 +557,11 @@
 
           <!-- Spectral Chromatic Wheel (v0 f_008) -->
           <div class="spectral-wheel-card">
-            <div class="sw-label">CONTINUOUS SPECTRUM · V0 REEL</div>
+            <div class="sw-label">RING & SATELLITES · F390–454</div>
             <div class="spectral-wheel-stage" id="spectral-wheel-stage">
-              <canvas id="spectral-ring-canvas" width="320" height="320"></canvas>
+              <canvas id="spectral-ring-canvas" role="button" tabindex="0" aria-label="Replay the ring forming satellites" width="320" height="320"></canvas>
             </div>
-            <p class="sw-caption">Hover to accelerate orbital drift · Click to pulse satellite droplets</p>
+            <p class="sw-caption">Activate the ring to replay the 17-frame delay before the first satellite</p>
           </div>
         </div>
 
@@ -668,13 +666,13 @@
           <span class="ic-inspector-badge" id="ic-inspector-badge">Hover or click any icon in the 3×5 grid</span>
         </div>
 
-        <!-- Exact 3-column Icons Bento from v3/f_004.png -->
+        <!-- 3-column Icons Bento from v3/f_004.png -->
         <div class="icons-bento" id="icons-bento">
           <!-- Left Column: Chat Curve Macro + Docs Fold -->
           <div class="ib-col ib-col-side">
-            <div class="ib-card ib-macro-chat" id="macro-chat" title="Click to pulse emerald-cyan glow">
-              <div class="mc-orb"></div>
-              <span class="ib-corner-tag">Chat · Hue-Shift Contour</span>
+            <div class="ib-card ib-macro-chat" id="macro-chat" title="Replay the two-scale smile">
+              <canvas id="chat-study" width="960" height="540" aria-hidden="true"></canvas>
+              <span class="ib-corner-tag">Chat · Replay the smile</span>
             </div>
             <div class="ib-card ib-macro-docs" id="macro-docs" title="Click to replay Docs fold ignition">
               <svg class="macro-docs-svg" viewBox="0 0 180 180" width="150" height="150">
@@ -732,8 +730,8 @@
       <div class="container">
         <div class="section-head section-head-light">
           <span class="section-index">06 · EVOLVING THE ANCHOR OF OUR IDENTITY</span>
-          <h2 class="section-title">From 1998 3D serifs to brightened Google Sans Flex.</h2>
-          <p class="section-desc">Hand-refined terminals, optical bowls, and brightened hues bring Google’s most recognizable asset into harmony with the AI era. Scrub the timeline or inspect the glyph craft X-ray.</p>
+          <h2 class="section-title">From letterforms to a resting mark.</h2>
+          <p class="section-desc">This type study uses substitute fonts to explore changing proportions. Replay the finale to follow the icon cuts and the return to a still mark.</p>
         </div>
 
         <!-- Interactive Wordmark Evolution Stage (v4_sheet.png) -->
@@ -765,14 +763,14 @@
           </div>
         </div>
 
-        <!-- Grand Finale: 4-Icon Morph Sequence -> Interactive Fluid Gradient G (v0 f_043 - f_049) -->
+        <!-- Grand Finale: Icon cuts and resting G (F2573–2840) -->
         <div class="finale-stage" id="finale-stage">
           <div class="finale-inner">
             <span class="section-index">A DELIBERATE EVOLUTION · FINALE</span>
-            <div class="finale-morph-box" id="finale-morph-box" title="Move cursor across G to bend its internal energy light; click to replay morph">
+            <div class="finale-morph-box" id="finale-morph-box" title="Replay the icon sequence and settling G">
               <canvas id="finale-g-canvas" width="420" height="420"></canvas>
             </div>
-            <h3 class="finale-quote">“Energy is Google coming together, with intelligence as the current running underneath.”</h3>
+            <h3 class="finale-quote">The color settles. The silhouette stays.</h3>
             <div class="finale-actions">
               <button type="button" class="wm-btn wm-btn-dark" id="finale-replay-btn">✦ Replay Sizzle Icon Finale</button>
               <a href="#act-hero" class="wm-btn">↑ Return to Opening Sizzle</a>
@@ -785,11 +783,14 @@
 
   <footer class="proto-footer">
     <div class="container footer-inner">
-      <span>Interactive visual prototype inspired by <strong>Google Design — Designing Google for the AI Era</strong></span>
-      <span>WebGL2 Borealis · Hue-Shifted Tokens · 1+1=3 Shader · Bioluminescent SVG Physics</span>
+      <span>Interactive visual prototype inspired by <strong>Google Design — Google in the AI Era</strong></span>
+      <span>WebGL2 Borealis · Hue-Shifted Tokens · SVG Intersections · Motion Studies</span>
     </div>
   </footer>
 
+  <script src="skills/google-ai-era-design/assets/energy.js"></script>
+  <script src="skills/google-ai-era-design/assets/studies/score.js"></script>
+  <script src="skills/google-ai-era-design/assets/studies/scenes.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

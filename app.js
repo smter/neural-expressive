@@ -70,71 +70,74 @@
   updateNavOnScroll();
 
   // --------------------------------------------------------------------------
-  // 3. ACT I — Hero Diamond Dot-Matrix Field (v0 f_017) & Prompt Choreography
-  // --------------------------------------------------------------------------
+  // Run continuous effects only on visible surfaces. Reduced motion paints a still
+  // on entry and on interaction, including after a live preference change.
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  function onStage(el, paint) {
+    let active = false, raf = 0;
+    function tick(ts) {
+      raf = 0;
+      if (!active || document.hidden) return;
+      paint(ts);
+      if (!motion.matches) raf = requestAnimationFrame(tick);
+    }
+    function refresh() {
+      cancelAnimationFrame(raf);
+      if (active && !document.hidden) raf = requestAnimationFrame(tick);
+    }
+    new IntersectionObserver(([entry]) => { active = entry.isIntersecting; refresh(); }).observe(el);
+    document.addEventListener("visibilitychange", refresh);
+    motion.addEventListener("change", refresh);
+    window.addEventListener("resize", refresh);
+    document.addEventListener("click", () => { if (motion.matches) refresh(); });
+  }
+
+  // 3. Prompt perimeter, typing field and sample responses
   const heroSection = document.getElementById("act-hero");
   const dotCanvas = document.getElementById("hero-dotfield");
-  let heroEnergyPulse = 0;
-
-  if (dotCanvas) {
-    const ctx = dotCanvas.getContext("2d");
-    let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let mouse = { x: 0.5, y: 0.5 };
-
-    function resizeDots() {
-      const rect = dotCanvas.getBoundingClientRect();
-      w = rect.width || window.innerWidth;
-      h = rect.height || window.innerHeight;
-      dotCanvas.width = Math.round(w * dpr);
-      dotCanvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resizeDots();
-    window.addEventListener("resize", resizeDots);
-    window.addEventListener("pointermove", (e) => {
-      mouse.x = e.clientX / Math.max(window.innerWidth, 1);
-      mouse.y = e.clientY / Math.max(window.innerHeight, 1);
-    }, { passive: true });
-
-    function renderDots(ts) {
-      const t = ts * 0.001;
-      heroEnergyPulse *= 0.965;
-      ctx.clearRect(0, 0, w, h);
-      const step = 28;
-      const cols = Math.ceil(w / step) + 1;
-      const rows = Math.ceil(h / step) + 1;
-      const cx = w * (0.5 + (mouse.x - 0.5) * 0.14);
-      const cy = h * (0.44 + (mouse.y - 0.5) * 0.12);
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = c * step;
-          const y = r * step;
-          const dx = x - cx;
-          const dy = y - cy;
-          const dist = Math.hypot(dx, dy);
-          const wave = Math.sin(dist * 0.014 - t * 1.9) * 0.5 + 0.5;
-          const radialFade = Math.max(0, 1 - dist / (Math.max(w, h) * 0.62));
-          const surge = heroEnergyPulse * Math.exp(-Math.pow((dist - (1 - heroEnergyPulse) * 460) / 90, 2));
-          const alpha = (0.08 + wave * 0.26 + surge * 0.72) * radialFade;
-          if (alpha < 0.03) continue;
-          const sz = 1.6 + wave * 2.2 + surge * 3.4;
-          const hueMix = (c / cols) * 0.6 + (r / rows) * 0.4;
-          const cr = Math.round(115 + hueMix * 82);
-          const cg = Math.round(92 + (1 - hueMix) * 70);
-          const cb = 255;
-          ctx.fillStyle = `rgba(${cr},${cg},${cb},${Math.min(alpha, 0.95).toFixed(3)})`;
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(Math.PI / 4);
-          ctx.fillRect(-sz * 0.5, -sz * 0.5, sz, sz);
-          ctx.restore();
-        }
-      }
-      requestAnimationFrame(renderDots);
-    }
-    requestAnimationFrame(renderDots);
+  const traceCanvas = document.getElementById("hero-trace");
+  const plus = document.getElementById("prompt-plus");
+  let fieldStart = 0, pinned = false;
+  function resizeSurface(canvas) {
+    const scale = Math.min(2, window.devicePixelRatio || 1);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+    canvas.getContext("2d").setTransform(scale, 0, 0, scale, 0, 0);
   }
+  let intro = performance.now(), previous = -Infinity, needsPaint = true;
+  function paintHero(now) {
+    const active = heroSection.classList.contains("energized");
+    const t = Math.max(0, now - (active ? fieldStart : intro));
+    if (!needsPaint && (t > (active ? 2300 : 4500) || now-previous < 30)) return;
+    previous = now; needsPaint = false;
+    const ctx = traceCanvas.getContext("2d");
+    const w = traceCanvas.clientWidth, h = traceCanvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    if (active) {
+      const g = dotCanvas.getContext("2d"), width = dotCanvas.clientWidth, height = dotCanvas.clientHeight;
+      const u = motion.matches ? 0.75 : Energy.unit(t, 0, 2150);
+      g.clearRect(0, 0, width, height);
+      Energy.field(g, width, height, u*0.58, u);
+    } else {
+      const f = motion.matches ? 150 : Math.min(261, t * 0.06);
+      Energy.trace(ctx,w/2,h/2,w-96,h-96,f,1-0.76*Energy.unit(f,223,261));
+    }
+  }
+  function showField(on) {
+    if (on === heroSection.classList.contains("energized")) return;
+    if (on) fieldStart = performance.now();
+    else intro = performance.now()-4350;
+    heroSection.classList.toggle("energized", on);
+    needsPaint = true;
+    paintHero(performance.now());
+  }
+  const resizeHero = new ResizeObserver(entries => {
+    entries.forEach(entry => resizeSurface(entry.target));
+    needsPaint = true;
+    paintHero(performance.now());
+  });
+  resizeHero.observe(dotCanvas); resizeHero.observe(traceCanvas);
+  onStage(heroSection, paintHero);
 
   // Hero prompt form & presets
   const promptTheater = document.getElementById("prompt-theater");
@@ -170,8 +173,8 @@
     const q = (queryText || "").trim() || "Help me imagine Alaska";
     if (promptInput) promptInput.value = q;
     clearTimeout(heroGenTimer);
-    heroEnergyPulse = 1;
-    if (heroSection) heroSection.classList.add("energized");
+    showField(true);
+    respCard.inert = true;
     promptTheater.dataset.state = "generating";
     respCard.classList.remove("visible");
     Sound.chord([440, 587.33, 880]);
@@ -184,19 +187,20 @@
       : lower.includes("alaska")
       ? PRESET_REPLIES.alaska
       : {
-          tag: "Gemini · AI Mode",
+          tag: "Sample response",
           text: `Synthesizing across Search, Workspace, and Maps for “${q}” — luminous hue-shifted energy indicates active reasoning and softly recedes as your answer arrives.`,
           sources: ["✦ AI Overview", "G Search Grounding", "⚡ Real-time synthesis"],
         };
 
     heroGenTimer = setTimeout(() => {
       promptTheater.dataset.state = "idle";
-      respTag.textContent = data.tag;
+      respTag.textContent = "Demo · " + data.tag;
       respBody.textContent = data.text;
       respSources.innerHTML = data.sources.map((s) => `<span class="resp-src-pill">${s}</span>`).join("");
+      respCard.inert = false;
       respCard.classList.add("visible");
       Sound.chime(659.25, 0.35, 0.045);
-      setTimeout(() => { if (heroSection) heroSection.classList.remove("energized"); }, 1400);
+      showField(pinned);
     }, 1150);
   }
 
@@ -210,15 +214,25 @@
     chip.addEventListener("click", () => runHeroPrompt(chip.dataset.prompt));
   });
   if (respClose && respCard) {
-    respClose.addEventListener("click", () => respCard.classList.remove("visible"));
+    respClose.addEventListener("click", () => {
+      respCard.classList.remove("visible"); respCard.inert = true;
+      promptInput.focus({preventScroll:true});
+    });
   }
+  promptInput.addEventListener("focus", () => showField(true));
+  promptInput.addEventListener("blur", () => showField(pinned || promptTheater.dataset.state === "generating"));
+  plus.addEventListener("click", () => {
+    pinned = !pinned;
+    plus.setAttribute("aria-pressed", String(pinned));
+    showField(pinned);
+  });
   const heroMicBtn = document.getElementById("hero-mic-btn");
   if (heroMicBtn) {
     heroMicBtn.addEventListener("click", () => runHeroPrompt("What date is my flight to Fairbanks?"));
   }
 
   // --------------------------------------------------------------------------
-  // 4. ACT II — Borealis WebGL2 Shader (v1_sheet.png) with Canvas2D Fallback
+  // 4. ACT II — Borealis WebGL2 Shader (v1_sheet.png) with CSS fallback
   // --------------------------------------------------------------------------
   const borealisCanvas = document.getElementById("borealis-canvas");
   const borealisModeLabel = document.getElementById("borealis-mode-label");
@@ -232,20 +246,20 @@
     auto: "Choreographed Cycle · Continuous Borealis",
   };
 
-  document.querySelectorAll("[data-bmode]").forEach((btn) => {
+  function setBorealis(mode) {
+    document.querySelectorAll("[data-bmode]").forEach(btn => {
+      const on = btn.dataset.bmode === mode;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", String(on));
+    });
+    borealisAuto = mode === "auto";
+    borealisTargetMode = {horizon:0, crescent:1, dome:2, auto:1}[mode];
+    document.getElementById("borealis-frame").dataset.mode = mode;
+    borealisModeLabel.textContent = BOREALIS_LABELS[mode];
+  }
+  document.querySelectorAll("[data-bmode]").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-bmode]").forEach((b) => {
-        b.classList.remove("active");
-        b.setAttribute("aria-selected", "false");
-      });
-      btn.classList.add("active");
-      btn.setAttribute("aria-selected", "true");
-      const m = btn.dataset.bmode;
-      borealisAuto = m === "auto";
-      if (m === "horizon") borealisTargetMode = 0;
-      else if (m === "crescent") borealisTargetMode = 1;
-      else if (m === "dome") borealisTargetMode = 2;
-      if (borealisModeLabel) borealisModeLabel.textContent = BOREALIS_LABELS[m] || "";
+      setBorealis(btn.dataset.bmode);
       Sound.chime(480 + borealisTargetMode * 70, 0.25, 0.04);
     });
   });
@@ -262,7 +276,13 @@
       }, { passive: true });
     }
 
-    if (gl) {
+    function fallback() {
+      borealisCanvas.hidden = true;
+      frameEl.classList.add("static-light");
+    }
+    borealisCanvas.addEventListener("webglcontextlost", fallback);
+    if (!gl) fallback();
+    else try {
       const vsSrc = `
         attribute vec2 aPos;
         varying vec2 vUv;
@@ -322,7 +342,7 @@
           // Sharp luminous rim right at d = 0
           float edgeRim = exp(-abs(d) * 32.0);
           // Interior smooth fill
-          float inside = smoothstep(0.015, -0.015, d);
+          float inside = 1.0 - smoothstep(-0.015, 0.015, d);
 
           // Subtle internal aurora waves inside the shape
           float sheen = sin(p.x * 2.6 - t * 0.7 + p.y * 1.8) * 0.5 + 0.5;
@@ -347,12 +367,14 @@
         const s = gl.createShader(type);
         gl.shaderSource(s, src);
         gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
         return s;
       }
       const prog = gl.createProgram();
       gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
       gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
       gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
       gl.useProgram(prog);
 
       const buf = gl.createBuffer();
@@ -380,7 +402,8 @@
 
       function drawGL(ts) {
         const t = ts * 0.001;
-        if (borealisAuto) {
+        if (motion.matches) smoothMode = borealisTargetMode;
+        else if (borealisAuto) {
           const cycle = (Math.sin(t * 0.42 - 1.57) * 0.5 + 0.5) * 2.0;
           smoothMode += (cycle - smoothMode) * 0.04;
         } else {
@@ -394,9 +417,11 @@
         gl.uniform2f(uMouse, bPointer.x, bPointer.y);
         gl.uniform1f(uMode, smoothMode);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        requestAnimationFrame(drawGL);
       }
-      requestAnimationFrame(drawGL);
+      onStage(borealisCanvas, drawGL);
+    } catch (err) {
+      console.warn("Borealis switched to a still gradient", err);
+      fallback();
     }
   }
 
@@ -404,7 +429,7 @@
   // 5. ACT IIb — Conversational Cadence: Voice Wave, Teal Morph, Gmail Live
   // --------------------------------------------------------------------------
   const voiceCanvas = document.getElementById("voice-wave-canvas");
-  let voiceActive = true;
+  let voiceActive = true, voiceStart = performance.now();
   let voiceBurst = 0;
   if (voiceCanvas) {
     const vctx = voiceCanvas.getContext("2d");
@@ -428,8 +453,9 @@
         const wave = voiceActive
           ? (Math.sin(t * 1.8 + i * 0.65) * 0.5 + 0.5) * (0.55 + Math.cos(t * 2.4 - i * 0.4) * 0.45)
           : 0.06;
-        const targetH = 5 + env * (34 * wave + voiceBurst * 26);
-        heights[i] += (targetH - heights[i]) * 0.22;
+        const front = motion.matches ? 1 : Energy.unit(ts - voiceStart, (bars-i)*14, (bars-i)*14+160);
+        const targetH = 5 + env * front * (34 * wave + voiceBurst * 26);
+        heights[i] += (targetH - heights[i]) * (motion.matches ? 1 : 0.22);
         const bh = Math.max(4.5, heights[i]);
         const bw = env > 0.25 ? 5.6 : 4.2;
         const x = i * gap + (gap - bw) / 2;
@@ -439,29 +465,25 @@
         vctx.roundRect(x, y, bw, bh, bw / 2);
         vctx.fill();
       }
-      requestAnimationFrame(drawVoice);
     }
-    requestAnimationFrame(drawVoice);
+    onStage(voiceCanvas, drawVoice);
   }
   const vpToggle = document.getElementById("vp-toggle");
-  if (vpToggle) vpToggle.addEventListener("click", () => { voiceActive = !voiceActive; Sound.chime(voiceActive ? 540 : 340, 0.2, 0.04); });
+  if (vpToggle) vpToggle.addEventListener("click", () => { voiceActive = !voiceActive; voiceStart = performance.now(); vpToggle.setAttribute("aria-pressed", String(voiceActive)); Sound.chime(voiceActive ? 540 : 340, 0.2, 0.04); });
   const vpBurst = document.getElementById("vp-burst");
-  if (vpBurst) vpBurst.addEventListener("click", () => { voiceActive = true; voiceBurst = 1.2; Sound.chime(680, 0.24, 0.045); });
+  if (vpBurst) vpBurst.addEventListener("click", () => { voiceActive = true; vpToggle.setAttribute("aria-pressed", "true"); voiceStart = performance.now(); voiceBurst = 1.2; Sound.chime(680, 0.24, 0.045); });
 
   // Teal Expressive Morph Blob (v0 f_028)
   const tealCanvas = document.getElementById("teal-morph-canvas");
   const tpPctEl = document.getElementById("tp-pct");
-  let tealProgress = 53;
+  const progressSteps = [15, 28, 54, 100];
+  let progressIndex = 0;
   let tealBoostVel = 0;
   if (tealCanvas) {
     const tctx = tealCanvas.getContext("2d");
     function drawTealMorph(ts) {
       const t = ts * 0.0014;
       tealBoostVel *= 0.94;
-      if (tealBoostVel > 0.05) {
-        tealProgress = (tealProgress + tealBoostVel) % 100;
-        if (tpPctEl) tpPctEl.textContent = `${Math.round(tealProgress)}% complete`;
-      }
       const cw = tealCanvas.width, ch = tealCanvas.height;
       tctx.clearRect(0, 0, cw, ch);
       tctx.save();
@@ -478,14 +500,14 @@
 
       // Morph smoothly between soft rounded square (v0 f_027) and plump 4-lobe clover (v0 f_028)
       const morphAmt = 0.5 + 0.5 * Math.sin(t * 1.05);
-      const lobeAmp = 3.8 + morphAmt * 8.2 + tealBoostVel * 1.8;
+      const lobeAmp = [-1, -6, 11, 0][progressIndex] + (motion.matches ? 0 : morphAmt * 2 + tealBoostVel);
       const baseR = 58;
 
       tctx.beginPath();
       const pts = 120;
       for (let i = 0; i <= pts; i++) {
         const a = (i / pts) * Math.PI * 2;
-        const r = baseR + Math.cos(4 * a) * lobeAmp + Math.cos(8 * a) * (lobeAmp * 0.14);
+        const r = baseR + Math.cos(4 * a) * lobeAmp + Math.cos(8 * a) * (progressIndex === 0 ? 6 : lobeAmp * 0.14);
         const x = Math.cos(a) * r;
         const y = Math.sin(a) * r;
         if (i === 0) tctx.moveTo(x, y); else tctx.lineTo(x, y);
@@ -504,13 +526,14 @@
       tctx.strokeStyle = "rgba(196, 255, 252, 0.62)";
       tctx.stroke();
       tctx.restore();
-      requestAnimationFrame(drawTealMorph);
     }
-    requestAnimationFrame(drawTealMorph);
+    onStage(tealCanvas, drawTealMorph);
   }
   const tpBoostBtn = document.getElementById("tp-boost-btn");
   if (tpBoostBtn) {
     tpBoostBtn.addEventListener("click", () => {
+      progressIndex = (progressIndex + 1) % progressSteps.length;
+      tpPctEl.textContent = `${progressSteps[progressIndex]}% complete`;
       tealBoostVel = 2.4;
       Sound.chime(610, 0.25, 0.04);
     });
@@ -521,7 +544,13 @@
   const cadTabs = Array.from(document.querySelectorAll(".cad-tab"));
   const cadCards = Array.from(document.querySelectorAll("[data-cad-card]"));
 
-  function setCadenceState(state) {
+  let conversationTimers = [];
+  function cancelConversation() {
+    conversationTimers.forEach(clearTimeout);
+    conversationTimers = [];
+  }
+  function setCadenceState(state, replay = false) {
+    if (!replay) cancelConversation();
     cadTabs.forEach((tab) => {
       const on = tab.dataset.cadence === state;
       tab.classList.toggle("active", on);
@@ -531,30 +560,29 @@
       const target = state === "receding" ? "responding" : state;
       card.classList.toggle("active-cad", card.dataset.cadCard === target);
     });
-    if (state === "listening") { voiceActive = true; voiceBurst = 0.9; borealisTargetMode = 0; borealisAuto = false; }
-    if (state === "thinking") { tealBoostVel = 2.0; borealisTargetMode = 1; borealisAuto = false; }
-    if (gmailStage) {
-      if (state === "responding") { gmailStage.dataset.phase = "responding"; borealisTargetMode = 2; borealisAuto = false; }
-      else if (state === "receding") { gmailStage.dataset.phase = "receding"; borealisTargetMode = 0; borealisAuto = false; }
-      else gmailStage.dataset.phase = "greeting";
-    }
+    voiceActive = state === "listening";
+    vpToggle.setAttribute("aria-pressed", String(voiceActive));
+    if (voiceActive) { voiceBurst = 0.9; voiceStart = performance.now(); }
+    if (state === "thinking") tealBoostVel = 2;
+    setBorealis({listening:"horizon", thinking:"crescent", responding:"dome", receding:"horizon"}[state]);
+    gmailStage.dataset.phase = ["responding","receding"].includes(state) ? state : "greeting";
     Sound.chime(state === "receding" ? 392 : 523.25, 0.25, 0.04);
   }
   cadTabs.forEach((tab) => tab.addEventListener("click", () => setCadenceState(tab.dataset.cadence)));
 
   const glReplayBtn = document.getElementById("gl-replay-btn");
   const glResetBtn = document.getElementById("gl-reset-btn");
-  if (glReplayBtn && gmailStage) {
-    glReplayBtn.addEventListener("click", () => {
-      gmailStage.dataset.phase = "greeting";
-      setTimeout(() => { gmailStage.dataset.phase = "responding"; }, 650);
-      setTimeout(() => { gmailStage.dataset.phase = "receding"; }, 2200);
-      Sound.chord([523.25, 659.25]);
-    });
-  }
-  if (glResetBtn && gmailStage) {
-    glResetBtn.addEventListener("click", () => { gmailStage.dataset.phase = "greeting"; });
-  }
+  glReplayBtn.addEventListener("click", () => {
+    setCadenceState("listening");
+    const steps = [[2232,"transcript"],[2332,"review"],[2365,"scan"],[2399,"responding"],[2466,"receding"]];
+    conversationTimers = steps.map(([at, phase]) => setTimeout(() => {
+      if (phase === "review") setCadenceState("thinking", true);
+      if (phase === "responding" || phase === "receding") setCadenceState(phase, true);
+      document.getElementById("gl-status").textContent = phase === "review" ? "Reviewing your request" : "Scanning your inbox";
+      gmailStage.dataset.phase = phase;
+    }, (at - 2170) * 1000 / 60));
+  });
+  glResetBtn.addEventListener("click", () => setCadenceState("listening"));
 
   // --------------------------------------------------------------------------
   // 6. ACT III — Products Light Bento (v2) & Dark Constellation (v0 f_012-14)
@@ -569,11 +597,12 @@
     aiModePill.addEventListener("click", () => {
       tileAiMode.dataset.expanded = "true";
       Sound.chime(587.33, 0.26, 0.045);
-      if (amcInput) setTimeout(() => amcInput.focus(), 120);
+      amcInput?.focus({preventScroll:true});
     });
   }
   function collapseAiMode() {
     if (tileAiMode) tileAiMode.dataset.expanded = "false";
+    aiModePill.focus({preventScroll:true});
     Sound.chime(440, 0.2, 0.035);
   }
   if (amcCollapse) amcCollapse.addEventListener("click", collapseAiMode);
@@ -623,7 +652,7 @@
     ssIdx = (ssIdx + 1) % SS_STATES.length;
     if (ssStatusText) ssStatusText.textContent = SS_STATES[ssIdx];
   }
-  setInterval(advanceSearchStatus, 2600);
+
   if (ssStatusPill) ssStatusPill.addEventListener("click", () => { advanceSearchStatus(); Sound.chime(560, 0.2, 0.035); });
 
   // Tile 6b: Interactive Circle to Search (v0 f_033 + v2 right tile)
@@ -674,24 +703,25 @@
       bctx.arc(w * 0.46, h * 0.78, 8, 0, Math.PI * 2);
       bctx.fill();
       bctx.fillRect(w * 0.46 - 9, h * 0.80, 18, 56);
-      requestAnimationFrame(drawAuroraScene);
     }
-    requestAnimationFrame(drawAuroraScene);
+    onStage(ctsBg, drawAuroraScene);
   }
 
   let ctsTrail = [];
-  let ctsDrawing = false;
+  let ctsDrawing = false, lassoFrame = 0, lassoClear = 0;
+  function stopLasso() {
+    cancelAnimationFrame(lassoFrame);
+    clearTimeout(lassoClear);
+    ctsDrawing = false;
+    ctsTrail = [];
+    renderCtsTrail();
+  }
   function renderCtsTrail() {
     if (!ctsDraw) return;
     const dctx = ctsDraw.getContext("2d");
     dctx.clearRect(0, 0, ctsDraw.width, ctsDraw.height);
     if (ctsTrail.length < 2) return;
-    const grad = dctx.createLinearGradient(0, 0, ctsDraw.width, ctsDraw.height);
-    grad.addColorStop(0, "#79c8ff");
-    grad.addColorStop(0.35, "#3186ff");
-    grad.addColorStop(0.68, "#a9a8ff");
-    grad.addColorStop(1, "#01f09b");
-    dctx.strokeStyle = grad;
+    dctx.strokeStyle = "#ffffff";
     dctx.lineWidth = 5;
     dctx.lineCap = "round";
     dctx.lineJoin = "round";
@@ -719,25 +749,27 @@
     ctsFinder.style.height = `${hPct}%`;
     ctsFinder.classList.add("locked");
     Sound.chord([587.33, 783.99]);
-    setTimeout(() => { ctsTrail = []; renderCtsTrail(); }, 520);
+    lassoClear = setTimeout(stopLasso, 520);
   }
 
   function runAutoCircleToSearch() {
     if (!ctsDraw || !ctsFinder) return;
+    stopLasso();
     ctsFinder.classList.remove("locked");
-    ctsTrail = [];
-    const cx = ctsDraw.width * 0.48, cy = ctsDraw.height * 0.42, rx = 74, ry = 66;
-    let step = 0;
-    const total = 34;
-    function tick() {
-      const a = (step / total) * Math.PI * 2 - Math.PI / 2;
-      ctsTrail.push({ x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry });
+    const cx = ctsDraw.width * 0.48, cy = ctsDraw.height * 0.42;
+    const started = performance.now();
+    function tick(ts) {
+      const u = motion.matches ? 1 : Energy.unit(ts-started, 0, 31*1000/60);
+      const steps = Math.floor(u*72);
+      ctsTrail = Array.from({length:steps+1}, (_,i) => {
+        const a = -i * Math.PI / 36;
+        return { x: cx + Math.cos(a) * 74, y: cy + Math.sin(a) * 66 };
+      });
       renderCtsTrail();
-      step++;
-      if (step <= total) requestAnimationFrame(tick);
+      if (u < 1) lassoFrame = requestAnimationFrame(tick);
       else lockCtsBoxFromTrail();
     }
-    requestAnimationFrame(tick);
+    lassoFrame = requestAnimationFrame(tick);
   }
 
   if (ctsDraw) {
@@ -746,6 +778,7 @@
       return { x: ((e.clientX - r.left) / r.width) * ctsDraw.width, y: ((e.clientY - r.top) / r.height) * ctsDraw.height };
     };
     ctsDraw.addEventListener("pointerdown", (e) => {
+      stopLasso();
       ctsDrawing = true;
       ctsTrail = [toCanvasPt(e)];
       if (ctsFinder) ctsFinder.classList.remove("locked");
@@ -756,6 +789,7 @@
       ctsTrail.push(toCanvasPt(e));
       renderCtsTrail();
     });
+    ctsDraw.addEventListener("pointercancel", stopLasso);
     ctsDraw.addEventListener("pointerup", () => {
       if (!ctsDrawing) return;
       ctsDrawing = false;
@@ -763,7 +797,7 @@
     });
   }
   if (ctsAutoBtn) ctsAutoBtn.addEventListener("click", runAutoCircleToSearch);
-  setTimeout(runAutoCircleToSearch, 900);
+
 
   // Dark-Mode Floating AI Constellation (v0 f_012 - f_014)
   const m3Slider = document.getElementById("m3-pill-slider");
@@ -773,19 +807,28 @@
     let sliding = false;
     function setSlider(clientX) {
       const r = m3Slider.getBoundingClientRect();
-      const pct = Math.max(18, Math.min(92, ((clientX - r.left) / r.width) * 100));
+      setIntensity((clientX - r.left) / r.width * 100);
+    }
+    function setIntensity(value) {
+      const pct = Math.max(18, Math.min(92, value));
       m3Fill.style.width = `${pct}%`;
       m3Div.style.left = `calc(${pct}% + 4px)`;
       document.documentElement.style.setProperty("--energy-intensity", (pct / 100).toFixed(2));
       m3Slider.setAttribute("aria-valuenow", String(Math.round(pct)));
     }
+    setIntensity(72);
+    m3Slider.addEventListener("keydown", e => {
+      const current = Number(m3Slider.getAttribute("aria-valuenow"));
+      const values = {Home:18, End:92, ArrowRight:current+2, ArrowUp:current+2, ArrowLeft:current-2, ArrowDown:current-2};
+      if (Object.hasOwn(values,e.key)) { e.preventDefault(); setIntensity(values[e.key]); }
+    });
+    m3Slider.addEventListener("pointercancel", () => { sliding = false; });
     m3Slider.addEventListener("pointerdown", (e) => { sliding = true; setSlider(e.clientX); m3Slider.setPointerCapture(e.pointerId); });
     m3Slider.addEventListener("pointermove", (e) => { if (sliding) setSlider(e.clientX); });
     m3Slider.addEventListener("pointerup", () => { sliding = false; });
   }
 
   const constRippleCanvas = document.getElementById("const-ripple-canvas");
-  const constOrb = document.getElementById("const-orb");
   const constAnimateBtn = document.getElementById("const-animate-btn");
   const ripples = [];
   if (constRippleCanvas) {
@@ -798,10 +841,14 @@
     resizeRipples();
     window.addEventListener("resize", resizeRipples);
     function spawnRipple() {
-      ripples.push({ r: 46, alpha: 0.9 });
+      if (!motion.matches) ripples.push({ r: 46, alpha: 0.9 });
       Sound.chime(520, 0.32, 0.045);
     }
-    if (constOrb) constOrb.addEventListener("click", spawnRipple);
+    const controls = document.querySelectorAll("#const-stage button");
+    controls.forEach(el => el.addEventListener("click", () => {
+      controls.forEach(button => button.setAttribute("aria-pressed", String(button === el)));
+      if (el !== constAnimateBtn) spawnRipple();
+    }));
     if (constAnimateBtn) constAnimateBtn.addEventListener("click", () => { spawnRipple(); setTimeout(spawnRipple, 220); });
 
     function drawRipples() {
@@ -818,9 +865,8 @@
         rctx.lineWidth = 2.5;
         rctx.stroke();
       }
-      requestAnimationFrame(drawRipples);
     }
-    requestAnimationFrame(drawRipples);
+    onStage(constRippleCanvas, drawRipples);
   }
 
   // --------------------------------------------------------------------------
@@ -832,7 +878,14 @@
     btn.addEventListener("click", () => {
       document.querySelectorAll(".pm-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      if (fourPills) fourPills.dataset.cmode = btn.dataset.cmode;
+      fourPills.dataset.cmode = btn.dataset.cmode;
+      const tints = {blue:"#99c2ff", red:"#fca6a4", yellow:"#fee792", green:"#8ad9b1"};
+      fourPills.querySelectorAll(".v-pill-card").forEach(card => {
+        const stops = card.dataset.tokens.match(/#[a-f0-9]{6}/gi);
+        const values = btn.dataset.cmode === "linear" ? [stops[0], tints[card.dataset.hue]] : stops;
+        card.querySelector(".v-pill-hex").textContent = values.join(" → ");
+        card.querySelector(".v-pill-dot").style.background = values.at(-1);
+      });
       if (pillsReadout) {
         pillsReadout.textContent = btn.dataset.cmode === "linear"
           ? "Linear hex interpolation → desaturated, chalky pastel midtones"
@@ -843,7 +896,8 @@
   });
   document.querySelectorAll(".v-pill-card").forEach((card) => {
     card.addEventListener("click", () => {
-      if (pillsReadout) pillsReadout.textContent = card.dataset.tokens || "";
+      if (pillsReadout) pillsReadout.textContent = fourPills.dataset.cmode === "linear"
+        ? card.querySelector(".v-pill-hex").textContent : card.dataset.tokens;
       Sound.chime(560, 0.2, 0.035);
     });
   });
@@ -852,69 +906,15 @@
   const ringCanvas = document.getElementById("spectral-ring-canvas");
   if (ringCanvas) {
     const sctx = ringCanvas.getContext("2d");
-    let ringSpeed = 0.45;
-    let ringPulse = 0;
-    let angle = 0;
-    const droplets = [
-      { a: -1.57, r: 108, sz: 11, c: "#18ba5a" },
-      { a: -1.02, r: 108, sz: 6.5, c: "#13c694" },
-      { a: -0.78, r: 112, sz: 6, c: "#43c9f5" },
-      { a: -0.18, r: 112, sz: 11, c: "#2f85ff" },
-      { a: 0.08, r: 112, sz: 6.5, c: "#687bff" },
-      { a: 0.56, r: 114, sz: 6, c: "#9a95ff" },
-      { a: 1.15, r: 112, sz: 6, c: "#f969ab" },
-      { a: 1.32, r: 110, sz: 6.5, c: "#ff5c8a" },
-      { a: 1.78, r: 109, sz: 10.5, c: "#fc3e3a" },
-      { a: 2.75, r: 112, sz: 11, c: "#fec802" },
-      { a: 2.48, r: 114, sz: 6, c: "#ffe02b" },
-      { a: 2.28, r: 114, sz: 6, c: "#d4ec48" },
-    ];
-    ringCanvas.addEventListener("pointerenter", () => { ringSpeed = 1.6; });
-    ringCanvas.addEventListener("pointerleave", () => { ringSpeed = 0.45; });
-    ringCanvas.addEventListener("click", () => { ringPulse = 1; Sound.chord([523.25, 659.25, 783.99]); });
-
-    function drawRing() {
-      angle += 0.012 * ringSpeed;
-      ringPulse *= 0.92;
-      const cw = ringCanvas.width, ch = ringCanvas.height;
-      const cx = cw / 2, cy = ch / 2;
-      sctx.clearRect(0, 0, cw, ch);
-
-      // Continuous hue-shifted conic ring
-      sctx.save();
-      sctx.translate(cx, cy);
-      sctx.rotate(angle);
-      const conic = sctx.createConicGradient(0, 0, 0);
-      conic.addColorStop(0.00, "#3186ff");
-      conic.addColorStop(0.14, "#978eff");
-      conic.addColorStop(0.24, "#ff60a8");
-      conic.addColorStop(0.36, "#fc423f");
-      conic.addColorStop(0.55, "#fec802");
-      conic.addColorStop(0.75, "#01af57");
-      conic.addColorStop(0.89, "#34c3e8");
-      conic.addColorStop(1.00, "#3186ff");
-
-      sctx.beginPath();
-      sctx.arc(0, 0, 74 + ringPulse * 5, 0, Math.PI * 2);
-      sctx.lineWidth = 34;
-      sctx.strokeStyle = conic;
-      sctx.stroke();
-      sctx.restore();
-
-      // Orbiting satellite droplets
-      for (const d of droplets) {
-        const a = d.a + angle * 0.72;
-        const rr = d.r + ringPulse * 14;
-        const x = cx + Math.cos(a) * rr;
-        const y = cy + Math.sin(a) * rr;
-        sctx.beginPath();
-        sctx.arc(x, y, d.sz, 0, Math.PI * 2);
-        sctx.fillStyle = d.c;
-        sctx.fill();
-      }
-      requestAnimationFrame(drawRing);
+    function drawRing(f) {
+      sctx.clearRect(0,0,320,320);
+      Energy.orbit(sctx,160,160,f,0.335);
     }
-    requestAnimationFrame(drawRing);
+    drawRing(430);
+    ringCanvas.addEventListener("click", () => {
+      playStudy(ringCanvas,390,454,drawRing);
+      Sound.chord([523.25, 659.25, 783.99]);
+    });
   }
 
   // Interactive Draggable "1 + 1 = 3" Chromatic Intersection Lab (img3.webp)
@@ -958,18 +958,21 @@
       st.tx = pt.x; st.ty = pt.y;
       setPairPos(st, pt.x, pt.y);
     });
-    st.svg.addEventListener("pointerup", () => { st.dragging = false; });
+    st.svg.addEventListener("lostpointercapture", () => {
+      st.dragging = false;
+      st.tx = st.cx; st.ty = st.cy;
+    });
   });
 
   function animateOpo() {
     for (const st of opoState) {
       if (!st.dragging && (Math.abs(st.tx - st.cx) > 0.2 || Math.abs(st.ty - st.cy) > 0.2)) {
-        setPairPos(st, st.cx + (st.tx - st.cx) * 0.14, st.cy + (st.ty - st.cy) * 0.14);
+        const t = motion.matches ? 1 : 0.14;
+        setPairPos(st, Energy.mix(st.cx, st.tx, t), Energy.mix(st.cy, st.ty, t));
       }
     }
-    requestAnimationFrame(animateOpo);
   }
-  requestAnimationFrame(animateOpo);
+  onStage(document.getElementById("one-plus-one-lab"), animateOpo);
 
   const btnOpoCollide = document.getElementById("opo-collide");
   const btnOpoSeparate = document.getElementById("opo-separate");
@@ -1111,6 +1114,24 @@
     });
   }
 
+  // Restartable demonstrations share the same frame clock and resting poses as the study player.
+  const playing = new Map();
+  function playStudy(canvas, start, end, draw, speed = 1) {
+    cancelAnimationFrame(playing.get(canvas));
+    const origin = performance.now();
+    function tick(ts) {
+      const frame = motion.matches ? end : Math.min(end, start + Math.floor(Math.max(0,ts-origin)*0.06*speed));
+      draw(frame);
+      if (frame < end) playing.set(canvas, requestAnimationFrame(tick));
+      else playing.delete(canvas);
+    }
+    tick(origin);
+  }
+  const chatStudy = document.getElementById("chat-study");
+  const drawChat = frame => Studies.draw(chatStudy.getContext("2d"),frame);
+  drawChat(2535);
+  function replayChat() { playStudy(chatStudy,2525,2572,drawChat,0.55); }
+
   // Macro cards ignition
   function triggerMacro(id, cls = "igniting") {
     const el = document.getElementById(id);
@@ -1124,14 +1145,14 @@
   const macroDocs = document.getElementById("macro-docs");
   const macroKeep = document.getElementById("macro-keep");
   const macroGmail = document.getElementById("macro-gmail");
-  if (macroChat) macroChat.addEventListener("click", () => { triggerMacro("macro-chat", "pulse"); Sound.chime(500, 0.28, 0.04); });
+  if (macroChat) macroChat.addEventListener("click", () => { replayChat(); Sound.chime(500, 0.28, 0.04); });
   if (macroDocs) macroDocs.addEventListener("click", () => { triggerMacro("macro-docs"); Sound.chime(560, 0.28, 0.04); });
   if (macroKeep) macroKeep.addEventListener("click", () => { triggerMacro("macro-keep"); Sound.chime(640, 0.28, 0.04); });
   if (macroGmail) macroGmail.addEventListener("click", () => { triggerMacro("macro-gmail"); Sound.chime(600, 0.28, 0.04); });
 
   function runBioluminescentWave() {
     Sound.chord([440, 554.37, 659.25, 880]);
-    triggerMacro("macro-chat", "pulse");
+    replayChat();
     setTimeout(() => triggerMacro("macro-docs"), 180);
     iconButtons.forEach((btn, idx) => {
       const row = Math.floor(idx / 3);
@@ -1233,7 +1254,9 @@
   }
   window.addEventListener("resize", syncWordmarkXray);
 
+  let wmSwap;
   function renderWordmarkEra(idx, animate = true) {
+    clearTimeout(wmSwap);
     const era = WORDMARK_ERAS[idx];
     if (!era || !wmDisplay) return;
     currentEra = idx;
@@ -1247,9 +1270,9 @@
       wmDisplay.innerHTML = era.letters.map(([ch, col]) => `<span style="color:${col}">${ch}</span>`).join("");
       requestAnimationFrame(syncWordmarkXray);
     };
-    if (!animate) { apply(); return; }
+    if (!animate || motion.matches) { apply(); return; }
     wmDisplay.classList.add("morphing");
-    setTimeout(() => {
+    wmSwap = setTimeout(() => {
       apply();
       wmDisplay.classList.remove("morphing");
       setTimeout(syncWordmarkXray, 220);
@@ -1259,6 +1282,7 @@
 
   wmSteps.forEach((step) => {
     step.addEventListener("click", () => {
+      clearInterval(wmAutoTimer);
       renderWordmarkEra(Number(step.dataset.era), true);
       Sound.chime(420 + Number(step.dataset.era) * 55, 0.22, 0.035);
     });
@@ -1296,172 +1320,30 @@
 
   // Grand Finale: Interactive Fluid Gradient G + Sizzle Morph Replay (v0 f_043-f_049)
   const finaleCanvas = document.getElementById("finale-g-canvas");
-  let finalePhase = 4; // 0=Chat, 1=Gmail, 2=Gemini, 3=Cloud, 4=Fluid G
-  let finaleMorphT = 1;
-  let finaleMouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
-
-  if (finaleCanvas) {
-    const fctx = finaleCanvas.getContext("2d");
-    finaleCanvas.addEventListener("pointermove", (e) => {
-      const r = finaleCanvas.getBoundingClientRect();
-      finaleMouse.tx = (e.clientX - r.left) / r.width;
-      finaleMouse.ty = (e.clientY - r.top) / r.height;
-    }, { passive: true });
-
-    // Exact Google G vector path centered in 420x420
-    function traceGoogleG(ctx, cx, cy, R) {
-      const thick = R * 0.38;
-      const rOut = R;
-      const rIn = R - thick;
-      const gapAngle = -0.68;
-      const barHalf = thick * 0.48;
-      ctx.beginPath();
-      // Outer arc from ~0 rad clockwise around to gapAngle
-      ctx.arc(cx, cy, rOut, -0.02, Math.PI * 2 + gapAngle, false);
-      // Inner arc back
-      ctx.arc(cx, cy, rIn, Math.PI * 2 + gapAngle, 0.14, true);
-      ctx.closePath();
-      // Crossbar of G
-      ctx.rect(cx - 2, cy - barHalf, rOut + 1, barHalf * 2);
-    }
-
-    function drawFluidG(ts) {
-      const t = ts * 0.001;
-      finaleMouse.x += (finaleMouse.tx - finaleMouse.x) * 0.08;
-      finaleMouse.y += (finaleMouse.ty - finaleMouse.y) * 0.08;
-      finaleMorphT = Math.min(1, finaleMorphT + 0.045);
-
-      const cw = finaleCanvas.width, ch = finaleCanvas.height;
-      const cx = cw / 2, cy = ch / 2;
-      fctx.clearRect(0, 0, cw, ch);
-
-      const scale = 0.84 + 0.16 * (1 - Math.pow(1 - finaleMorphT, 3));
-      fctx.save();
-      fctx.translate(cx, cy);
-      fctx.scale(scale, scale);
-      fctx.translate(-cx, -cy);
-
-      if (finalePhase === 4) {
-        // Authentic Google G silhouette with open upper-right gap (-0.72 rad to 0 rad) & fluid 4-hue light field
-        fctx.save();
-        const R = 132;
-        const thick = 46;
-        const rMid = R - thick / 2;
-        const gapTop = -0.72; // ~1:30 upper-right red terminal
-        const rot = (finaleMouse.x - 0.5) * 0.65 + Math.sin(t * 0.75) * 0.1;
-
-        // Continuous fluid hue-shifted conic gradient matching v0_part1 row 2 & v0_part2 finale
-        const cg = fctx.createConicGradient(rot, cx, cy);
-        cg.addColorStop(0.00, "#3186ff"); // 3 o'clock electric blue
-        cg.addColorStop(0.14, "#2486ff"); // bottom-right blue
-        cg.addColorStop(0.27, "#01af57"); // bottom green
-        cg.addColorStop(0.42, "#24be4e"); // bottom-left lime-green
-        cg.addColorStop(0.51, "#fec802"); // 9 o'clock golden yellow
-        cg.addColorStop(0.61, "#ff7c1c"); // upper-left orange-coral blend
-        cg.addColorStop(0.72, "#fc423f"); // top vivid red
-        cg.addColorStop(0.86, "#ff4d6d"); // top-right red-pink hue shift
-        cg.addColorStop(1.00, "#3186ff");
-
-        // Draw outer circular G arc FROM 0.0 (3 o'clock) clockwise TO 2*PI + gapTop (1:30), leaving upper-right open!
-        fctx.beginPath();
-        fctx.arc(cx, cy, rMid, -0.02, Math.PI * 2 + gapTop, false);
-        fctx.lineWidth = thick;
-        fctx.lineCap = "butt";
-        fctx.strokeStyle = cg;
-        fctx.stroke();
-
-        // Horizontal crossbar of G (centered vertically at cy, clipped flush to outer circle R)
-        const barH = thick * 0.86;
-        const barG = fctx.createLinearGradient(cx - 2, cy, cx + R, cy);
-        barG.addColorStop(0, "#3186ff");
-        barG.addColorStop(0.65, "#428eff");
-        barG.addColorStop(1, "#5c9cff");
-        fctx.fillStyle = barG;
-        fctx.fillRect(cx - 2, cy - barH * 0.46, R + 2, barH);
-
-        // Trim outer circular bound so crossbar meets outer radius flush
-        fctx.globalCompositeOperation = "destination-in";
-        fctx.beginPath();
-        fctx.arc(cx, cy, R, 0, Math.PI * 2);
-        fctx.fill();
-        // Add subtle cursor-reactive soft specular bloom over the G
-        fctx.globalCompositeOperation = "source-atop";
-        const mx = cx + (finaleMouse.x - 0.5) * 140;
-        const my = cy + (finaleMouse.y - 0.5) * 140;
-        const spec = fctx.createRadialGradient(mx, my, 8, mx, my, 120);
-        spec.addColorStop(0, "rgba(255, 255, 255, 0.28)");
-        spec.addColorStop(1, "rgba(255, 255, 255, 0)");
-        fctx.fillStyle = spec;
-        fctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-        fctx.restore();
-      } else if (finalePhase === 0) {
-        // Chat bubble icon
-        const g = fctx.createLinearGradient(cx - 90, cy - 90, cx + 90, cy + 90);
-        g.addColorStop(0, "#01af57"); g.addColorStop(1, "#79c8ff");
-        fctx.fillStyle = g;
-        fctx.beginPath();
-        fctx.roundRect(cx - 96, cy - 72, 192, 134, 67);
-        fctx.fill();
-        fctx.beginPath();
-        fctx.strokeStyle = "#fff"; fctx.lineWidth = 14; fctx.lineCap = "round";
-        fctx.arc(cx, cy - 12, 34, 0.22 * Math.PI, 0.78 * Math.PI);
-        fctx.stroke();
-      } else if (finalePhase === 1) {
-        // Gmail M icon
-        fctx.lineWidth = 34; fctx.lineCap = "round"; fctx.lineJoin = "round";
-        fctx.strokeStyle = "#3186ff"; fctx.beginPath(); fctx.moveTo(cx - 86, cy + 68); fctx.lineTo(cx - 86, cy - 52); fctx.stroke();
-        fctx.strokeStyle = "#01af57"; fctx.beginPath(); fctx.moveTo(cx + 86, cy + 68); fctx.lineTo(cx + 86, cy - 52); fctx.stroke();
-        const rg = fctx.createLinearGradient(cx - 86, cy - 52, cx + 86, cy + 20);
-        rg.addColorStop(0, "#fc423f"); rg.addColorStop(0.55, "#ff5576"); rg.addColorStop(1, "#fec802");
-        fctx.strokeStyle = rg;
-        fctx.beginPath(); fctx.moveTo(cx - 86, cy - 52); fctx.lineTo(cx, cy + 16); fctx.lineTo(cx + 86, cy - 52); fctx.stroke();
-      } else if (finalePhase === 2) {
-        // Gemini 4-point luminous star
-        const sg = fctx.createLinearGradient(cx - 110, cy - 110, cx + 110, cy + 110);
-        sg.addColorStop(0, "#fc423f"); sg.addColorStop(0.32, "#fec802"); sg.addColorStop(0.65, "#01af57"); sg.addColorStop(1, "#3186ff");
-        fctx.fillStyle = sg;
-        fctx.beginPath();
-        fctx.moveTo(cx, cy - 118);
-        fctx.quadraticCurveTo(cx + 12, cy - 12, cx + 118, cy);
-        fctx.quadraticCurveTo(cx + 12, cy + 12, cx, cy + 118);
-        fctx.quadraticCurveTo(cx - 12, cy + 12, cx - 118, cy);
-        fctx.quadraticCurveTo(cx - 12, cy - 12, cx, cy - 118);
-        fctx.fill();
-      } else if (finalePhase === 3) {
-        // Google Cloud loop
-        const clg = fctx.createLinearGradient(cx - 100, cy - 60, cx + 100, cy + 80);
-        clg.addColorStop(0, "#fc423f"); clg.addColorStop(0.35, "#fec802"); clg.addColorStop(0.68, "#01af57"); clg.addColorStop(1, "#3186ff");
-        fctx.strokeStyle = clg; fctx.lineWidth = 34; fctx.lineJoin = "round"; fctx.lineCap = "round";
-        fctx.beginPath();
-        fctx.arc(cx - 48, cy + 16, 46, Math.PI * 0.5, Math.PI * 1.55);
-        fctx.arc(cx + 4, cy - 16, 56, Math.PI * 1.1, Math.PI * 1.95);
-        fctx.arc(cx + 58, cy + 18, 44, Math.PI * 1.55, Math.PI * 0.5);
-        fctx.closePath();
-        fctx.stroke();
-      }
-
-      fctx.restore();
-      requestAnimationFrame(drawFluidG);
-    }
-    requestAnimationFrame(drawFluidG);
+  const finaleCtx = finaleCanvas.getContext("2d");
+  const buffer = document.createElement("canvas");
+  buffer.width = 960; buffer.height = 540;
+  function drawFinale(f) {
+    Studies.draw(buffer.getContext("2d"), f);
+    const side = f < 2780 ? 390 : 232;
+    finaleCtx.drawImage(buffer, (960-side)/2, (540-side)/2, side, side, 0,0,420,420);
   }
-
-  let finaleTimers = [];
+  drawFinale(2840);
   function replayFinaleSequence() {
-    finaleTimers.forEach(clearTimeout);
-    finaleTimers = [];
-    [0, 1, 2, 3, 4].forEach((ph, idx) => {
-      finaleTimers.push(setTimeout(() => {
-        finalePhase = ph;
-        finaleMorphT = 0;
-        Sound.chime(440 + idx * 75, 0.25, 0.04);
-      }, idx * 540));
+    playStudy(finaleCanvas,2573,2840,drawFinale);
+    Sound.chime(460,0.25,0.04);
+  }
+  document.getElementById("finale-replay-btn").addEventListener("click",replayFinaleSequence);
+  document.getElementById("finale-morph-box").addEventListener("click",replayFinaleSequence);
+
+  for (const control of document.querySelectorAll(".ib-card[id^='macro-'], #spectral-ring-canvas, #finale-morph-box")) {
+    control.tabIndex = 0;
+    control.setAttribute("role","button");
+    if (control.title) control.setAttribute("aria-label",control.title);
+    control.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); control.click(); }
     });
   }
-  const finaleReplayBtn = document.getElementById("finale-replay-btn");
-  const finaleBox = document.getElementById("finale-morph-box");
-  if (finaleReplayBtn) finaleReplayBtn.addEventListener("click", replayFinaleSequence);
-  if (finaleBox) finaleBox.addEventListener("click", replayFinaleSequence);
 
   // --------------------------------------------------------------------------
   // 10. Auto Reel Choreographer (Guided Live Tour through All 6 Acts)
@@ -1474,6 +1356,11 @@
     reelActive = false;
     reelTimers.forEach(clearTimeout);
     reelTimers = [];
+    clearInterval(wmAutoTimer);
+    stopLasso();
+    playing.forEach(id => cancelAnimationFrame(id));
+    playing.clear();
+    drawFinale(2840);
     if (btnReel) {
       btnReel.setAttribute("aria-pressed", "false");
       btnReel.querySelector("span:last-child").textContent = "Auto Reel";
@@ -1487,12 +1374,12 @@
       btnReel.querySelector("span:last-child").textContent = "Stop Reel";
     }
     const steps = [
-      { t: 0, fn: () => { document.getElementById("act-hero")?.scrollIntoView({ behavior: "smooth" }); runHeroPrompt("Help me imagine Alaska"); } },
-      { t: 3600, fn: () => { document.getElementById("act-borealis")?.scrollIntoView({ behavior: "smooth" }); borealisAuto = true; setCadenceState("responding"); } },
-      { t: 7200, fn: () => { document.getElementById("act-products")?.scrollIntoView({ behavior: "smooth" }); runAutoCircleToSearch(); if (tileAiMode) tileAiMode.dataset.expanded = "true"; } },
-      { t: 11200, fn: () => { document.getElementById("act-colors")?.scrollIntoView({ behavior: "smooth" }); opoState.forEach((st) => { st.tx = 92; st.ty = 82; }); } },
-      { t: 14800, fn: () => { document.getElementById("act-icons")?.scrollIntoView({ behavior: "smooth" }); runBioluminescentWave(); } },
-      { t: 18400, fn: () => { document.getElementById("act-wordmark")?.scrollIntoView({ behavior: "smooth" }); playWordmarkEvolution(); setTimeout(replayFinaleSequence, 3200); } },
+      { t: 0, fn: () => { document.getElementById("act-hero")?.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" }); runHeroPrompt("Help me imagine Alaska"); } },
+      { t: 3600, fn: () => { document.getElementById("act-borealis")?.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" }); setCadenceState("responding"); } },
+      { t: 7200, fn: () => { document.getElementById("act-products")?.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" }); runAutoCircleToSearch(); if (tileAiMode) tileAiMode.dataset.expanded = "true"; } },
+      { t: 11200, fn: () => { document.getElementById("act-colors")?.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" }); opoState.forEach((st) => { st.tx = 92; st.ty = 82; }); } },
+      { t: 14800, fn: () => { document.getElementById("act-icons")?.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" }); runBioluminescentWave(); } },
+      { t: 18400, fn: () => { document.getElementById("act-wordmark")?.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" }); playWordmarkEvolution(); reelTimers.push(setTimeout(replayFinaleSequence, 1700)); } },
       { t: 24800, fn: () => stopReel() },
     ];
     steps.forEach((s) => reelTimers.push(setTimeout(s.fn, s.t)));
