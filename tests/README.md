@@ -10,6 +10,8 @@ Run `node --test tests/*.test.cjs` first. Then open the files directly from the 
 
 ## Prompt interaction
 
+- Leave `index.html#act-hero` untouched for one lap. Watch the blue lead traverse both long edges and both bends with no visible color seams. Focus midway through a bend and check that the light continues from that spot. On send, the lead should still be visible as it rounds the right end.
+- Type “Help me imagine Alaska”. Check that the last few letters pick up the rose-to-violet shift. Move the caret and select text. Check the gradient after scrolling a long line horizontally. Tab from the input through the microphone, the bars and Send. Try the bars with an existing draft, cancel, then let the next exchange finish. Both paths should preserve the draft.
 - Go to `index.html#act-hero`. Focus, start typing before the rim fades and pause. The text should stay sharp. The field should settle, resume with the next edit and warm up when text is removed. Confirm that reduced motion paints stills.
 - At 320 and 390 CSS px, tap the microphone. Stop once, then wait for a full voice example. Check that the plus remains fully visible and the form stays horizontally centered through both cycles. The example should be editable and unsent. No microphone prompt should appear.
 - Try spaces alone, rapid edits and a 240-character draft. Compose Chinese text, use Enter to confirm a candidate and Escape to cancel composition. Neither should submit a partial question. Press Enter after committing the text to send.

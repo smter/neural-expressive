@@ -12,6 +12,8 @@ const ctx = document.querySelector('canvas').getContext('2d');
 Energy.trace(ctx, 360, 90, 600, 76, 150); // center, outer dimensions, v32 frame
 ```
 
+For a live loop, `Energy.ribbon(ctx, x, y, width, height, head, span, opacity)` measures both `head` and `span` in fractions of one lap. Zero is the bottom tangent of the right bend. Try a head of 0.70 and a span of 0.51, then advance the head continuously. On focus, continue from its current position. On send, let the blue lead round the far bend before fading. Paint the entire contour once per exposure to avoid doubling the glow where colors meet.
+
 ## Spark fabric · F836–994
 
 ![Interactive field on focus](../assets/01-hero-prompt.png)
@@ -31,6 +33,8 @@ function paintField(ctx, width, height, progress) {
   Energy.field(ctx, width, height, t * 0.58, t);
 }
 ```
+
+In the typing shot the trailing letters take on the local rose or violet hue. Keep the earlier words a readable neutral. In a live field, position the gradient against the insertion point and update it on horizontal scroll. Respect selection, composition and forced colors. The microphone and three uneven bars remain distinct at F938 and F985. Give each its own target and an accessible name that describes what the product actually does.
 
 A useful regression probe at 1920 × 1080 is the fraction of pixels with red above 12 in rows 0–395. Both source samples are near 21%. This threshold is specific to this black field. Inspect shapes, hue, alignment and drift separately. A matching fraction can hide the wrong pattern.
 
