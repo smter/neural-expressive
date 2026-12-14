@@ -157,9 +157,10 @@ const Surfaces = (() => {
   }
   function phonePose(f) {
     return {
-      zoom:sample(f, [[891,1.17], [902,1.047], [915,0.938], [929,0.88]]),
-      rise:sample(f, [[891,292], [896,162], [902,57], [909,8], [914,0]]),
-      hue:smooth(f, 895, 929), phase:(f-891)*0.092, light:smooth(f, 894, 905),
+      zoom:sample(f, [[891,1.31], [894,1.16], [898,1.065], [902,1.012], [910,0.942], [915,0.915], [929,0.855]]),
+      rise:sample(f, [[891,355], [894,275], [897,117], [900,56], [903,23], [906,6], [909,2], [914,0]]),
+      greeting:sample(f, [[891,-64],[892,-64],[893,-68],[894,-94],[895,-127],[896,-151],[897,-166],[898,-181],[900,-196],[904,-215],[910,-218],[929,-218]]),
+      hue:smooth(f, 901, 925), phase:(f-891)*0.092, light:smooth(f, 894, 905),
     };
   }
   function keyboard(c, top) {
@@ -180,17 +181,19 @@ const Surfaces = (() => {
     MaterialGlyphs.draw(c,'sentiment_satisfied',-177,315,37,'#fff'); microphone(c, 177, 315, 28, '#fff'); c.restore();
   }
   function phone(c, f) {
-    const {zoom, rise, hue, phase, light} = phonePose(f);
+    const {zoom, rise, greeting, hue, phase, light} = phonePose(f);
     const tint = `hsl(${345-92*hue} 78% 71%)`;
     c.save();
-    c.globalAlpha *= light * 0.53;
+    c.globalAlpha *= (0.27+light*0.35)*smooth(f,891,896);
     diamonds(c, 0, 60, 1150, 1030, 19, phase, tint,
-      (x, y) => clamp(1.15 - Math.abs(x)/577) * clamp(1 - Math.abs(y-62)/509));
+      (x, y) => clamp(1.52 - Math.abs(x)/489) * clamp(1.24 - Math.abs(y-25)/536));
     c.restore();
     c.save(); c.scale(zoom,zoom);
+    c.globalAlpha *= sample(f,[[891,0.29],[892,0.82],[893,1]]);
     const glass = panel(c, 0, 0, 504, 1040, 78, '#060509');
     c.strokeStyle = `hsl(${345-92*hue} 35% 23%)`; c.lineWidth = 2; c.stroke(glass);
     c.clip(panel(c, 0, -14, 478, 984, 67, '#09090c'));
+    c.save(); c.globalAlpha *= smooth(f,892,898);
     panel(c, 0, -474, 480, 63, 0, '#020203');
     panel(c, 0, -473, 30, 30, 15, '#101013');
     label(c,'9:30',-183,-473,17);
@@ -201,23 +204,28 @@ const Surfaces = (() => {
     for (const x of [-198,198]) panel(c,x,-405,54,54,27,'#19191b');
     MaterialGlyphs.draw(c,'menu',-198,-404,36,'#e1dfe1');
     MaterialGlyphs.draw(c,'edit',198,-405,33,'#e1dfe1');
-    label(c, 'Hi Jordan, what’s on',0,-190,36); label(c, 'your mind?',0,-146,36);
-    const y = 44 + rise;
+    c.restore();
+    c.save(); c.letterSpacing = '0.55px';
+    label(c, 'Hi Jordan, what’s on',-4,greeting,35); label(c, 'your mind?',-4,greeting+45,35);
+    c.restore();
+    const y = 43 + rise;
     c.save(); c.globalAlpha *= light;
     pool(c, 0, y, 506, 186, '#922969', 0.83*(1-hue));
     pool(c, 0, y, 492, 194, '#484fb0', 0.81*hue);
     pool(c, 171*Math.sin(phase), y-28, 262, 163, '#b053ab', 0.44);
-    diamonds(c, 0, y-20, 554, 340, 11, phase, tint,
+    c.globalAlpha *= 0.17+0.48*hue;
+    diamonds(c, 0, y-20, 554, 302, 10, phase, tint,
       (x, b) => clamp(1.2 - Math.abs(b-y+20)/141));
     c.restore();
-    panel(c, 0, y, 438, 93, 47, '#0f070ffa');
-    pool(c, 0, y, 240, 53, '#81203e', 0.46 * (1-hue));
+    panel(c, 0, y, 438, 93, 47, '#0f070fed');
+    pool(c, -36, y+20, 326, 93, '#81203e', light * 0.72 * (1-hue));
     pool(c, 0, y, 240, 54, '#3c2468', 0.4*hue);
     const g = stops(c.createLinearGradient(-135,0,63,0), ['#ffffff00','#ffffff90','#ffffff00']);
     line(c, [[-135,y-46],[63,y-46]], 1.7, g);
     tools(c,-176,y,11,'#f1e2ec'); label(c, 'Ask Gemini', -140,y+1,20,'#b7aab7','left');
     microphone(c, 114, y, 23, '#f4eff9');
-    keyboard(c, y+62); c.restore();
+    c.globalAlpha *= smooth(f,894,898);
+    keyboard(c, y+62+14*(1-smooth(f,897,902))); c.restore();
   }
 
   // A clipped contour gives an inward falloff that follows the host radius.
