@@ -101,21 +101,79 @@
     return refresh;
   }
 
-  // The v42 opening is a still under review. Leave the v32 playback clock alone.
+  // The opening study has its own 30 fps clock, independent of the v32 acts.
   const preview = document.getElementById("dot-preview");
-  const still = document.getElementById("dot-still");
+  const dotPlay = document.getElementById("dot-play");
+  const dotSeek = document.getElementById("dot-seek");
+  const dotFrame = document.getElementById("dot-frame");
+  const dotSpeed = document.getElementById("dot-speed");
   const light = document.getElementById("dot-light");
+  const {first, last, anchor, fps} = DotSurface;
+  dotSeek.min = first;
+  dotSeek.max = last;
+  let drawDots, position = first, running = false, previousTick = null, dotRaf = 0;
+
+  function paintDots() {
+    drawDots(Math.min(position, last), light.getAttribute("aria-pressed") === "true");
+    const frame = Math.min(last, Math.round(position));
+    dotSeek.value = frame;
+    dotFrame.textContent = `F${frame}`;
+  }
+  function tickDots(now) {
+    if (!preview.open || !running || document.hidden) return;
+    const elapsed = now - (previousTick ?? now);
+    previousTick = now;
+    position = first + (position - first + elapsed * fps * Number(dotSpeed.value) / 1000) % (last - first + 1);
+    paintDots();
+    dotRaf = requestAnimationFrame(tickDots);
+  }
+  function syncDots() {
+    cancelAnimationFrame(dotRaf);
+    previousTick = null;
+    if (preview.open && running && !document.hidden) dotRaf = requestAnimationFrame(tickDots);
+  }
+  function setDotPlayback(play) {
+    running = play;
+    dotPlay.dataset.playing = String(play);
+    dotPlay.setAttribute("aria-label", play ? "Pause" : "Play");
+    syncDots();
+  }
+  function seekDots(frame) {
+    setDotPlayback(false);
+    position = Math.max(first, Math.min(last, Math.round(frame)));
+    paintDots();
+  }
   function showDots() {
     if (preview.open) return;
-    DotSurface.render(still, light.getAttribute("aria-pressed") === "true");
+    drawDots ??= DotSurface.createRenderer(document.getElementById("dot-surface"));
+    position = motion.matches ? anchor : first;
     preview.showModal();
+    paintDots();
+    setDotPlayback(!motion.matches);
   }
   document.getElementById("dot-open").addEventListener("click", showDots);
   document.getElementById("dot-close").addEventListener("click", () => preview.close());
+  document.getElementById("dot-anchor").addEventListener("click", () => seekDots(anchor));
+  dotPlay.addEventListener("click", () => {
+    if (running) seekDots(position);
+    else setDotPlayback(true);
+  });
+  dotSeek.addEventListener("input", () => seekDots(dotSeek.valueAsNumber));
   light.addEventListener("click", () => {
-    const lit = light.getAttribute("aria-pressed") !== "true";
-    light.setAttribute("aria-pressed", String(lit));
-    DotSurface.render(still, lit);
+    light.setAttribute("aria-pressed", String(light.getAttribute("aria-pressed") !== "true"));
+    paintDots();
+  });
+  preview.addEventListener("keydown", event => {
+    if (event.target === dotSpeed || event.metaKey || event.altKey || event.ctrlKey) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      seekDots(dotSeek.valueAsNumber + (event.key === "ArrowRight" ? 1 : -1));
+    }
+  });
+  preview.addEventListener("close", () => setDotPlayback(false));
+  document.addEventListener("visibilitychange", syncDots);
+  motion.addEventListener("change", () => {
+    if (motion.matches && preview.open) seekDots(anchor);
   });
   function openDotLink() {
     if (location.hash === "#preloader") showDots();

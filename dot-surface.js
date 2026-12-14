@@ -178,10 +178,10 @@ const DotSurface = (() => {
   }
 
   // Evaluate the same soft spot on the GPU and in the 2D fallback. A small
-  // Gaussian keeps subpixel dots round when the browser scales the still.
-  function drawGL(canvas, data) {
+  // Gaussian keeps subpixel dots round as the browser scales the surface.
+  function createGL(canvas) {
     const gl = canvas.getContext('webgl2', {alpha:false, antialias:false, preserveDrawingBuffer:false});
-    if (!gl) return false;
+    if (!gl) return null;
     const program = gl.createProgram();
     function attach(type, source) {
       const shader = gl.createShader(type);
@@ -215,69 +215,72 @@ const DotSurface = (() => {
     gl.useProgram(program);
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(0);
     gl.uniform2f(gl.getUniformLocation(program, 'size'), width, height);
     gl.clearColor(5/255, 6/255, 8/255, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
-    gl.drawArrays(gl.POINTS, 0, data.length / 4);
-    gl.deleteBuffer(buffer);
-    gl.deleteProgram(program);
-    return !gl.isContextLost() && gl.getError() === gl.NO_ERROR;
+    return data => {
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+      gl.drawArrays(gl.POINTS, 0, data.length / 4);
+      return !gl.isContextLost();
+    };
   }
 
-  function drawPixels(ctx, data) {
-    ctx.fillStyle = '#050608';
-    ctx.fillRect(0, 0, width, height);
-    const image = ctx.getImageData(0, 0, width, height);
-    for (let i = 0; i < data.length; i += 4) {
-      const x = data[i], y = data[i+1], sigma = data[i+2], gain = data[i+3];
-      for (let row = Math.max(0, Math.floor(y)-4); row < Math.min(height, y+4); row++) {
-        for (let col = Math.max(0, Math.floor(x)-4); col < Math.min(width, x+4); col++) {
-          const distance2 = (col+0.5-x)**2 + (row+0.5-y)**2;
-          const light = 255 * gain * Math.exp(-0.5 * distance2 / (sigma * sigma));
-          const p = (row * width + col) * 4;
-          image.data[p] += light * 0.89;
-          image.data[p+1] += light * 0.98;
-          image.data[p+2] += light;
+  function createPixels(ctx) {
+    const image = ctx.createImageData(width, height);
+    const pixels = new Uint32Array(image.data.buffer);
+    image.data.set([5, 6, 8, 255]);
+    const background = pixels[0];
+    // Subpixel Gaussian lookup for machines without WebGL2.
+    const weights = Float32Array.from({length: 4096}, (_, i) => 255 * Math.exp(-i / 512));
+    return data => {
+      pixels.fill(background);
+      for (let i = 0; i < data.length; i += 4) {
+        const x = data[i], y = data[i+1], sigma = data[i+2], gain = data[i+3];
+        if (gain < 0.5 / 255 || x < -4 || x > width + 4 || y < -4 || y > height + 4) continue;
+        const scale = 256 / (sigma * sigma);
+        for (let row = Math.max(0, Math.floor(y)-4); row < Math.min(height, y+4); row++) {
+          const dy2 = (row+0.5-y)**2;
+          for (let col = Math.max(0, Math.floor(x)-4); col < Math.min(width, x+4); col++) {
+            const index = Math.round(((col+0.5-x)**2 + dy2) * scale);
+            if (index >= weights.length) continue;
+            const light = gain * weights[index], p = (row * width + col) * 4;
+            image.data[p] += light * 0.89;
+            image.data[p+1] += light * 0.98;
+            image.data[p+2] += light;
+          }
         }
       }
-    }
-    ctx.putImageData(image, 0, 0);
+      ctx.putImageData(image, 0, 0);
+    };
   }
 
-  // Only two stills are needed. Cache the painted result rather than holding
-  // a live animation loop or a second GPU context while the demo is running.
-  const cache = new Map();
-  let geometry;
-  function render(canvas, lit = true) {
-    if (!cache.has(lit)) {
-      geometry ??= points();
-      const data = lit ? geometry : geometry.slice();
-      if (!lit) {
-        for (let i = 0; i < data.length; i += 4) {
-          data[i+2] = 0.82;
-          data[i+3] = 0.58;
-        }
-      }
-      const create = () => Object.assign(document.createElement('canvas'), {width, height});
-      const gpu = create(), still = create();
-      const ctx = still.getContext('2d');
-      try {
-        if (drawGL(gpu, data)) ctx.drawImage(gpu, 0, 0);
-        else drawPixels(ctx, data);
-      } catch (error) {
-        console.warn('Rendering the dot study in 2D', error);
-        drawPixels(ctx, data);
-      }
-      cache.set(lit, still);
-    }
+  // Keep one program, vertex buffer and working array for the whole preview.
+  // The presentation canvas retains a paused pose after the GL buffer clears.
+  function createRenderer(canvas) {
     canvas.width = width;
     canvas.height = height;
-    canvas.getContext('2d').drawImage(cache.get(lit), 0, 0);
+    const ctx = canvas.getContext('2d');
+    const gpu = Object.assign(document.createElement('canvas'), {width, height});
+    let drawGL, drawPixels, data;
+    try {
+      drawGL = createGL(gpu);
+    } catch (error) {
+      console.warn('Rendering the dot study in 2D', error);
+    }
+    return (frame, lit = true) => {
+      data = sample(frame, lit, data);
+      if (drawGL && drawGL(data)) {
+        ctx.drawImage(gpu, 0, 0);
+      } else {
+        drawGL = null;
+        drawPixels ??= createPixels(ctx);
+        drawPixels(data);
+      }
+    };
   }
-  return {width, height, first, anchor, last, fps, points, render};
+  return {width, height, first, anchor, last, fps, points, createRenderer};
 })();

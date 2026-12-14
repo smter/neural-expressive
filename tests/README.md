@@ -2,9 +2,11 @@
 
 Run `node --test tests/*.test.cjs` first. Then open the files directly from the checkout. Keep captures and optional reference footage outside tracked files. Record the browser, display scale, motion preference and any differences.
 
-## Limitless v42 opening still
+## Limitless v42 dot motion
 
-- Open `index.html#preloader` with and without WebGL2. The entire 16:9 surface stays in frame. Toggle **Lighting** twice. Only dot size and brightness change. Close with Escape, reopen from the first act and verify that the controls still work.
+- Open `index.html#preloader` with and without WebGL2. Check that the entire 16:9 surface stays in frame above the controls, including at 320 px wide. Play through the F165 → F131 loop at each speed. Switch tabs, return and check for a jump. Escape closes the preview and the first act can reopen it.
+- Pause at F138, step one frame with ← or → and check that returning to F138 produces identical pixels. Drag to either end and step beyond it. The slider should stop at that endpoint. With **Lighting** off, the rows still compress and relax. With reduced motion enabled, opening the preview should show F138 until playback is requested.
+- Check the travel of the wave independently of the center glow. At native size, omit the middle strip from x = 688 to x = 1231. Count blue-channel pixels exceeding the mean of the four samples three pixels away on the axes by more than 20. The bottom, middle and top thirds peak near F135, F138 and F141 respectively. By F150 the lower edge is nearly dark.
 - At 1920 × 1080, sample 160 × 160 windows at (880, 580), (1490, 430) and (1720, 660). F138 contains about 144, 167 and 202 visible peaks. Median nearest-neighbor distances are 12.73, 12.04 and 9.90 px. Compare bends and gaps in addition to these numbers. The third patch has the highest density and the second is brightest.
 - For a raster check, use 0.6 green + 0.4 blue on the 0–255 scale. Count 3 × 3 local maxima exceeding the mean of the four samples three pixels away on the axes by more than 15. Resolve ties consistently. The automated geometry check uses unlit point centers before rasterization.
 
