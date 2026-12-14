@@ -71,6 +71,8 @@ test('the lower rim curves up at the sides and the reflection moves beneath it',
   assert.ok(early(900,524) > early(900,554));
   assert.ok(early(960,524) < early(960,554));
   assert.ok(early(1080,496,2) > early(840,496,2));
+  const middle = render(165, false);
+  assert.ok(middle(960,588,2) > 54 && early(960,588,2) < 30);
   assert.ok(early(960,610,2) < 15 && end(960,610,2) > 50);
 });
 

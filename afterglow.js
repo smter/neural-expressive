@@ -42,7 +42,7 @@ const Afterglow = (() => {
     [145, 0x131b30,0x192442,0x223159,0x2c4074,0x3b5696,0x5178c8,0x759bf3,0xaad7ff,0x9bd4ff],
     [150, 0x08090e,0x0c0e1e,0x111832,0x17214e,0x1f3376,0x3357b7,0x537ff2,0x93c7ff,0x88c6ff],
     [165, 0x08090e,0x0c0e1e,0x121834,0x17214e,0x1f3376,0x3357b7,0x5682f3,0x92c6ff,0x7abbff],
-    [179, 0x080910,0x0c0e1d,0x111835,0x17214e,0x1f3376,0x2e58ba,0x5d8df7,0x84afff,0x6693ea],
+    [179, 0x080910,0x0c0e1d,0x111835,0x17214e,0x1f3376,0x2e58ba,0x6091f8,0x84aaff,0x6693ea],
   ].map(([frame, ...stops]) => [frame, ...stops.flatMap(c => [c>>16, c>>8&255, c&255])]);
 
   // Two diagonal families cross at the soft points of light. Frequencies
@@ -60,13 +60,13 @@ const Afterglow = (() => {
   ];
   function glints(x, y, pattern, turn) {
     const [, contrast, ax, ay, a, bx, by, b] = pattern;
-    const light = contrast * bell(x/44) * bell((y + x*x/195 - 5)/19);
+    const light = contrast * bell(x/40) * bell((y + x*x/195 - 5)/19);
     if (light < 0.1) return 0;
     const u = x*x/80, v = y*y/80, w = x*y/40;
     const left = ax*x + ay*y + (3-7*turn)*u - 8*v + (3-3*turn)*w;
     const right = bx*x + by*y + (7-4*turn)*u + 9*turn*v + (6-6*turn)*w;
     const p = Math.cos(2*Math.PI*(left/512+a)), q = Math.cos(2*Math.PI*(right/512+b));
-    return light * (p + q + 0.38*p*q);
+    return light * (p + q + 0.53*p*q);
   }
 
   function layer(w, h) {
@@ -78,12 +78,18 @@ const Afterglow = (() => {
 
   // Sample the broad light at 1/8 resolution. A smaller blue reflection
   // moves from the right shoulder to just below the rim as the flash clears.
-  function halo(data, pose, turn) {
-    const [frame, cy, , r, g, b, fr, fg, fb] = pose;
+  function halo(data, pose, turn, frame) {
+    const [, cy, , r, g, b, fr, fg, fb] = pose;
     const drift = 1.49*turn;
     const sx = 98*Math.cos(drift), sy = 31 + 76*Math.sin(drift);
     const flash = unit((frame-134)/2);
-    const spill = unit((frame-140)/10) * (27 + 58*turn);
+    const settle = unit((frame-169)/10);
+    const spill = unit((frame-140)/10) * (27 + 58*turn - 9*settle);
+    const width = 42 + 17*settle;
+    // A narrow reflection follows the outer curve, passing below the
+    // center around F166. Its path is shallower than the illuminated rim.
+    const reflection = 58*bell((frame-166)/7.5);
+    const rx = 10 + 4.6*(166-frame);
     let i = 0;
     for (let row = 0; row < 135; row++) {
       const y = row*8+4-cy;
@@ -94,10 +100,12 @@ const Afterglow = (() => {
       for (let col = 0; col < 240; col++) {
         const x = col*8+4-960;
         const near = nearY*bell(x/114)*(1-shade*bell(x/86));
-        const far = farY*bell(x/329), blue = blueY*bell((x-sx)/42), early = spark*bell(x/64);
-        data[i++] = r*near + fr*far + 0.21*blue;
-        data[i++] = g*near + fg*far + 0.45*blue + 46*early;
-        data[i++] = b*near + fb*far + blue + 106*early;
+        const far = farY*bell(x/329), blue = blueY*bell((x-sx)/width), early = spark*bell(x/64);
+        const bounce = Math.abs(x)<160 && y>20 && y<180
+          ? reflection*bell((x-rx)/39)*bell((y-111+x*x/180)/14) : 0;
+        data[i++] = r*near + fr*far + (0.21+0.05*settle)*blue + 0.46*bounce;
+        data[i++] = g*near + fg*far + (0.45+0.04*settle)*blue + 46*early + 0.53*bounce;
+        data[i++] = b*near + fb*far + blue + 106*early + bounce;
         data[i++] = 255;
       }
     }
@@ -110,12 +118,13 @@ const Afterglow = (() => {
     const flash = unit((frame-134)/2), slope = 1 + 9*unit((frame-137)/6);
     const clear = unit((frame-137)/12), tail = unit((frame-165)/14);
     const right = bell((frame-167)/6);
-    const centerX = 191 + 3*flash;
+    const centerX = 191 + 3*flash - clear;
     let i = 0;
     for (let row = 0; row < 192; row++) {
       const y = row*2+1-192-offset;
       const top = unit(-y/radius), low = unit(y/radius);
       const softness = 5 + 19*top + flash*5*(1-clear) + 6*tail*low;
+      const rimLight = right*bell((y-61)/13);
       const light = unit((y+14)/59)*(1-0.8*flash+0.55*clear);
       for (let col = 0; col < 192; col++) {
         const x = col*2+1-centerX;
@@ -125,18 +134,19 @@ const Afterglow = (() => {
         const lip = unit((distance - radius + 29) / 35);
         const inset = lip*(6*clear+3*flash) + 9*(1-flash) + clear*(9*flank*low-3);
         const drift = 4*turn*unit(x/70) + 3*right*low*unit((x+16)/50);
-        const opacity = 1/(1 + Math.exp((distance-radius+inset+drift-5)/blur));
+        const opacity = 1/(1 + Math.exp((distance-radius+inset+drift-5-7*tail*flank*low)/blur));
         const bend = unit(x*x/4900)*bell((distance-radius+27)/13);
         const h = unit(0.5 + (y + (11+6*(1-flash))*light*bend)/(2*radius))*8;
         const j = Math.min(7, Math.floor(h)), k = j*3+1;
-        const grain = texture && frame>145 ? glints(x+12, y-73, pattern, turn) : 0;
+        const grain = texture && frame>145 ? glints(x+11, y-73, pattern, turn) : 0;
         const fade = lip*low*flash;
         const shadow = 0.14*right*unit((x+15)/50)*low;
+        const sheen = rimLight*bell((x-5)/45);
         const edge = unit((distance-radius+38)/32)*flank*clear*low;
         // Convert the measured tints to screen colours over #050608.
-        data[i++] = -5 + 1.02*mix(stops[k], stops[k+3], h-j)*(1-0.42*fade-0.19*edge-shadow) + grain*1.3;
-        data[i++] = -6 + 1.024*mix(stops[k+1], stops[k+4], h-j)*(1-0.22*fade-0.17*edge-shadow) + grain + 5*light*bend;
-        data[i++] = -8 + 1.032*mix(stops[k+2], stops[k+5], h-j) + grain*0.25 + 10*light*bend;
+        data[i++] = -5 + 1.02*mix(stops[k], stops[k+3], h-j)*(1-0.42*fade-0.19*edge-shadow) + grain*1.3 + 12*sheen;
+        data[i++] = -6 + 1.024*mix(stops[k+1], stops[k+4], h-j)*(1-0.22*fade-0.17*edge-shadow) + grain + 5*light*bend + 9*sheen;
+        data[i++] = -8 + 1.032*mix(stops[k+2], stops[k+5], h-j) + grain*0.25 + 10*light*bend + 9*sheen;
         data[i++] = opacity*unit((y+191)/32)*255;
       }
     }
@@ -151,7 +161,7 @@ const Afterglow = (() => {
       if (frame <= 133) return;
       frame = Math.min(frame, last);
       const pose = sample(bloom, frame), turn = unit((frame-150)/29);
-      halo(haze.data, pose, turn);
+      halo(haze.data, pose, turn, frame);
       const cy = Math.floor(pose[1]/2);
       bowl(core.data, frame, pose[2], turn, texture, pose[1]-2*cy);
       haze.upload();
