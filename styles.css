@@ -945,9 +945,13 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .pb-aimode[data-expanded=true] .search-shell { height: max(120px, 26cqw); border-radius: max(25px, 6cqw); padding: 3cqw 4cqw; flex-direction: column; align-items: stretch; box-shadow: -4px -6px 16px #508aff32, 4px 4px 19px #eda5f13d; }
 .pb-aimode[data-expanded=true] :is(.aimode-pill,.search-plus) { display: none; }
 .amc-bar:not([hidden]) { display: flex; justify-content: space-between; }
-.amc-bar button { font: 400 max(22px, 4cqw) var(--page-font); min-width: 44px; height: max(42px, 7cqw); border: 0; border-radius: 999px; background: #eff2f6; color: #101114; }
+.amc-bar button { display: grid; place-items: center; padding: 0; width: max(44px, 7cqw); height: max(44px, 7cqw); border: 0; border-radius: 999px; background: #eff2f6; color: #101114; }
 .amc-bar .amc-send { min-width: max(54px, 9cqw); color: white; background: #247cf7; }
-.tile-micro-hint { position: absolute; inset: 100% 0 auto; text-align: center; color: #596575; font-size: 14px; }
+.amc-bar button svg { width: 60%; height: 60%; }
+.amc-bar button:hover { filter: brightness(.94); }
+.search-answer:empty { display: none; }
+.search-answer { padding: 20px 4cqw 0; color: #394354; font: 16px/1.48 var(--page-font); }
+.search-answer a { display: inline-block; padding: 9px 12px 9px 0; color: #1558ba; text-underline-offset: .18em; }
 
 /* Tile 2: Luminous Action Arrow Pill */
 .pb-send-tile { height: 146px; display: grid; place-items: center; }

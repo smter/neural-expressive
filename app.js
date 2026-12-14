@@ -955,21 +955,31 @@
   const amcSend = document.getElementById("amc-send");
   const amcInput = document.getElementById("amc-input");
   const amcBar = document.getElementById("aimode-composer");
-  const amcStatus = tileAiMode.querySelector(".tile-micro-hint");
+  const amcStatus = tileAiMode.querySelector(".search-answer");
+  const storyTopics = [
+    [/flight|ticket|booking|gmail|机票|航班|邮件/i, "mail-story", "Open the booking", PRESET_REPLIES.flight.text],
+    [/pack|bag|行李|装备/i, "light-in-motion", "Packing list", "Pack warm layers, gloves and a headlamp for a night outside."],
+    [/trip|itinerary|fairbanks|plan|行程|规划/i, "itinerary", "View the itinerary", PRESET_REPLIES.itinerary.text],
+    [/aurora|lights?|sky|green|alaska|photo|circle|极光|天空|阿拉斯加|照片/i, "circle-story", "Explore the photo", "The green ribbon is the aurora borealis. Circle a detail to explore the scene."],
+    [/voice|audio|sound|speak|语音|声音/i, "voice-story", "Try voice", "Follow a spoken phrase as it turns from dots into bars."],
+    [/color|colour|颜色|色彩/i, "act-colors", "Explore color", "Mix two colors and watch the overlap change."],
+    [/icon|logo|mark|图标|标志/i, "act-icons", "See the marks", "Explore the shapes behind the product icons."],
+  ];
+  amcInput.addEventListener("input", () => amcStatus.replaceChildren());
   function setSearchMode(open) {
     tileAiMode.dataset.expanded = String(open);
     aiModePill.setAttribute("aria-expanded", String(open));
     amcBar.hidden = !open;
     amcInput.placeholder = open ? "Ask anything" : "";
     amcInput.setAttribute("aria-label", open ? "Ask AI Mode" : "Search");
-    if (open) amcStatus.textContent = "";
+    amcStatus.replaceChildren();
     (open ? amcInput : aiModePill).focus({preventScroll:true});
     Sound.chime(open ? 587 : 440, 0.2, 0.035);
   }
   aiModePill.addEventListener("click", () => setSearchMode(true));
   amcCollapse.addEventListener("click", () => setSearchMode(false));
   tileAiMode.addEventListener("keydown", event => {
-    if (event.isComposing) return;
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape" && !amcBar.hidden) setSearchMode(false);
     if (event.target === amcInput && event.key === "Enter") {
       if (amcBar.hidden) setSearchMode(true);
@@ -978,9 +988,16 @@
   });
   amcSend.addEventListener("click", () => {
     if (!amcInput.value.trim()) return amcInput.focus();
-    amcStatus.textContent = "Question previewed on this device";
-    amcInput.value = "";
-    setSearchMode(false);
+    const matches = storyTopics.filter(([pattern]) => pattern.test(amcInput.value));
+    const answer = document.createElement("div");
+    answer.textContent = matches[0]?.[3] || "No matching topic in this story. Try one of these examples.";
+    amcStatus.replaceChildren(answer);
+    for (const [, id, label] of matches.length ? matches : storyTopics.slice(0, 3)) {
+      const link = document.createElement("a");
+      link.href = `#${id}`;
+      link.textContent = label;
+      amcStatus.append(link);
+    }
   });
   onStage(aiModePill, ts => {
     // The white gap travels with the reflection. The lens itself never rotates.

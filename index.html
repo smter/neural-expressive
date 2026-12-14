@@ -297,7 +297,7 @@
             <div class="pb-tile pb-aimode" id="tile-aimode" data-expanded="false">
               <div class="search-shell">
                 <span class="search-plus" aria-hidden="true"></span>
-                <input id="amc-input" class="amc-input" type="text" aria-label="Search" autocomplete="off">
+                <input id="amc-input" class="amc-input" type="text" maxlength="240" enterkeyhint="search" aria-label="Search" autocomplete="off">
                 <button type="button" class="aimode-pill" id="aimode-pill" aria-expanded="false" aria-controls="aimode-composer">
                   <span class="aimode-glow" aria-hidden="true"></span>
                   <span class="aimode-face">
@@ -308,12 +308,13 @@
                     AI Mode
                   </span>
                 </button>
+                <!-- Google Material Symbols Rounded, close and arrow_upward. Apache 2.0, see assets/MATERIAL-LICENSE.txt. -->
                 <div class="amc-bar" id="aimode-composer" hidden>
-                  <button type="button" class="amc-plus" id="amc-collapse" aria-label="Close AI Mode">×</button>
-                  <button type="button" class="amc-send" id="amc-send" aria-label="Submit example question">↑</button>
+                  <button type="button" class="amc-plus" id="amc-collapse" aria-label="Close AI Mode"><svg aria-hidden="true" fill="currentColor" height="24" viewBox="0 -960 960 960" width="24"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button>
+                  <button type="button" class="amc-send" id="amc-send" aria-label="Search the story"><svg aria-hidden="true" fill="currentColor" height="24" viewBox="0 -960 960 960" width="24"><path d="M440-647 244-451q-12 12-28 11.5T188-452q-11-12-11.5-28t11.5-28l264-264q6-6 13-8.5t15-2.5q8 0 15 2.5t13 8.5l264 264q11 11 11 27.5T772-452q-12 12-28.5 12T715-452L520-647v447q0 17-11.5 28.5T480-160q-17 0-28.5-11.5T440-200v-447Z"/></svg></button>
                 </div>
               </div>
-              <span class="tile-micro-hint" role="status"></span>
+              <span class="search-answer" role="status"></span>
             </div>
         </div>
         <div class="spread" id="voice-story">
