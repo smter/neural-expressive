@@ -160,3 +160,9 @@ test('the watch settles and the itinerary reaches a stable result without windin
     }
   }
 });
+
+test('the web presentation holds the badge trio then resumes at the same rim position', () => {
+  const frame = time => demos.sample('generating',time,false,false).frame;
+  assert.deepEqual([18,19,84,103,104,144,145,147].map(frame),[781,782,782,782,783,823,824,826]);
+  assert.equal(demos.sample('generating',0,true,false).frame,782);
+});

@@ -7,7 +7,7 @@ const LightDemos = (() => {
   const drift = speed => (end, t) => end + t * speed;
   const sway = (range, period) => (end, t) => end - range * (1-Math.cos(2*Math.PI*t/period))/2;
   const cues = {
-    generating: [763, 824, 795, (c,f) => Surfaces.generating(c,f,true), drift(1)],
+    generating: [763, 824, 782, (c,f) => Surfaces.generating(c,f,true), drift(1)],
     phone: [891, 929, 911, Surfaces.phone, drift(0.22)],
     create: [1119, 1153, 1140, Surfaces.create, drift(0.46)],
     clock: [1154, 1186, 1166, Surfaces.clock, drift(0.32)],
@@ -24,6 +24,13 @@ const LightDemos = (() => {
     const [start,end,still,,tail] = cues[key];
     const t = elapsed - (end-start);
     if (reduced) return {frame:alternate ? end : still, running:false};
+    // The first blue exposure is only a few film frames. Let it read at
+    // inspection speed before the rim continues its first full revolution.
+    if (key === 'generating' && elapsed < 145) {
+      const frame = elapsed < 19 ? 763+elapsed : elapsed < 103 ? 782 : 782+elapsed-103;
+      return {frame,running:true};
+    }
+    if (key === 'generating') return {frame:end+2*Math.floor((elapsed-145)/2),running:true};
     if (t < 0) return {frame:start+elapsed, running:true};
     // Paint sustained effects at most 30 times a second. Keep the original
     // time origin rather than restarting a timer when a frame is missed.

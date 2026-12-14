@@ -51,6 +51,11 @@ const Surfaces = (() => {
   }
   function generating(c, f, waiting = false) {
     const {width:w, fill, turn, light, zoom} = generationPose(f, waiting);
+    // For an ongoing example, lift the original blue exposure back into the
+    // same fixed outline. Never reset the contour position or replay the tap.
+    const cycle = waiting && f>824 ? (f-824)%288 : 0;
+    const wash = smooth(cycle,38,90)*(1-smooth(cycle,176,232));
+    const blue = Math.max(wash, smooth(f,775,781)*(1-smooth(f,783,790)));
     const h = 140;
     c.save();
     c.scale(zoom,zoom);
@@ -67,6 +72,11 @@ const Surfaces = (() => {
     }
     c.fillStyle = gradient; c.fillRect(-w/2, -h/2, w, h);
     pool(c, peak, 0, 360, 247, '#52eef8', sample(f,[[769,0],[775,0.18],[781,0.72],[783,1],[790,0]]));
+    if (blue>0) {
+      c.globalAlpha *= blue;
+      c.fillStyle = stops(c.createLinearGradient(-w/2,0,w/2,4),['#3581ff','#3d9bff','#53c8fd','#51cefa']);
+      c.fillRect(-w/2,-h/2,w,h);
+    }
     c.restore();
     // Project a soft exposure onto an unbroken contour. Keep the glyphs out of the filter.
     c.save(); c.strokeStyle = '#75aaff'; c.lineWidth = 2; blur(c,0.95);
@@ -88,21 +98,27 @@ const Surfaces = (() => {
       c.beginPath(); spark(c, px, py, 4.5); c.fill();
     }
     c.restore();
+    if (blue>0) {
+      // The diffuse leading cap spills above and below the solid fill.
+      pool(c,-w/2+62,0,127,99,'#368dff',blue*.72);
+      c.save(); c.globalAlpha *= blue; c.strokeStyle='#66baff'; c.lineWidth=11;
+      blur(c,8); c.beginPath(); c.arc(-w/2+70,0,70,Math.PI*.46,Math.PI*1.54); c.stroke(); c.restore();
+    }
     const t = smooth(f, 769, 773);
     c.save(); c.letterSpacing = '0.66px';
     label(c, f < 770 ? 'Generate' : 'Generating', -58*t, 1, 44, f < 770 ? '#ffeab9' : '#fafbff');
     c.restore();
     // Each departing badge slips behind its neighbour. Keep a dark seam
     // between white disks so their count stays clear at small sizes.
-    const shift = sample(f, [[770,-1],[772,-0.59],[776,-0.18],[780,0],[789,0],
+    const shift = (1-wash)*sample(f, [[770,-1],[772,-0.59],[776,-0.18],[780,0],[789,0],
       [792,0.56],[795,0.74],[800,1],[807,1],[811,1.55],[815,1.92],[818,2]]);
     for (let i=-2; i<=2; i++) {
       const u = i+shift;
       const alpha = smooth(f,770-i,774-i) * smooth(u,-0.51,-0.12) * (1-smooth(u,2.04,2.63));
       if (alpha <= 0) continue;
-      c.save(); c.translate(100+u*32,0); c.globalAlpha *= alpha;
+      c.save(); c.translate(100+u*31,0); c.globalAlpha *= alpha;
       const disk = panel(c,0,0,34,34,17,'#fcfdff');
-      c.lineWidth = 1.8; c.strokeStyle = '#151822'; c.stroke(disk);
+      c.lineWidth = 1.6; c.strokeStyle = blue > .4 ? '#63bdf7' : '#151822'; c.stroke(disk);
       badge(c,i);
       c.restore();
     }
