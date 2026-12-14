@@ -109,10 +109,7 @@ const Studies = (() => {
         const fill = dark ? (selected ? blue : '#13244c') : `hsl(${169+24*i+19*j} 80% 68%)`;
         if (hero && j===2) {
           c.save(); c.globalAlpha = selected ? 1 : 0.32;
-          box(x,y,518,150,75,gradient(x-250,y,x+250,y,blue,'#83d6fc'));
-          box(x,y,508,140,70,`rgb(12 17 25 / ${unit(f,775,794)})`);
-          text('Generating  •••',x,y,41,white);
-          trace(c,x,y,518,150,54+207*unit(f,787,835)); c.restore();
+          c.translate(x,y); Surfaces.generating(c,f); c.restore();
         } else {
           box(x,y,r*2,r*2,r*(1-0.57*wave),fill);
           if (hero && j===1) mic(x,y,white);

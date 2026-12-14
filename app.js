@@ -112,6 +112,8 @@
     return refresh;
   }
 
+  LightDemos.mount(motion);
+
   // One clock drives the opening, its controls, and the reveal of the real form.
   const preview = document.getElementById("dot-preview");
   const root = document.documentElement;
