@@ -36,6 +36,7 @@
     Studies.draw(c,f);
     syncVideo();
   }
+  get('cts-aurora-bg').addEventListener('load', () => { if (f >= 1855 && f < 2047) render(f); });
   function pause() {
     cancelAnimationFrame(animation); animation = 0; get('play').textContent = 'Play';
   }

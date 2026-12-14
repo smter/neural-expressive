@@ -71,10 +71,8 @@ const Marks = (() => {
       const band=path('M76 30L94 61C102 76 92 93 76 93H61L50 74Z',gradient(55,69,92,82,'#ffcf00','#ffed38'));
       light(band,89,75-35*t,24,'#fff7a68a');
     } else if (name==='Gemini') {
-      path('M48 3Q50 -1 52 3Q62 38 97 48Q101 50 97 52Q62 62 52 97Q50 101 48 97Q38 62 3 52Q-1 50 3 48Q38 38 48 3Z',
-        gradient(16,72,70,22,green,'#ade338',blue,blue,'#f23047'));
       const p=new Path2D('M48 3Q50 -1 52 3Q62 38 97 48Q101 50 97 52Q62 62 52 97Q50 101 48 97Q38 62 3 52Q-1 50 3 48Q38 38 48 3Z');
-      light(p,12,50,36,'#ffdb09');light(p,50,93,35,green);light(p,47,5+t*30,40,red);
+      path(p,blue); light(p,17,50,37,'#ffdf00'); light(p,43,90,47,green); light(p,41,6+t*30,48,red);
     } else if (name==='Docs') {
       const sheet=path('M26 2H52L85 35V88Q85 98 75 98H26Q15 98 15 87V13Q15 2 26 2Z',blue);
       light(sheet,43+28*t,94,40,'#c7abff');defocus(t*2.5);
