@@ -211,7 +211,7 @@
       if (reelActive) stopReel();
       window.scrollTo({top: 0, behavior: "instant"});
       root.classList.add("opening");
-      if (!heroSection.classList.contains("energized")) updatePrompt("idle");
+      if (!heroSection.classList.contains("energized")) holdHeroRim();
       dotMode.value = "full";
       first = 0;
       dotSeek.min = 0;
@@ -354,8 +354,7 @@
 
   function paintHero(now) {
     const on = heroSection.classList.contains("energized");
-    const landing = root.classList.contains("opening") && !on;
-    const pose = feedback.sample(now, landing || motion.matches);
+    const pose = feedback.sample(now, motion.matches);
     if (on) {
       const ctx = promptContext(dotCanvas);
       const w = dotCanvas.clientWidth, h = dotCanvas.clientHeight;
@@ -376,7 +375,6 @@
       Energy.ribbon(trace, pill.left - bounds.left + pill.width / 2, pill.top - bounds.top + pill.height / 2,
         pill.width + 1, pill.height + 1, pose.head, pose.span, pose.alpha);
     }
-    heroSection.classList.add("has-rim");
     const state = promptTheater.dataset.state;
     const voice = state === "voice" || state === "chat";
     if (voice) drawPromptWave(now);
@@ -385,6 +383,14 @@
   const refreshHero = onStage(dotCanvas, paintHero);
   const surfaces = new ResizeObserver(refreshHero);
   for (const canvas of [dotCanvas, traceCanvas, waveCanvas]) surfaces.observe(canvas);
+
+  function holdHeroRim() {
+    const now = performance.now();
+    feedback.cue("hold", now);
+    paintHero(now);
+  }
+  holdHeroRim();
+  feedback.cue("idle", performance.now());
 
   function updatePrompt(cue) {
     const state = promptTheater.dataset.state;

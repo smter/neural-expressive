@@ -217,7 +217,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .opening :is(.top-nav, .hero-copy, .hero-extras, .hero-response-card.visible, .energized .hero-dotfield, .act:not(.act-hero)) {
   opacity: var(--intro-page, 0);
 }
-.opening .prompt-trace, .opening .prompt-pill-shell::before, .opening .prompt-pill-shell::after {
+.opening .prompt-trace {
   /* The ridge uncovers the blue seam first and then rounds the warm edge. */
   mask-image: radial-gradient(ellipse 65% 55% at 36.5% 33.333%, black calc(var(--intro-light, 0) * 120%), transparent calc(var(--intro-light, 0) * 120% + 22%));
 }
@@ -302,36 +302,6 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   container-type: inline-size;
 }
 .prompt-pill-shell { position: relative; isolation: isolate; }
-/* Resting F178. A single dark cutout shapes the light at the left bend.
-   The blue and warm tails stop independently, leaving the right edge open. */
-.prompt-pill-shell::before, .prompt-pill-shell::after {
-  z-index: -1;
-  content: "";
-  position: absolute;
-  inset: -100% -16.667%;
-  pointer-events: none;
-  transition: opacity .58s;
-}
-.prompt-pill-shell::before {
-  filter: blur(1.95cqw);
-  background:
-    radial-gradient(ellipse 31% 10% at 33% 33%, #367cc6, #2861ad99 54%, transparent),
-    radial-gradient(ellipse 21% 22% at 23% 36%, #337fbb, #17417577 56%, transparent),
-    radial-gradient(ellipse 8% 12% at 15% 43%, #02bf92, #04c98338 64%, transparent),
-    radial-gradient(ellipse 10% 9% at 14% 51%, #e4b62b, #c383152c 70%, transparent),
-    radial-gradient(ellipse 10% 9% at 15% 58%, #f13d3d, #b823342e 68%, transparent),
-    radial-gradient(ellipse 19% 10% at 25% 66%, #cc74ac, #763e7777 60%, transparent),
-    radial-gradient(ellipse 13% 20% at 20% 64%, #bd514e, #73304755 52%, transparent),
-    radial-gradient(ellipse 43% 42% at 31% 50%, #161d2755, transparent);
-}
-.prompt-pill-shell::after {
-  filter: blur(.28cqw);
-  background:
-    radial-gradient(ellipse 13% 1.6% at 48% 33.33%, #548de2ae, #418fea55 52%, transparent),
-    radial-gradient(ellipse 25% 5% at 36% 33.33%, #347ddd, #2566a582 54%, transparent),
-    radial-gradient(ellipse 15% 1.3% at 32% 66.67%, #9979af, #4f5a92c9 68%, transparent),
-    radial-gradient(ellipse 18% 5% at 26% 66%, #a65d8bbf, #75386577 56%, transparent);
-}
 .prompt-pill {
   position: relative;
   display: flex;
@@ -348,8 +318,6 @@ html:has(.dot-preview[open]) { overflow: hidden; }
     radial-gradient(ellipse 39% 95% at 7% 114%, #53293642, transparent),
     linear-gradient(100deg, #0d1011, #040408 32%, #000 70%);
 }
-/* Keep the handoff highlight until the live rim has its first frame. */
-.has-rim .prompt-pill-shell::before, .has-rim .prompt-pill-shell::after { opacity: 0; }
 .prompt-trace {
   position: absolute;
   left: -17%;
@@ -357,11 +325,9 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   width: 134%;
   height: 300%;
   pointer-events: none;
-  opacity: 0;
   transition: opacity .52s;
 }
-.has-rim .prompt-trace { opacity: 1; }
-.opening .prompt-trace, .opening .prompt-pill-shell::before, .opening .prompt-pill-shell::after { transition: none; }
+.opening .prompt-trace { transition: none; }
 .prompt-pill::before {
   content: "";
   position: absolute;

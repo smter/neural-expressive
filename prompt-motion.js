@@ -16,15 +16,19 @@ const PromptMotion = (() => {
 
   function create() {
     let from = {phase:0, hue:0, lift:0}, to = from;
-    let start = 0, duration = 0, traceStart = 0, trace = 'idle', origin = 0;
+    let start = 0, duration = 0, traceStart = 0, trace = 'idle', origin = seam.head, strength = 1;
 
     function rim(now, reduced) {
+      if (trace === 'hold') return seam;
       if (reduced) return trace === 'idle' ? seam : {head:0, span:0, alpha:0};
       const elapsed = Math.max(0, now - traceStart);
-      if (trace === 'idle') return {...seam, head:idleHead(elapsed)};
+      if (trace === 'idle') return {
+        head:origin + (idleHead(elapsed) - seam.head), span:seam.span,
+        alpha:mix(strength, 1, smooth(unit(elapsed, 0, 360))),
+      };
       if (trace === 'focus') {
         const u = unit(elapsed, 0, 860);
-        return {head:origin + 0.098 * u + 0.17 * u ** 2, span:0.51, alpha:1 - smooth(unit(u, 0.23, 1))};
+        return {head:origin + 0.098 * u + 0.17 * u ** 2, span:seam.span, alpha:strength * (1 - smooth(unit(u, 0.23, 1)))};
       }
       if (trace === 'send') {
         // The visible blue lead trails the transparent tip by ~0.045 laps.
@@ -48,15 +52,19 @@ const PromptMotion = (() => {
         hue:mix(from.hue, to.hue, u),
         lift:reduced ? 0 : from.lift * (1 - u) + to.lift * Math.sin(Math.PI * t) * (1 - t),
         ...(edge.alpha === 0 ? {head:0, span:0, alpha:0} : edge),
-        active:!reduced && (t < 1 || edge.alpha > 0),
+        active:!reduced && trace !== 'hold' && (t < 1 || edge.alpha > 0),
       };
     }
 
     function cue(kind, now, length = 0) {
+      if (kind === 'idle' && trace === 'idle') return;
       from = sample(now);
       start = now;
       if (kind !== 'edit') {
-        origin = from.head;
+        // A held reveal has no hidden running clock. Even a focus event
+        // during the last title fade must begin at the visible pose.
+        origin = from.alpha ? from.head : seam.head;
+        strength = from.alpha;
         trace = kind;
         traceStart = now;
       }

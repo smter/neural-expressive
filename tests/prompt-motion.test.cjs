@@ -109,7 +109,7 @@ test('the rim travels at constant speed across both joins and both bends', () =>
 test('the first moving frame keeps the revealed blue stop in place even on replay', () => {
   const m = create();
   m.cue('send', 500);
-  m.cue('idle', 800);
+  m.cue('hold', 800);
   const held = m.sample(7300, true);
   m.cue('idle', 7300);
   const start = m.sample(7300);
@@ -121,4 +121,21 @@ test('the first moving frame keeps the revealed blue stop in place even on repla
   }
   assert.ok(m.sample(7317).head - start.head < 0.0001);
   assert.ok(m.sample(7700).head - start.head > 0.02);
+});
+
+test('an interrupted opening and an early blur inherit the rendered rim', () => {
+  for (const action of ['idle', 'focus']) {
+    const m = create();
+    m.cue('hold', 172);
+    const still = m.sample(172);
+    assert.equal(still.active, false);
+    assert.equal(m.sample(7031).head, still.head);
+    m.cue(action, 7031);
+    for (const k of ['head','span','alpha']) assert.equal(m.sample(7031)[k], still[k]);
+    if (action === 'focus') {
+      const before = m.sample(7542);
+      m.cue('idle', 7542);
+      for (const k of ['head','span','alpha']) assert.equal(m.sample(7542)[k], before[k]);
+    }
+  }
 });
