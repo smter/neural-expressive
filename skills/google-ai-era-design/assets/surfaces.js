@@ -333,23 +333,30 @@ const Surfaces = (() => {
 
   // Track a row as it moves down the artboard. The active band travels in
   // the opposite direction, stretching successive dots into horizontal bars.
+  // Frame, fractional row at the centre, local pitch, dot diameter and
+  // distance in rows to the most stretched part of the signal.
   const rows = [
-    [1350,422,28,10,0], [1357,426,42,14,1], [1365,417,59,21,2],
-    [1372,388,74,28,3], [1380,358,89,35,4], [1386,313,101,46,5],
-    [1392,380,107,48,5], [1398,359,120,55,6], [1405,380,142,70,7],
-    [1410,398,163,81,8], [1414,429,186,98,9],
+    [1350,4.491,79,34,4.95], [1352,4.544,84,36,4.68], [1354,4.647,93,40,4.42],
+    [1357,4.745,107,45,3.76], [1361,4.770,125,52,3.23], [1365,4.717,140,58,2.72],
+    [1369,4.606,153,64,2.25], [1373,4.443,166,71,1.9], [1377,4.234,179,77,1.62],
+    [1381,3.972,191,84,1.37], [1385,3.669,204,92,1.17], [1389,3.307,215,101,1],
+    [1393,2.885,231,111,0.88], [1397,2.415,249,123,0.71], [1401,1.853,261,136,0.59],
+    [1404,1.369,272,149,0.53], [1407,0.810,294,167,0.45], [1410,0.164,321,190,0.38],
+    [1412,-0.33,344,213,0.37], [1414,-0.897,355,243,0.33],
   ];
   function pulsePose(f) {
     const value = k => sample(f, rows.map(a => [a[0],a[k]]));
-    const centre = value(1), pitch = value(2), h = value(3), offset = value(4);
+    const phase = value(1), pitch = value(2), size = value(3), wave = value(4);
     const marks = [];
-    for (let i=-18; i<=12; i++) {
-      const j = i + offset;
-      const y = centre + pitch * (j - j*j*0.032);
-      if (y < -100 || y > 640 || j > 12) continue;
-      const size = Math.min(h * Math.pow(0.875, j), pitch*(1-0.064*j)*0.76);
-      const amount = clamp(1.45 - Math.abs(j-0.15)*0.69);
-      marks.push({y:(y-270)*2, height:size*2, width:size*2*(1+amount), amount});
+    for (let i=-1; i<=16; i++) {
+      const j = i - phase;
+      const y = pitch * (j - 0.034*j*j - 0.007);
+      if (y < -725 || y > 725 || j > 12) continue;
+      const height = Math.min(size * Math.exp(-(0.14 + 0.062*smooth(f,1404,1414))*j), pitch*(1-0.068*j)*0.76);
+      const amount = clamp(1.11 - 0.266*(j-wave)**2);
+      // The leading row exits alone. Its apparent growth outpaces its stretch.
+      const stretch = i === -1 ? sample(f, [[1407,0],[1410,0.2],[1414,0.56]]) : amount;
+      marks.push({y, height, width:height*(1+stretch), amount:stretch});
     }
     return marks;
   }
