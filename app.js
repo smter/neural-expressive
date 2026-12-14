@@ -50,28 +50,17 @@
   }
 
   // --------------------------------------------------------------------------
-  // 2. Adaptive Top Navigation & Active Chapter Highlighting
+  // 2. Six acts, in reading order, followed by the chronological index.
   // --------------------------------------------------------------------------
-  const topNav = document.getElementById("top-nav");
-  const chapPills = Array.from(document.querySelectorAll(".chap-pill"));
-  const sections = Array.from(document.querySelectorAll("section.act"));
-  const lightSectionIds = new Set(["act-products", "act-icons", "act-wordmark"]);
-
+  const showPrompt = mountStoryboard();
+  const chapters = Array.from(document.querySelectorAll(".chap-pill, .nav-actions a"));
+  const sections = chapters.map(link => document.querySelector(link.hash));
   function updateNavOnScroll() {
-    const mid = window.scrollY + window.innerHeight * 0.32;
-    let currentId = "act-hero";
-    for (const sec of sections) {
-      if (sec.offsetTop <= mid) currentId = sec.id;
-    }
-    chapPills.forEach(p => {
-      const isCurrent = p.dataset.section === currentId;
-      p.classList.toggle("active", isCurrent);
-      if (isCurrent) p.setAttribute("aria-current", "location");
-      else p.removeAttribute("aria-current");
+    const current = sections.findLastIndex(section => section.getBoundingClientRect().top <= innerHeight * 0.32);
+    chapters.forEach((link, index) => {
+      if (index === current) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
     });
-    const surface = document.elementFromPoint(innerWidth / 2, 78);
-    const light = lightSectionIds.has(surface?.closest("section")?.id || currentId);
-    if (topNav) topNav.classList.toggle("on-light", light && !surface?.closest(".constellation-panel"));
   }
   window.addEventListener("scroll", updateNavOnScroll, { passive: true });
   window.addEventListener("resize", updateNavOnScroll);
@@ -205,10 +194,9 @@
   window.addEventListener("hashchange", openDotLink);
   openDotLink();
 
-  // 3. Prompt perimeter, typing field and sample responses
+  // 3. F178 is the resting state. Interaction activates the typing field.
   const heroSection = document.getElementById("act-hero");
   const dotCanvas = document.getElementById("hero-dotfield");
-  const traceCanvas = document.getElementById("hero-trace");
   const plus = document.getElementById("prompt-plus");
   let fieldStart = 0, pinned = false;
   function resizeSurface(canvas) {
@@ -217,42 +205,26 @@
     canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
     canvas.getContext("2d").setTransform(scale, 0, 0, scale, 0, 0);
   }
-  let intro = performance.now(), previous = -Infinity, needsPaint = true;
   function paintHero(now) {
-    const active = heroSection.classList.contains("energized");
-    const t = Math.max(0, now - (active ? fieldStart : intro));
-    if (!needsPaint && now - previous < 30) return;
-    const finished = t >= (active ? 2150 : 4350);
-    previous = now; needsPaint = false;
-    const ctx = traceCanvas.getContext("2d");
-    const w = traceCanvas.clientWidth, h = traceCanvas.clientHeight;
+    if (!heroSection.classList.contains("energized")) return false;
+    const ctx = dotCanvas.getContext("2d");
+    const w = dotCanvas.clientWidth, h = dotCanvas.clientHeight;
+    const u = motion.matches ? 0.75 : Energy.unit(now - fieldStart, 0, 2150);
     ctx.clearRect(0, 0, w, h);
-    if (active) {
-      const g = dotCanvas.getContext("2d"), width = dotCanvas.clientWidth, height = dotCanvas.clientHeight;
-      const u = motion.matches ? 0.75 : Energy.unit(t, 0, 2150);
-      g.clearRect(0, 0, width, height);
-      Energy.field(g, width, height, u*0.58, u);
-    } else {
-      const f = motion.matches ? 150 : Math.min(261, t * 0.06);
-      Energy.trace(ctx,w/2,h/2,w-96,h-96,f,1-0.76*Energy.unit(f,223,261));
-    }
-    return !finished;
+    Energy.field(ctx, w, h, u * 0.58, u);
+    return u < 1;
   }
   function showField(on) {
     if (on === heroSection.classList.contains("energized")) return;
     if (on) fieldStart = performance.now();
-    else intro = performance.now()-4350;
     heroSection.classList.toggle("energized", on);
-    needsPaint = true;
     refreshHero();
   }
-  const resizeHero = new ResizeObserver(entries => {
-    entries.forEach(entry => resizeSurface(entry.target));
-    needsPaint = true;
-    paintHero(performance.now());
-  });
-  resizeHero.observe(dotCanvas); resizeHero.observe(traceCanvas);
-  const refreshHero = onStage(heroSection, paintHero);
+  const refreshHero = onStage(dotCanvas, paintHero);
+  new ResizeObserver(() => {
+    resizeSurface(dotCanvas);
+    refreshHero();
+  }).observe(dotCanvas);
 
   // Hero prompt form & presets
   const promptTheater = document.getElementById("prompt-theater");
@@ -285,6 +257,7 @@
   let heroGenTimer = null;
   function runHeroPrompt(queryText) {
     if (!promptTheater || !respCard) return;
+    showPrompt();
     const q = (queryText || "").trim() || "Help me imagine Alaska";
     if (promptInput) promptInput.value = q;
     clearTimeout(heroGenTimer);
@@ -326,7 +299,10 @@
     });
   }
   document.querySelectorAll(".p-chip").forEach((chip) => {
-    chip.addEventListener("click", () => runHeroPrompt(chip.dataset.prompt));
+    chip.addEventListener("click", () => {
+      runHeroPrompt(chip.dataset.prompt);
+      heroSection.scrollIntoView();
+    });
   });
   if (respClose && respCard) {
     respClose.addEventListener("click", () => {
@@ -512,8 +488,7 @@
         borealisCanvas.height = Math.max(2, Math.round(r.height * dpr));
         gl.viewport(0, 0, borealisCanvas.width, borealisCanvas.height);
       }
-      resizeGL();
-      window.addEventListener("resize", resizeGL);
+      new ResizeObserver(resizeGL).observe(borealisCanvas);
 
       function drawGL(ts) {
         const t = ts * 0.001;
@@ -963,8 +938,7 @@
       constRippleCanvas.width = rect.width || 800;
       constRippleCanvas.height = rect.height || 430;
     }
-    resizeRipples();
-    window.addEventListener("resize", resizeRipples);
+    new ResizeObserver(resizeRipples).observe(constRippleCanvas);
     function spawnRipple(source = constAnimateBtn) {
       if (!motion.matches) ripples.push({ r: 46, alpha: 0.9, source });
       Sound.chime(520, 0.32, 0.045);
@@ -1381,7 +1355,7 @@
     });
     wmXraySvg.innerHTML = svg;
   }
-  window.addEventListener("resize", syncWordmarkXray);
+  new ResizeObserver(syncWordmarkXray).observe(wmWrap);
 
   let wmSwap;
   function renderWordmarkEra(idx, animate = true) {
@@ -1510,23 +1484,29 @@
     drawFinale(2840);
     if (btnReel) {
       btnReel.setAttribute("aria-pressed", "false");
-      btnReel.querySelector("span:last-child").textContent = "Auto Reel";
+      btnReel.title = "Auto Reel";
     }
+  }
+
+  function visitLab(id) {
+    const lab = document.querySelector(`#${id} .act-lab`);
+    lab.open = true;
+    lab.scrollIntoView();
   }
 
   function startReel() {
     reelActive = true;
     if (btnReel) {
       btnReel.setAttribute("aria-pressed", "true");
-      btnReel.querySelector("span:last-child").textContent = "Stop Reel";
+      btnReel.title = "Stop Reel";
     }
     const steps = [
-      { t: 0, fn: () => { document.getElementById("act-hero")?.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" }); runHeroPrompt("Help me imagine Alaska"); } },
-      { t: 3600, fn: () => { document.getElementById("act-borealis")?.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" }); setCadenceState("responding"); } },
-      { t: 7200, fn: () => { document.getElementById("act-products")?.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" }); runAutoCircleToSearch(); if (tileAiMode) tileAiMode.dataset.expanded = "true"; } },
-      { t: 11200, fn: () => { document.getElementById("act-colors")?.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" }); opoState.forEach((st) => { st.tx = 92; st.ty = 82; }); } },
-      { t: 14800, fn: () => { document.getElementById("act-icons")?.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" }); runBioluminescentWave(); } },
-      { t: 18400, fn: () => { document.getElementById("act-wordmark")?.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth" }); playWordmarkEvolution(); reelTimers.push(setTimeout(replayFinaleSequence, 1700)); } },
+      { t: 0, fn: () => { runHeroPrompt("Help me imagine Alaska"); heroSection.scrollIntoView(); } },
+      { t: 3600, fn: () => { visitLab("act-borealis"); setCadenceState("responding"); } },
+      { t: 7200, fn: () => { visitLab("act-products"); runAutoCircleToSearch(); if (tileAiMode) tileAiMode.dataset.expanded = "true"; } },
+      { t: 11200, fn: () => { visitLab("act-colors"); opoState.forEach((st) => { st.tx = 92; st.ty = 82; }); } },
+      { t: 14800, fn: () => { visitLab("act-icons"); runBioluminescentWave(); } },
+      { t: 18400, fn: () => { visitLab("act-wordmark"); playWordmarkEvolution(); reelTimers.push(setTimeout(replayFinaleSequence, 1700)); } },
       { t: 24800, fn: () => stopReel() },
     ];
     steps.forEach((s) => reelTimers.push(setTimeout(s.fn, s.t)));

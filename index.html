@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Google in the AI Era — Interactive Visual Language Prototype</title>
+  <title>Neural Expressive · Google in the AI Era</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -47,49 +47,33 @@
     </div>
   </dialog>
 
-  <!-- Floating Top Glass Bar -->
   <header class="top-nav" id="top-nav">
-    <div class="top-nav-inner">
-      <a href="#act-hero" class="brand-lockup" aria-label="Google in the AI Era">
-        <svg class="nav-g-mark" viewBox="0 0 48 48" width="26" height="26" aria-hidden="true">
-          <defs>
-            <linearGradient id="nav-g-grad" x1="15%" y1="10%" x2="85%" y2="90%">
-              <stop offset="0%" stop-color="#fc423f" />
-              <stop offset="32%" stop-color="#fec802" />
-              <stop offset="64%" stop-color="#01af57" />
-              <stop offset="100%" stop-color="#3186ff" />
-            </linearGradient>
-          </defs>
-          <path d="M43.6 24.5c0-1.5-.1-2.9-.4-4.3H24v8.2h11c-.5 2.6-2 4.8-4.2 6.3v5.2h6.8c4-3.7 6-9.1 6-15.4z" fill="#3186ff"/>
-          <path d="M24 44.5c5.5 0 10.2-1.8 13.6-5l-6.8-5.2c-1.8 1.2-4.2 2-6.8 2-5.2 0-9.7-3.5-11.3-8.3H5.7v5.4C9.1 40.1 16 44.5 24 44.5z" fill="#01af57"/>
-          <path d="M12.7 28c-.4-1.2-.6-2.6-.6-4s.2-2.8.6-4v-5.4H5.7C4.3 17.4 3.5 20.6 3.5 24s.8 6.6 2.2 9.4l7-5.4z" fill="#fec802"/>
-          <path d="M24 11.7c3 0 5.7 1 7.8 3l5.9-5.9C34.2 5.5 29.5 3.5 24 3.5 16 3.5 9.1 7.9 5.7 14.6l7 5.4c1.6-4.8 6.1-8.3 11.3-8.3z" fill="#fc423f"/>
+    <a href="#act-hero" class="brand-lockup">
+      <svg class="sig" viewBox="0 0 32 32" aria-hidden="true"><path fill="#b5d1ff" d="M1 27V8a6 6 0 016-6h1v19a6 6 0 01-6 6Z"/><path fill="#e2ebff" d="M10 2h1a7 7 0 017 7v19h-1a7 7 0 01-7-7Z"/><path fill="#95e7c3" d="M20 27V8a6 6 0 016-6h1v19a6 6 0 01-6 6Z"/></svg>
+      <span>Neural Expressive</span>
+    </a>
+    <nav class="chapter-pills" aria-label="Six acts">
+      <a class="chap-pill" href="#act-hero">Energy</a>
+      <a class="chap-pill" href="#act-borealis">Borealis</a>
+      <a class="chap-pill" href="#act-products">Products</a>
+      <a class="chap-pill" href="#act-colors">Color</a>
+      <a class="chap-pill" href="#act-icons">Icons</a>
+      <a class="chap-pill" href="#act-wordmark">Wordmark</a>
+    </nav>
+    <div class="nav-actions">
+      <button id="btn-sound" type="button" aria-pressed="false" aria-label="Sound" title="Sound">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path class="sound-waves" d="M15 8a5 5 0 010 8M18 5a10 10 0 010 14"/>
+          <path class="mute" d="m16 10 5 5m-5 0 5-5"/>
         </svg>
-        <span class="brand-title">Google in the AI Era</span>
-      </a>
-
-      <nav class="chapter-pills" aria-label="Prototype chapters">
-        <a href="#act-hero" class="chap-pill active" data-section="act-hero">01 Energy</a>
-        <a href="#act-borealis" class="chap-pill" data-section="act-borealis">02 Borealis</a>
-        <a href="#act-products" class="chap-pill" data-section="act-products">03 Products</a>
-        <a href="#act-colors" class="chap-pill" data-section="act-colors">04 1+1=3</a>
-        <a href="#act-icons" class="chap-pill" data-section="act-icons">05 Icons</a>
-        <a href="#act-wordmark" class="chap-pill" data-section="act-wordmark">06 Wordmark</a>
-      </nav>
-
-      <div class="nav-actions">
-        <button class="nav-btn" id="btn-sound" type="button" title="Toggle Web Audio harmonic cues" aria-pressed="false">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
-            <path class="sound-waves" d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" opacity="0.35"/>
-          </svg>
-          <span>Sound</span>
-        </button>
-        <button class="nav-btn nav-btn-primary" id="btn-reel" type="button" aria-pressed="false">
-          <span class="reel-dot"></span>
-          <span>Auto Reel</span>
-        </button>
-      </div>
+      </button>
+      <button id="btn-reel" type="button" title="Auto Reel" aria-label="Auto Reel" aria-pressed="false">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path class="play" d="M6 3.6 16 10 6 16.4Z"/><rect class="stop" x="5" y="5" width="10" height="10" rx="1"/>
+        </svg>
+      </button>
+      <a href="#shots" lang="zh-CN">16 组镜头 <span aria-hidden="true">↘</span></a>
     </div>
   </header>
 
@@ -98,75 +82,61 @@
     <!-- ACT I: OPENING SIZZLE — LUMINOUS PROMPT BAR & SPECTRAL HORIZON      -->
     <!-- =================================================================== -->
     <section class="act act-hero" id="act-hero">
-      <canvas class="hero-dotfield" id="hero-dotfield" aria-hidden="true"></canvas>
-      <div class="hero-horizon-glow" aria-hidden="true"></div>
-
-      <div class="hero-stage">
-        <div class="hero-eyebrow">
-          <span class="spark-badge">
-            <svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 1c.7 6.3 4.7 10.3 11 11-6.3.7-10.3 4.7-11 11-.7-6.3-4.7-10.3-11-11C7.3 11.3 11.3 7.3 12 1z" fill="url(#spark-hero-grad)"/><defs><linearGradient id="spark-hero-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fc423f"/><stop offset="35%" stop-color="#fec802"/><stop offset="70%" stop-color="#01af57"/><stop offset="100%" stop-color="#3186ff"/></linearGradient></defs></svg>
-          </span>
-          <span>INTERACTIVE STUDY · SIMULATED RESPONSES</span>
-        </div>
-
-        <!-- Interactive Luminous Prompt Pill (from v0 f_002 - f_004 & f_014 & f_017) -->
-        <div class="prompt-theater" id="prompt-theater" data-state="idle">
-          <div class="prompt-pill-shell">
-            <canvas id="hero-trace" aria-hidden="true"></canvas>
-            <form class="prompt-pill" id="hero-prompt-form" autocomplete="off">
-              <button type="button" class="prompt-plus" id="prompt-plus" aria-label="Toggle spark field" title="Toggle spark field" aria-pressed="false">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-              </button>
-              <input type="text" maxlength="240" id="hero-prompt-input" class="prompt-input" placeholder="Ask anything" aria-label="Ask anything" />
-              <div class="prompt-generating-view" id="prompt-generating-view" role="status">
-                <span class="gen-label">Generating</span>
-                <span class="gen-orb-stack">
-                  <span class="gen-mini-orb gmo-1"></span>
-                  <span class="gen-mini-orb gmo-2"></span>
-                  <span class="gen-mini-orb gmo-3"></span>
-                </span>
-              </div>
-              <div class="prompt-right-tools">
-                <button type="button" class="prompt-icon-btn" id="hero-mic-btn" title="Voice energy pulse" aria-label="Simulate a flight question">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+      <div class="act-view" lang="zh-CN">
+        <div class="hero-stage" lang="en">
+          <canvas class="hero-dotfield" id="hero-dotfield" aria-hidden="true"></canvas>
+          <div class="prompt-theater" id="prompt-theater" data-state="idle">
+            <div class="prompt-pill-shell">
+              <form class="prompt-pill" id="hero-prompt-form" autocomplete="off">
+                <button type="button" class="prompt-plus" id="prompt-plus" aria-label="Toggle spark field" title="Toggle spark field" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
-                <button type="submit" class="prompt-submit-btn" id="hero-submit-btn" title="Ignite energy" aria-label="Submit prompt">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <!-- Quick Prompt Chips from the Sizzle Reel -->
-          <div class="prompt-chips" role="group" aria-label="Preset sizzle prompts">
-            <button type="button" class="p-chip" data-prompt="Help me imagine Alaska">✦ Help me imagine Alaska</button>
-            <button type="button" class="p-chip" data-prompt="What date is my flight to Fairbanks?">✦ What date is my flight to Fairbanks?</button>
-            <button type="button" class="p-chip" data-prompt="Craft my Northern Lights itinerary">✦ Craft my Northern Lights itinerary</button>
-          </div>
-
-          <!-- Synthesized Response Drawer -->
-          <div class="hero-response-card" id="hero-response-card" inert aria-live="polite">
-            <div class="resp-head">
-              <span class="resp-spark">✦</span>
-              <span class="resp-tag" id="resp-tag">Gemini · Synthesized</span>
-              <button type="button" class="resp-close" id="resp-close" aria-label="Dismiss response">×</button>
+                <input type="text" maxlength="240" id="hero-prompt-input" class="prompt-input" placeholder="Ask anything" aria-label="Ask anything" />
+                <div class="prompt-generating-view" id="prompt-generating-view" role="status">
+                  <span class="gen-label">Generating</span>
+                  <span class="gen-orb-stack">
+                    <span class="gen-mini-orb gmo-1"></span>
+                    <span class="gen-mini-orb gmo-2"></span>
+                    <span class="gen-mini-orb gmo-3"></span>
+                  </span>
+                </div>
+                <div class="prompt-right-tools">
+                  <button type="button" class="prompt-icon-btn" id="hero-mic-btn" title="Voice energy pulse" aria-label="Simulate a flight question">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+                  </button>
+                  <button type="submit" class="prompt-submit-btn" id="hero-submit-btn" title="Ignite energy" aria-label="Submit prompt">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                  </button>
+                </div>
+              </form>
             </div>
-            <p class="resp-body" id="resp-body"></p>
-            <div class="resp-sources" id="resp-sources"></div>
+
+            <!-- Synthesized Response Drawer -->
+            <div class="hero-response-card" id="hero-response-card" inert aria-live="polite">
+              <div class="resp-head">
+                <span class="resp-spark">✦</span>
+                <span class="resp-tag" id="resp-tag">Gemini · Synthesized</span>
+                <button type="button" class="resp-close" id="resp-close" aria-label="Dismiss response">×</button>
+              </div>
+              <p class="resp-body" id="resp-body"></p>
+              <div class="resp-sources" id="resp-sources"></div>
+            </div>
           </div>
         </div>
-
-        <div class="hero-copy">
-          <h1 class="hero-title">Google in the AI Era</h1>
-          <p class="hero-subtitle">Focus the prompt to reveal the spark field. Try a sample question to see how the light recedes when the answer arrives.</p>
+        <div class="act-notes">
+          <h1>让光画出输入框。</h1>
+          <p>点进输入框，观察暗色点阵如何亮起。也可以从下方选一个示例提问，看看回答出现时光线如何收回。所有回答均为本地模拟。</p>
+        </div>
+      </div>
+      <div class="container hero-extras">
+        <div class="prompt-chips" role="group" aria-label="Preset sizzle prompts">
+          <button type="button" class="p-chip" data-prompt="Help me imagine Alaska">✦ Help me imagine Alaska</button>
+          <button type="button" class="p-chip" data-prompt="What date is my flight to Fairbanks?">✦ What date is my flight to Fairbanks?</button>
+          <button type="button" class="p-chip" data-prompt="Craft my Northern Lights itinerary">✦ Craft my Northern Lights itinerary</button>
         </div>
         <div class="hero-links">
           <button id="dot-open" class="scroll-cue" type="button" aria-haspopup="dialog" aria-controls="dot-preview">Preloader · 6s</button>
-          <a class="scroll-cue study-link" href="skills/google-ai-era-design/assets/studies/index.html#F938">Motion studies · 16 chapters ↗</a>
-          <a href="#act-borealis" class="scroll-cue" aria-label="Scroll to Borealis Energy">
-          <span>Explore the demo</span>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-        </a>
+          <a class="scroll-cue" href="skills/google-ai-era-design/assets/studies/index.html#F0">Frame player ↗</a>
         </div>
       </div>
     </section>
@@ -175,10 +145,18 @@
     <!-- ACT II: BOREALIS ENERGY & CONVERSATIONAL CADENCE                    -->
     <!-- =================================================================== -->
     <section class="act act-borealis" id="act-borealis">
+      <div class="act-view" lang="zh-CN">
+        <div class="act-notes">
+          <h2>声音接过光的位置。</h2>
+          <p>从话筒到声波，再到任务进度，注意反馈的位置如何跟着操作移动。展开下方实验，切换聆听、思考和回答状态。</p>
+        </div>
+      </div>
+      <details class="act-lab">
+        <summary lang="zh-CN">语音、极光与任务进度</summary>
       <div class="container">
         <div class="section-head">
           <span class="section-index">02 · DESIGNING FOR INTELLIGENCE</span>
-          <h2 class="section-title">Luminous gradients give intelligence a calm visual pulse.</h2>
+          <h3 class="section-title">Luminous gradients give intelligence a calm visual pulse.</h3>
           <p class="section-desc">The aurora is an experiment. Switch between listening, thinking, responding and receding to see how its shape follows the conversation.</p>
         </div>
 
@@ -296,16 +274,25 @@
           </div>
         </div>
       </div>
+      </details>
     </section>
 
     <!-- =================================================================== -->
     <!-- ACT III: ENERGY ACROSS PRODUCTS — LIGHT BENTO & DARK CONSTELLATION  -->
     <!-- =================================================================== -->
     <section class="act act-products" id="act-products">
+      <div class="act-view" lang="zh-CN">
+        <div class="act-notes">
+          <h2>让同一道光适应不同控件。</h2>
+          <p>从手表到大卡片，光沿着每个控件自己的下边界行进。试着在下方圈选一块画面，看看笔迹如何变成选区。</p>
+        </div>
+      </div>
+      <details class="act-lab">
+        <summary lang="zh-CN">搜索、圈选与控件阵列</summary>
       <div class="container">
         <div class="section-head section-head-light">
           <span class="section-index">03 · ENERGY ACROSS PRODUCTS</span>
-          <h2 class="section-title">The subtle glow of energy scales from Search to Gemini.</h2>
+          <h3 class="section-title">The subtle glow of energy scales from Search to Gemini.</h3>
           <p class="section-desc">The highlight moves between actions. Open the composer, switch a mode or circle a detail to see which element carries the signal.</p>
         </div>
 
@@ -540,16 +527,25 @@
           </div>
         </div>
       </div>
+      </details>
     </section>
 
     <!-- =================================================================== -->
     <!-- ACT IV: ENERGIZING COLORS — HUE-SHIFTING & 1 + 1 = 3 LAB            -->
     <!-- =================================================================== -->
     <section class="act act-colors" id="act-colors">
+      <div class="act-view" lang="zh-CN">
+        <div class="act-notes">
+          <h2>颜色在交汇处发生变化。</h2>
+          <p>先看弧线如何合成圆环，彩点再依次出现。展开叠色实验，拖动两种颜色，观察它们相交的区域。</p>
+        </div>
+      </div>
+      <details class="act-lab">
+        <summary lang="zh-CN">色相偏移与颜色交汇</summary>
       <div class="container">
         <div class="section-head">
           <span class="section-index">04 · ENERGIZING COLORS</span>
-          <h2 class="section-title">What changes when a color gets brighter?</h2>
+          <h3 class="section-title">What changes when a color gets brighter?</h3>
           <p class="section-desc">Compare a change in hue with a tint of the same base color. Drag two shapes together to create a third color at their intersection.</p>
         </div>
 
@@ -685,16 +681,25 @@
           </div>
         </div>
       </div>
+      </details>
     </section>
 
     <!-- =================================================================== -->
     <!-- ACT V: BIOLUMINESCENT ICONS BENTO (EXACT v3_sheet.png LAYOUT)       -->
     <!-- =================================================================== -->
     <section class="act act-icons" id="act-icons">
+      <div class="act-view" lang="zh-CN">
+        <div class="act-notes">
+          <h2>一个局部动作，认出一个工具。</h2>
+          <p>先看一笔微笑如何画完，再看不同图标如何在同一位置接力。切换到单色，看看只靠轮廓还能认出哪些工具。</p>
+        </div>
+      </div>
+      <details class="act-lab">
+        <summary lang="zh-CN">图标笔画与单色轮廓</summary>
       <div class="container">
         <div class="section-head section-head-light">
           <span class="section-index">05 · MODERNIZING OUR MOST ICONIC ASSETS</span>
-          <h2 class="section-title">Icons ignite from within, highlighting familiar details through motion.</h2>
+          <h3 class="section-title">Icons ignite from within, highlighting familiar details through motion.</h3>
           <p class="section-desc">Inspect one icon at a time. Switch to monochrome, then check which tools you can still identify by shape alone.</p>
         </div>
 
@@ -759,16 +764,25 @@
           </div>
         </div>
       </div>
+      </details>
     </section>
 
     <!-- =================================================================== -->
     <!-- ACT VI: EVOLVING THE ANCHOR — WORDMARK TIMELINE & GRADIENT G FINALE -->
     <!-- =================================================================== -->
     <section class="act act-wordmark" id="act-wordmark">
+      <div class="act-view" lang="zh-CN">
+        <div class="act-notes">
+          <h2>光收回去，轮廓留下来。</h2>
+          <p>最后的彩色轮廓逐渐缩小，在画面中心停住。展开字标实验，可以用替代字体比较比例，也可以重看片尾。</p>
+        </div>
+      </div>
+      <details class="act-lab">
+        <summary lang="zh-CN">字标演变与片尾回放</summary>
       <div class="container">
         <div class="section-head section-head-light">
           <span class="section-index">06 · EVOLVING THE ANCHOR OF OUR IDENTITY</span>
-          <h2 class="section-title">From letterforms to a resting mark.</h2>
+          <h3 class="section-title">From letterforms to a resting mark.</h3>
           <p class="section-desc">This type study uses substitute fonts to explore changing proportions. Replay the finale to follow the icon cuts and the return to a still mark.</p>
         </div>
 
@@ -816,6 +830,15 @@
           </div>
         </div>
       </div>
+      </details>
+    </section>
+
+    <section id="shots" lang="zh-CN" aria-labelledby="shots-title">
+      <div class="index-heading">
+        <h2 id="shots-title">从原片回到六幕</h2>
+        <p>按原片顺序浏览 16 组镜头，点选任意一组，回到对应的关键帧。页面使用代码绘制示意画面，帧号取自 Sizzle v32，首帧为 F0。</p>
+      </div>
+      <div class="shot-links"></div>
     </section>
   </main>
 
@@ -834,6 +857,7 @@
   <script src="afterglow.js"></script>
   <script src="spark-flight.js"></script>
   <script src="preloader.js"></script>
+  <script src="storyboard.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
