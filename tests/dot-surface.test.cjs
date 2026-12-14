@@ -35,3 +35,65 @@ test('the brightest slope and densest rim occupy different regions', () => {
   });
   assert.ok(gains[1] > gains[2] && gains[2] > gains[0] * 2);
 });
+
+const field = (frame, lit = true) => surface.points(frame, {crop: false, lit});
+
+test('the fold moves through the same rows and relaxes behind the crest', () => {
+  const rest = field(surface.last, false);
+  const radii = [500, 900, 1250];
+  const peaks = radii.map(() => ({frame: 0, distance: 0}));
+  for (let frame = surface.first; frame <= surface.last; frame++) {
+    const pose = field(frame, false);
+    assert.equal(pose.length, rest.length);
+    const distances = radii.map(() => 0);
+    for (let i = 0; i < rest.length; i += 4) {
+      const r = Math.hypot(rest[i] - 960, 1080 - rest[i+1]);
+      const bin = radii.findIndex(radius => Math.abs(r - radius) < 35);
+      if (bin !== -1) distances[bin] += Math.hypot(pose[i] - rest[i], pose[i+1] - rest[i+1]);
+    }
+    distances.forEach((distance, i) => {
+      if (distance > peaks[i].distance) peaks[i] = {frame, distance};
+    });
+  }
+  for (const [i, {frame, distance}] of peaks.entries()) {
+    assert.ok(Math.abs(frame - [132, 135, 140][i]) <= 1, `crest at radius ${radii[i]} on F${frame}`);
+    assert.ok(distance > 8000);
+  }
+});
+
+test('subframes move individual dots, with the same paths in both lighting modes', () => {
+  const a = field(137), b = field(138), mid = field(137.5), flat = field(137.5, false);
+  let moving = 0;
+  for (let i = 0; i < mid.length; i += 4) {
+    if (Math.hypot(a[i] - b[i], a[i+1] - b[i+1]) > 2) moving++;
+    for (const j of [i, i+1]) {
+      assert.equal(mid[j], Math.fround((a[j] + b[j]) / 2));
+      assert.equal(mid[j], flat[j]);
+    }
+    assert.equal(flat[i+2], flat[2]);
+    assert.equal(flat[i+3], flat[3]);
+  }
+  assert.ok(moving > 5000);
+  assert.deepEqual(surface.points(138), points);
+});
+
+test('the dark wake clears the lower edge before the upper corners', () => {
+  const lower = [], upper = [];
+  for (const frame of [131, 135, 141, 150, 165]) {
+    const data = surface.points(frame);
+    let bottom = 0, top = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const energy = data[i+2] ** 2 * data[i+3]; // Integral of a Gaussian up to a common factor.
+      if (data[i+1] < 360) top += energy;
+      if (data[i+1] > 720) bottom += energy;
+    }
+    lower.push(bottom);
+    upper.push(top);
+  }
+  assert.ok(lower[0] > 100 * upper[0]);
+  assert.ok(lower[1] > lower[2] && upper[1] < upper[2]);
+  assert.ok(upper[3] > 4 * lower[3]);
+  assert.equal(lower[4] + upper[4], 0);
+  assert.deepEqual(field(130), field(131));
+  assert.deepEqual(field(166), field(165));
+});

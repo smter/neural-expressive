@@ -1,4 +1,4 @@
-/* Limitless v42, F138. Geometry and light in a 1920 × 1080 reference plane.
+/* Limitless v42, F131–165. Geometry and light in a 1920 × 1080 reference plane.
    The two waves share a center but crest at different radii. All units are px. */
 const DotSurface = (() => {
   'use strict';
@@ -28,20 +28,6 @@ const DotSurface = (() => {
     return values.map(value => value / sum);
   }
 
-  // Push points inward at the crest and shear them along the arc. The returning
-  // slope spreads the rows again. Retain a slight sag in the quieter center.
-  function displace(x, y) {
-    const u = x - width / 2, v = height - y;
-    const r = Math.hypot(u, v) || 1;
-    const lateral = u / r, up = v / r;
-    const [crest, depth, spread, skew, lead, shearWidth] = profile(Math.atan2(u, Math.max(0, v)));
-    const squeeze = depth * bell((r - crest) / spread);
-    const sweep = skew * bell((r - crest + lead) / shearWidth);
-    const sag = bell(u / 400) * Math.max(0, 1 - v / 540);
-    return [x - squeeze * lateral - sweep * up + sag * u * 0.024,
-            y + squeeze * up - sweep * lateral + 12.5 * sag];
-  }
-
   // Lighting is separate from spacing. The bright right slope sits inside
   // the denser rim. Do not fill the space between the points with a wash.
   function illumination(x, y) {
@@ -61,23 +47,136 @@ const DotSurface = (() => {
     return sky + crown + left + right + rim - shade;
   }
 
-  // Every staggered row keeps its identity, including the margin outside the crop.
-  function points() {
-    const data = [];
-    const pitch = 18.5, row = pitch / 2;
+  const first = 131, anchor = 138, last = 165, fps = 30;
+  const mix = (a, b, t) => a + (b - a) * t;
+
+  // Each row gives frame, travel relative to F138 (px), fold strength, then
+  // dot contrast every 160 px from the impact. The density ridge slows down
+  // before the light reaches the upper corners. The wake fades inside out.
+  const wave = [
+    [131, -680, 0.48,  57,  92, 127,  85,   5,   0,   0,   0,   0,   0,   0],
+    [132, -543, 0.60,   0,  39, 110, 153, 107,  24,   0,   0,   0,   0,   0],
+    [133, -426, 0.67,   0,   8,  70, 147, 130,  92,  19,   0,   0,   0,   0],
+    [134, -322, 0.73,   4,  13,  37, 118, 131,  97,  62,  18,   2,   0,   0],
+    [135, -228, 0.80,   8,  19,  37,  90, 128, 104,  85,  53,  19,   5,   0],
+    [136, -145, 0.87,  15,  23,  42,  79, 111, 106,  92,  74,  47,  18,   5],
+    [137,  -70, 0.94,  19,  25,  39,  73, 101, 109,  92,  84,  64,  33,  12],
+    [138,    0, 1.00,  24,  28,  40,  69,  91, 107,  98,  97,  82,  60,  28],
+    [139,   64, 1.04,  23,  26,  37,  63,  84,  99, 102,  94,  84,  65,  45],
+    [141,  177, 1.09,  20,  25,  35,  52,  66,  87, 101, 102,  98,  98,  84],
+    [143,  278, 1.11,  13,  18,  28,  41,  52,  68,  86, 102, 101, 100,  89],
+    [145,  369, 1.12,   6,   9,  17,  27,  37,  47,  70,  94, 104, 101,  91],
+    [147,  452, 1.10,   1,   3,   8,  16,  24,  32,  46,  73,  94, 100,  98],
+    [150,  563, 1.00,   0,   0,   2,   5,  11,  18,  32,  53,  69,  71,  74],
+    [153,  665, 0.85,   0,   0,   0,   1,   2,   6,  17,  35,  52,  57,  60],
+    [156,  760, 0.65,   0,   0,   0,   0,   1,   2,   8,  25,  37,  40,  45],
+    [159,  850, 0.40,   0,   0,   0,   0,   0,   1,   3,  13,  22,  25,  29],
+    [162,  935, 0.20,   0,   0,   0,   0,   0,   0,   1,   7,  14,  16,  17],
+    [165, 1015, 0.00,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0],
+  ];
+  function waveAt(frame) {
+    const i = wave.findIndex(row => row[0] >= frame);
+    const a = wave[Math.max(0, i - 1)], b = wave[i];
+    if (frame === b[0]) return b;
+    return a.map((v, j) => mix(v, b[j], (frame - a[0]) / (b[0] - a[0])));
+  }
+  function contrast(row, radius) {
+    const index = Math.min(radius / 160, 10);
+    const i = Math.min(Math.floor(index), 9);
+    return mix(row[i + 3], row[i + 4], index - i);
+  }
+
+  // Drive the same staggered rows through every pose. Never drop a vertex at
+  // a crop boundary while interpolating, even if it is dark or off screen.
+  function displace(p, row) {
+    const travel = row[1], strength = row[2];
+    const distance = p.radius - p.crest - travel;
+    const squeeze = p.depth * strength * bell(distance / p.spread);
+    const sweep = p.skew * strength * bell((distance + p.lead * strength) / p.shearWidth);
+    return [p.x - squeeze * p.lateral - sweep * p.up + p.sagX,
+            p.y + squeeze * p.up - sweep * p.lateral + p.sagY];
+  }
+  function lattice() {
+    const grid = [], reference = waveAt(anchor);
+    const pitch = 18.5, half = pitch / 2;
     for (let j = -68; j <= 68; j++) {
       for (let i = -58; i <= 58; i++) {
-        const [x, y] = displace(width / 2 - 0.25 + i * pitch + ((j + 1) & 1) * row, height / 2 + j * row);
-        if (x < -6 || y < -6 || x > width+6 || y > height+6) continue;
-        const light = Math.max(16, illumination(x, y));
-        const sigma = 0.48 + 0.0031 * light;
-        // Compensate for peaks falling between pixel centers.
-        const gain = light * Math.exp(0.075 / (sigma * sigma)) / 255;
-        data.push(x, y, sigma, gain);
+        const x = width / 2 - 0.25 + i * pitch + ((j + 1) & 1) * half;
+        const y = height / 2 + j * half;
+        const u = x - width / 2, v = height - y, radius = Math.hypot(u, v) || 1;
+        const [crest, depth, spread, skew, lead, shearWidth] = profile(Math.atan2(u, Math.max(0, v)));
+        const sag = bell(u / 400) * Math.max(0, 1 - v / 540);
+        const p = {x, y, radius, lateral: u / radius, up: v / radius,
+          crest, depth, spread, skew, lead, shearWidth, sagX: sag * u * 0.024, sagY: 12.5 * sag};
+        const [px, py] = displace(p, reference);
+        p.light = Math.max(16, illumination(px, py));
+        p.relief = p.light / contrast(reference, Math.hypot(px - width / 2, height - py));
+        grid.push(p);
       }
     }
-    return new Float32Array(data);
+    return grid;
   }
+
+  // Cache integer poses lazily. Only the 35 source samples are retained.
+  const poses = new Map();
+  let grid;
+  function pose(frame) {
+    if (poses.has(frame)) return poses.get(frame);
+    grid ??= lattice();
+    const data = new Float32Array(grid.length * 4);
+    const row = waveAt(frame), focus = bell((frame - anchor) / 2.6);
+    let i = 0;
+    for (const p of grid) {
+      const [x, y] = displace(p, row);
+      const radius = Math.hypot(x - width / 2, height - y);
+      // Two unequal shoulders catch the light as the crease passes. The
+      // upper left holds the last reflection a little longer than the right.
+      const edge = radius - 960 - row[1];
+      const shoulder = bell((p.lateral + 0.78) / 0.18) + 1.3 * bell((p.lateral - 0.85) / 0.15);
+      const slope = frame < anchor
+        ? 0.89 + 0.14 * p.lateral ** 2 + 0.27 * shoulder * bell((edge + 38) / 152)
+          - 0.24 * p.lateral ** 2 * bell((edge - 252) / 130)
+        : 0.84 + 0.26 * p.lateral ** 2 + 0.27 * bell((p.lateral + 0.56) / 0.19)
+          + 0.15 * bell((p.lateral - 0.62) / 0.20);
+      const light = frame === anchor ? p.light : contrast(row, radius) * mix(slope, p.relief, focus);
+      const sigma = 0.48 + 0.0031 * light;
+      data[i++] = x;
+      data[i++] = y;
+      data[i++] = sigma;
+      // Compensate for peaks falling between pixel centers.
+      data[i++] = light * Math.exp(0.075 / (sigma * sigma)) / 255;
+    }
+    poses.set(frame, data);
+    return data;
+  }
+
+  // Interpolate positions and weights, never rendered images. Reuse the
+  // destination during playback so slow motion does not allocate per tick.
+  function sample(frame, lit, target) {
+    const f = Math.max(first, Math.min(last, frame));
+    const a = pose(Math.floor(f)), b = pose(Math.ceil(f)), t = f % 1;
+    target ??= new Float32Array(a.length);
+    for (let i = 0; i < a.length; i += 4) {
+      target[i] = mix(a[i], b[i], t);
+      target[i+1] = mix(a[i+1], b[i+1], t);
+      target[i+2] = lit ? mix(a[i+2], b[i+2], t) : 0.82;
+      target[i+3] = lit ? mix(a[i+3], b[i+3], t) : 0.58;
+    }
+    return target;
+  }
+  function points(frame = anchor, {lit = true, crop = true} = {}) {
+    const data = sample(frame, lit);
+    if (!crop) return data;
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const x = data[i], y = data[i+1];
+      if (x < -6 || y < -6 || x > width+6 || y > height+6) continue;
+      data.copyWithin(count, i, i+4);
+      count += 4;
+    }
+    return data.subarray(0, count);
+  }
+
   // Evaluate the same soft spot on the GPU and in the 2D fallback. A small
   // Gaussian keeps subpixel dots round when the browser scales the still.
   function drawGL(canvas, data) {
@@ -180,5 +279,5 @@ const DotSurface = (() => {
     canvas.height = height;
     canvas.getContext('2d').drawImage(cache.get(lit), 0, 0);
   }
-  return {width, height, points, render};
+  return {width, height, first, anchor, last, fps, points, render};
 })();
