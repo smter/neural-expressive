@@ -311,33 +311,33 @@ const Surfaces = (() => {
     for (let i = 0; i < 60; i++) {
       c.save(); c.rotate(i*tau/60);
       if (i%5 === 0) {
-        label(c, String(i).padStart(2,'0'), 0,-230,15,'#b8b8c2');
+        label(c,String(i).padStart(2,'0'),0,-229,19,'#d0d0d8','center',500);
         if (i === 0) {
-          c.beginPath(); c.moveTo(-15,-203); c.lineTo(15,-203); c.lineTo(0,-184);
-          c.closePath(); c.fillStyle = '#515058'; c.fill();
-        } else if (i%15 === 0) panel(c,0,-190,26,26,13,'#55555b');
-        else panel(c,0,-191,9,22,5,'#46474e');
-      } else panel(c,0,-228,2,11,1,'#2d2c34');
+          c.fillStyle='#515158';
+          c.fill(new Path2D('M-13 -201 H13 Q21 -201 16 -194 L4 -178 Q0 -173 -4 -178 L-16 -194 Q-21 -201 -13 -201Z'));
+        } else if (i%15 === 0) panel(c,0,-187,30,30,15,'#595962');
+        else panel(c,0,-191,11,25,5.5,'#4e4e57');
+      } else panel(c,0,-228,3,13,1.5,'#292932');
       c.restore();
     }
-    for (const [dx,dy] of [[-114,-69],[149,-86]]) {
-      line(c,[[0,0],[dx,dy]],17,'#eeeef3'); line(c,[[0,0],[dx,dy]],8,'#101017');
+    for (const [dx,dy] of [[-114,-71],[151,-88]]) {
+      line(c,[[0,0],[dx,dy]],21,'#e6e6ec');
+      line(c,[[dx*.25,dy*.25],[dx,dy]],8.5,'#14141b');
     }
-    panel(c,0,0,46,46,23,'#ebedf0'); panel(c,0,0,20,20,10,'#323239');
-    line(c, [[0,0],[113,201]], 2, '#696974'); c.restore();
-    // Light breathes almost vertically at six o'clock, well below the hands.
-    pool(c,x,243,286,211,'#111e48',0.86);
-    pool(c,x,244,235,energy*77+70,'#487bf5',energy);
-    pool(c,x,242,189,69,'#9cd6ff',energy);
-    pool(c,x,235,102,32,'#f6ffff',signal);
-    c.save(); c.globalAlpha *= 0.42*signal;
-    diamonds(c,0,175,420,146,8,(f-1154)*0.11,'#c4ecff',
-      (a,b) => clamp(1.4-Math.hypot((a-x)/138,(b-218)/74)));
-    c.restore();
+    panel(c,0,0,47,47,24,'#ebebef');
+    const seconds = stops(c.createLinearGradient(0,0,118,195),['#83838d','#565766','#343c57']);
+    line(c, [[0,0],[119,195]], 2.6, seconds);
+    panel(c,0,0,21,21,11,'#696972'); c.restore();
+    // The dial catches broad reflected light. No texture crosses the voice glyph.
+    pool(c,x,258,336,273,'#202b55',.95);
+    pool(c,x,251,252,energy*79+100,'#3059b7',energy);
+    pool(c,x,247,182,93,'#4c98fa',energy);
+    pool(c,x,247,159,59,'#99d8ff',energy);
+    pool(c,x,241,94,21,'#d8f7ff',.9*signal);
     c.globalAlpha *= signal;
     for (let i=-2; i<=2; i++) {
-      const h = (23-10*Math.abs(i))*(0.91+0.14*Math.sin(f*0.39+i));
-      line(c,[[i*12,148-h],[i*12,148+h]],4.8,'#fff');
+      const h = [26,14.5,3.2][Math.abs(i)]*(1+.09*Math.sin((f-1166)*.39+i));
+      line(c,[[i*11.5,145-h],[i*11.5,145+h]],5.4,'#fff');
     }
     c.restore();
   }
