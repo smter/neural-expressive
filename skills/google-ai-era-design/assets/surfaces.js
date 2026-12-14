@@ -526,38 +526,45 @@ const Surfaces = (() => {
 
   function watchPose(f) {
     const diameter = sample(f,[[1504,640],[1508,610],[1516,574],[1524,550],[1536,526]]);
-    const baseline = sample(f,[[1504,738],[1508,683],[1512,630],[1516,595],[1520,572],[1524,558],[1530,544],[1536,539]]);
-    return {zoom:diameter/560, offset:(baseline-540)*560/diameter,
+    const baseline = sample(f,[[1504,742],[1505,738],[1507,701],[1510,655],[1512,628],[1516,595],[1520,572],[1524,558],[1530,544],[1536,539]]);
+    const messageY = sample(f,[[1504,-126],[1507,-171],[1510,-208],[1513,-234],[1516,-253],[1520,-269],[1526,-275],[1536,-272]]);
+    return {zoom:diameter/560, message:messageY*560/diameter, offset:(baseline-540)*560/diameter,
       light:1-0.58*smooth(f,1518,1536), phase:(f-1504)*0.135};
   }
   function watch(c, f) {
-    const {zoom, offset, light, phase} = watchPose(f);
+    const {zoom, offset, message, light, phase} = watchPose(f);
     c.save(); c.scale(zoom,zoom);
     const face = panel(c,0,0,560,560,280,'#000e0d');
     c.lineWidth = 3; c.strokeStyle = '#193e38'; c.stroke(face); c.clip(face);
-    inside(c,face,stops(c.createLinearGradient(0,-280,0,280),['#1a565600','#6bbab968','#6ad2c6']),60,light*0.65);
-    pool(c,0,292,339,163,'#67c6bb',0.55*light);
-    diamonds(c,0,0,604,610,8,phase,'#94dfd8', (x,y) =>
-      clamp(1-Math.abs(Math.hypot(x,y)-274)/45)*clamp(0.61+y/290)*light);
-    c.save(); c.translate(0,offset);
-    panel(c,-10,-172,488,237,60,'#0e2c26');
-    label(c,'Kim',-188,-323,31,'#ebfffa','left');
+    inside(c,face,stops(c.createLinearGradient(0,-280,0,280),['#1a565600','#6bbab968','#6ad2c6']),54,light*0.52);
+    pool(c,0,292,324,139,'#67c6bb',0.41*light);
+    diamonds(c,0,0,604,610,6,phase,'#94dfd8', (x,y) =>
+      clamp(1-Math.abs(Math.hypot(x,y)-274)/45)*clamp(0.76+y/490)*light*0.72);
+    c.save(); c.translate(-2,message); c.letterSpacing = '1.3px';
+    panel(c,-10,71,488,230,60,'#0e2c26');
+    label(c,'Kim',-188,-72,31,'#ebfffa','left');
     ['Awesome. I called','and made us a','reservation. I’ll see','you then!'].forEach((s,i) =>
-      label(c,s,-216,-245+i*47,40,'#ddf6f1','left'));
-    const toast = panel(c,0,8,507,185,58,'#011210');
-    inside(c,toast,stops(c.createLinearGradient(0,-82,0,103),['#60989499','#4f8e8666','#8fd6d4']),41,0.89);
-    pool(c,-6,104,274,73,'#68d3bf',0.53);
-    diamonds(c,0,86,581,106,10,phase,'#dcfff8',(x,y) => {
-      const crest = Math.cos(x/46+phase)*8 + 100;
+      label(c,s,-216,i*46,39,'#ddf6f1','left'));
+    c.restore();
+    c.save(); c.translate(0,offset);
+    c.letterSpacing = '0.8px';
+    const toast = panel(c,0,0,507,185,58,'#011210');
+    inside(c,toast,stops(c.createLinearGradient(0,-82,0,103),['#60989499','#4f8e8666','#8fd6d4']),36,0.69);
+    pool(c,-6,92,263,18,'#68d3bf',0.46);
+    c.save(); c.clip(toast); c.globalAlpha *= 0.55;
+    diamonds(c,0,86,561,100,12,phase,'#dcfff8',(x,y) => {
+      const crest = Math.cos(x/46+phase)*6 + 84;
       return clamp(1-Math.abs(y-crest)/32)*(0.64+0.38*Math.cos(x/25-phase));
     });
-    c.beginPath(); spark(c,-184,10,23); c.fillStyle = '#b3ebdf'; c.fill();
+    c.restore();
+    c.beginPath(); spark(c,-184,0,23); c.fillStyle = '#b3ebdf'; c.fill();
     label(c,'Add flight to',-133,-46,40,'#f2fffd','left');
-    label(c,'Fairbanks (FAI)',-133,0,40,'#f2fffd','left');
+    label(c,'Fairbanks (FAI)',-133,-2,40,'#f2fffd','left');
     label(c,'Sun 11:30AM',-133,50,33,'#d3e9e4','left');
-    for (const x of [-121,0,121]) panel(c,x,197,110,110,55,'#1c5048a6');
-    MaterialGlyphs.draw(c,'sentiment_satisfied',-121,197,52,'#77c8b9'); microphone(c,0,197,40,'#70beaf');
-    MaterialGlyphs.draw(c,'keyboard',121,197,55,'#77c8b9'); c.restore();
+    for (const x of [-121,0,121]) panel(c,x,192,110,110,55,'#1c5048a6');
+    MaterialGlyphs.draw(c,'sentiment_satisfied',-121,192,52,'#48938c'); microphone(c,0,192,40,'#48938c');
+    MaterialGlyphs.draw(c,'keyboard',121,192,55,'#48938c'); c.restore();
+    pool(c,-105,284,313,112,'#4ebea9',0.39*light);
     panel(c,269,0,12,128,6,'#57857e99');
     panel(c,269,1-offset*0.08,12,33,6,'#d4ece9'); c.restore();
   }
