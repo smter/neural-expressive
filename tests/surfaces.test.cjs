@@ -61,3 +61,12 @@ test('voice marks grow without crossing or overlapping their neighbours', () => 
     }
   }
 });
+
+test('the dock opens first, its floor brightens, then light gathers inside the input', () => {
+  const pose = S.dockPose;
+  assert.ok(pose(1415).width < pose(1424).width * 0.5);
+  assert.equal(pose(1415).top, 1);
+  assert.equal(pose(1443).floor, 1);
+  assert.equal(pose(1443).inward, 0);
+  assert.ok(pose(1470).inward > pose(1470).floor);
+});

@@ -214,13 +214,8 @@ const Studies = (() => {
       if (f<1415) {
         c.save(); c.translate(960,540); Surfaces.pulse(c,f); c.restore(); return;
       }
-      halo(960,560,612,'#114c43');
-      if (f < 1471) {
-        const glow = unit(f,1415,1441) * (1-unit(f,1450,1471));
-        c.save(); c.shadowBlur=ratio*glow*110; c.shadowColor=teal;
-        box(960,135,896,1050,105,'#45e1bc'); box(960,129,883,1040,100,'#092623'); c.restore();
-        for (let j=0;j<4;j++) { dot(680+184*j,266,67,'#15564a'); text(['↗','＋','✓','☆'][j],680+184*j,264,45,white); }
-        box(960,482,651,126,65,'#0a1718'); text('Ask Gemini',925,481,38,'#b0d7d5'); mic(1192,483,teal); return;
+      if (f<1471) {
+        c.save(); c.translate(960,449); Surfaces.dock(c,f); c.restore(); return;
       }
       if (f<1537) {
         const watch = f>=1504;

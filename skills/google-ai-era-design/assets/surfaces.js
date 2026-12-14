@@ -350,5 +350,81 @@ const Surfaces = (() => {
     }
   }
 
-  return {generating, pulse, pulsePose, focus, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
+  function dockPose(f) {
+    return {
+      width:sample(f, [[1415,310],[1418,562],[1424,738],[1435,791],[1470,804]]),
+      top:1 - smooth(f,1415,1433),
+      floor:sample(f, [[1415,0.25],[1424,0.78],[1443,1],[1452,0.98],[1470,0.52]]),
+      inward:smooth(f,1452,1470), phase:(f-1415)*0.085,
+    };
+  }
+  function shortcuts(c) {
+    const ink = '#042c28';
+    for (let i=0; i<4; i++) {
+      c.save(); c.translate((i-1.5)*237,-148);
+      panel(c,0,0,146,146,73,'#47b49cdb');
+      if (i===0) {
+        c.rotate(-0.54);
+        line(c,[[5,-34],[-8,-29],[-11,-15],[-11,15],[-8,29],[5,34]],12,ink);
+        for (const y of [-24,24]) panel(c,9,y,19,25,6,ink);
+      } else if (i===1) {
+        panel(c,4,-3,68,51,22,ink);
+        c.beginPath(); c.moveTo(-10,8); c.lineTo(3,34); c.lineTo(3,8); c.fill();
+        line(c,[[-35,-8],[-35,9],[-23,23]],4,ink);
+      } else if (i===2) {
+        c.beginPath(); c.arc(0,0,36,0,tau); c.strokeStyle = ink; c.lineWidth = 12; c.stroke();
+        panel(c,0,0,33,33,17,ink);
+        for (let j=0;j<3;j++) { c.rotate(tau/3); line(c,[[-3,-20],[29,-20]],10,ink); }
+      } else {
+        panel(c,0,2,72,55,9,ink); panel(c,0,-25,30,18,7,ink);
+        c.beginPath(); c.arc(0,2,15,0,tau); c.lineWidth = 6; c.strokeStyle = '#47ad96'; c.stroke();
+        panel(c,24,-14,7,7,4,'#47ad96');
+      }
+      c.restore();
+    }
+  }
+  function dock(c, f, controls = true) {
+    const {width:w, top, floor, inward, phase} = dockPose(f);
+    c.save();
+    diamonds(c,0,204,1230,490,14,phase,'#4aa69c',
+      (x,y) => clamp(1-Math.abs(y-250-80*Math.sin(x*0.01+phase))/162)*0.53);
+    const glass = panel(c,0,-242,1070,1080,158,'#010b0c');
+    c.strokeStyle = '#15413e'; c.lineWidth = 2; c.stroke(glass);
+    const screen = panel(c,0,-254,1032,1044,139,'#03181b');
+    c.clip(screen);
+    pool(c, 320,-66,474,551,'#066759',0.75);
+    pool(c,-195,-19,729,517,'#05545b',0.64);
+    const wall = stops(c.createLinearGradient(0,-458,0,268),['#0d706100','#28c5acaa','#a5fffa']);
+    inside(c,screen,wall,162,floor);
+    pool(c, 0,293,870,138,'#92fdf6',floor*0.75);
+    c.save(); c.globalAlpha *= floor;
+    diamonds(c,0,130,1080,492,12,phase,'#cdffff',(x,y) => {
+      const corners = Math.pow(Math.abs(x)/467, 3);
+      return clamp(1-Math.abs(y-285+102*corners-30*Math.cos(x/99+phase))/170) * (0.19+0.83*corners);
+    });
+    c.restore(); shortcuts(c);
+    const y = 65;
+    // A shallow ridge is visible in the gap before the top light folds inward.
+    pool(c, -162+184*Math.sin(phase), y-115, 280, 56, '#78ffe0', 0.17+0.18*top);
+    diamonds(c,0,-49,824,152,10,phase,'#86e7d7', (x,b) =>
+      clamp(1-Math.abs(b+51+13*Math.sin(phase+x/90))/37) * (0.32-0.19*inward));
+    c.save(); blur(c,14);
+    panel(c,0,y,w+8,210,105,'#051f1de6'); c.restore();
+    const input = panel(c,0,y,w,199,100,'#03251e75');
+    inside(c,input,stops(c.createLinearGradient(0,y-100,0,y+100),
+      ['#abfced','#4a958e44','#588c8c00']),32,top*0.8+0.07);
+    inside(c,input,'#8adbd2',44,0.38*inward);
+    c.save(); c.clip(input); c.globalAlpha *= inward * 0.64;
+    diamonds(c,-212,y+79,376,112,11,phase,'#99f9ec',
+      (x,b) => clamp(1-Math.hypot((x+225)/196,(b-y-100)/77)));
+    c.restore();
+    if (controls) {
+      c.save(); c.globalAlpha *= smooth(f,1415,1422); c.scale(w/804,1);
+      tools(c,-308,y,21,'#d8fff9'); label(c,'Ask Gemini',-235,y,43,'#b0bfbf','left');
+      microphone(c,178,y,44,'#eafffd'); c.restore();
+    }
+    panel(c,0,201,250,9,5,'#d4fff9ae'); c.restore();
+  }
+
+  return {generating, dock, dockPose, pulse, pulsePose, focus, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
 })();

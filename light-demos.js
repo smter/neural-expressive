@@ -11,6 +11,7 @@ const LightDemos = (() => {
     packing: [1187, 1213, 1209, Surfaces.packing],
     focus: [1284, 1349, 1332, Surfaces.focus],
     pulse: [1350, 1414, 1389, Surfaces.pulse],
+    dock: [1415, 1470, 1439, (ctx, f) => Surfaces.dock(ctx, f, false)],
   };
 
   function mount(motion) {
@@ -51,10 +52,12 @@ const LightDemos = (() => {
       const item = {canvas, ctx:canvas.getContext('2d'), cue:cues[button.dataset.light], elapsed:0};
       items.set(button, item);
       observer.observe(button);
-      button.addEventListener('click', () => {
+      const replay = () => {
         item.alternate = !item.alternate;
         item.elapsed = 0; item.last = null; schedule();
-      });
+      };
+      button.addEventListener('click', replay);
+      if (button.dataset.light === 'dock') button.addEventListener('focusin', replay);
     }
     motion.addEventListener('change', schedule);
     document.addEventListener('visibilitychange', () => {

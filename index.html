@@ -201,6 +201,23 @@
           </button>
         </div>
 
+        <div class="light-scene light-assist" role="group" aria-label="A task on the go">
+          <div class="light-dock" data-light="dock">
+            <canvas width="1200" height="880" aria-hidden="true"></canvas>
+            <form class="dock-form" id="dock-form" aria-label="Mobile prompt demo">
+              <button type="button" id="dock-example" aria-label="Insert an example question">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 12h20M12 2v20"/></svg>
+              </button>
+              <input type="text" placeholder="Ask Gemini" aria-label="Ask Gemini" maxlength="400" autocomplete="off" />
+              <span></span>
+              <button type="submit" aria-label="Submit local example">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 8v8m7-14v20m7-13v6"/></svg>
+              </button>
+            </form>
+            <p class="dock-answer" role="status"></p>
+          </div>
+        </div>
+
         <!-- Full-bleed Borealis WebGL2 Stage (v1_sheet.png) -->
         <div class="borealis-frame" id="borealis-frame">
           <canvas id="borealis-canvas" class="borealis-canvas"></canvas>

@@ -423,6 +423,24 @@
       source: "Sample itinerary · Fairbanks, Alaska",
     },
   };
+  // The small composer keeps a real selection, IME and submit path of its own.
+  const dockForm = document.getElementById("dock-form");
+  const dockInput = dockForm.querySelector("input");
+  const dockAnswer = document.querySelector(".dock-answer");
+  document.getElementById("dock-example").addEventListener("click", () => {
+    dockInput.value = "What date is my flight?";
+    dockAnswer.textContent = "";
+    dockInput.focus();
+  });
+  dockInput.addEventListener("input", () => { dockAnswer.textContent = ""; });
+  dockForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const query = dockInput.value.trim();
+    dockAnswer.textContent = !query ? "Type a question or use + for an example." :
+      /flight|航班|机票/i.test(query) ? PRESET_REPLIES.flight.text :
+      /alaska|阿拉斯加/i.test(query) ? PRESET_REPLIES.alaska.text :
+      "Local preview. Try asking about Alaska or your flight.";
+  });
   function hideResponse() {
     respCard.inert = true;
     respCard.classList.remove("visible");

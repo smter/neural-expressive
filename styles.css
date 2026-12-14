@@ -628,6 +628,24 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   .light-focus { width: 77%; }
   .light-pulse { width: 23%; }
 }
+.light-assist { background: #040c0e; align-items: flex-start; }
+.light-dock { position: relative; width: 54%; container-type: inline-size; }
+.dock-form {
+  position: absolute; left: 16.66%; top: 33.75cqw; width: 66.67%; height: 16.67cqw;
+  display: grid; align-items: center; grid-template-columns: 18% 45% 18% 16%;
+  padding-left: 1%;
+}
+.dock-form input {
+  min-width: 0; color: #eefffc; background: transparent; border: 0; padding: 0;
+  font: 400 3.55cqw var(--page-font); caret-color: #92fff2;
+}
+.dock-form input::placeholder { color: #bed2cd; }
+.dock-form input:focus-visible { outline: none; }
+.dock-form:focus-within { outline: 2px solid #94e5dca1; border-radius: 99px; }
+.light-scene .dock-form button { display: grid; place-items: center; width: 100%; aspect-ratio: 1; color: #defffa; }
+.dock-form svg { width: 4.3cqw; height: 4.3cqw; }
+.dock-answer { margin: -4cqw auto 3cqw; padding-inline: 5%; max-width: 40ch; min-height: 1.5em; text-align: center; font: 400 15px/1.5 var(--page-font); color: #b4e9df; }
+@media (max-width: 680px) { .light-dock { width: 100%; } }
 /* Light layout end */
 
 .borealis-frame {
