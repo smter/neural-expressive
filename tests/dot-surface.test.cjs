@@ -120,3 +120,24 @@ test('unlit side folds rise almost vertically through the lower rows', () => {
     assert.ok(left < 80 && right < 65, `near-vertical creases at F${frame}`);
   }
 });
+
+test('the right highlight stays upright at F134 while the left foot sweeps out', () => {
+  const pose = surface.points(134);
+  function brightBand(side, y) {
+    // Smooth dot energy over a narrow horizontal strip to locate the ridge.
+    const bins = new Float64Array(70);
+    for (let i = 0; i < pose.length; i += 4) {
+      const u = side * (pose[i] - surface.width / 2);
+      if (u <= 0 || Math.abs(pose[i+1] - y) > 50) continue;
+      const energy = pose[i+2] ** 2 * pose[i+3];
+      for (let j = 0; j < bins.length; j++) {
+        bins[j] += energy * Math.exp(-0.5 * ((u - 250 - 8*j) / 42) ** 2);
+      }
+    }
+    return 250 + 8 * bins.indexOf(Math.max(...bins));
+  }
+  const right = [500, 600, 720, 840, 960].map(y => brightBand(1, y));
+  assert.ok(Math.min(...right) > 460 && Math.max(...right) < 575);
+  assert.ok(Math.max(...right) - Math.min(...right) <= 48);
+  assert.ok(brightBand(-1, 960) - brightBand(-1, 600) > 60);
+});

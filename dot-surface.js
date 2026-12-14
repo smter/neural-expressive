@@ -114,7 +114,10 @@ const DotSurface = (() => {
     const bend = (left ? 0.123 : 0.045) / reach;
     const launch = Math.min(1, Math.max(0, (anchor - frame) / 2.6));
     const climb = Math.min(1, Math.max(0, (frame - anchor) / 2.8));
-    return {reach, rise, bend, launch, climb, left, sign: left ? -1 : 1};
+    const early = bell((frame - 133) / 1.54);
+    const fade = 1 - 0.59 * bell((frame - first) / 1.59);
+    const flash = 0.18 * bell((frame - 135.55) / 1.34);
+    return {reach, rise, bend, launch, climb, early, fade, flash, left, sign: left ? -1 : 1};
   }
 
   // Blend a shallow parabola into the upper arc. Its horizontal offset
@@ -161,6 +164,42 @@ const DotSurface = (() => {
     return grid;
   }
 
+  // Keep the bright slope just inside the compressed rows. As the crest
+  // leaves the frame, the remaining points catch light up each side.
+  function movingLight(p, row, side, x, y, focus) {
+    const u = Math.abs(x - width / 2), h = height - y;
+    const radius = Math.hypot(u, h);
+    const base = contrast(row, radius);
+    const lift = h - side.rise;
+    if (row[0] < anchor) {
+      const flank = u + side.bend * h * h - side.reach;
+      const highlight = bell(lift / (side.left ? 123 : 160));
+      const foot = bell(h / 84);
+      const shoulder = bell((h - 581) / 138);
+      const {early, fade, flash} = side;
+      const offset = side.left ? 34 - 88 * foot + early * (132 * foot - 94 * shoulder)
+        : (32 + early * 11) * (1 - shoulder) - 86 * early * shoulder;
+      const ridge = bell((flank + offset) / (side.left ? 95 : 86));
+      const crown = 0.23 * bell(u / 231) * bell((h - 680) / 123);
+      const gap = bell((h - 203) / 86);
+      const peak = (0.22 + 0.36 * highlight + 0.24 * foot - (side.left ? 0.21 : 0.1) * gap) * ridge;
+      const skirt = 0.26 * bell((flank - 139) / 156) * bell(h / 204);
+      const wash = 0.84 + 0.06 * p.lateral ** 2 - crown
+        + flash * bell(h / 274);
+      // The near edge on the left flares first. The right shoulder holds
+      // the highlight higher up, keeping the two creases out of lockstep.
+      const split = side.left ? 0.23 * foot * bell((flank - 170) / 115) - 0.17 * shoulder * ridge
+        : 0.22 * shoulder * ridge - 0.12 * foot * ridge;
+      return base * mix(wash + fade * (peak + skirt + split), p.relief, focus);
+    }
+    const rim = bell((u - 976) / 68) * bell(lift / 280);
+    const shoulder = bell((u - (side.left ? 588 : 655)) / 107) * bell((lift - 262) / 143);
+    const high = bell((u - 712) / 86) * bell((h - 554) / 142);
+    const shade = 0.80 + 0.27 * p.lateral ** 2 + (side.left ? 0.56 : 0.23) * shoulder
+      + (side.left ? 0.03 : 0.25) * high;
+    return base * mix(shade, p.relief, focus) + (side.left ? 39 : 17) * rim * side.climb * row[2];
+  }
+
   // Cache integer poses lazily. Only the 35 source samples are retained.
   const poses = new Map();
   let grid;
@@ -168,23 +207,13 @@ const DotSurface = (() => {
     if (poses.has(frame)) return poses.get(frame);
     grid ??= lattice();
     const data = new Float32Array(grid.length * 4);
-    const row = interpolate(wave, frame), focus = bell((frame - anchor) / 2.6);
+    const row = interpolate(wave, frame), focus = bell((frame - anchor) / 1.55);
     const left = sideAt(frame, true), right = sideAt(frame, false);
     let i = 0;
     for (const p of grid) {
       const side = p.x < width / 2 ? left : right;
       const [x, y] = displace(p, row, side);
-      const radius = Math.hypot(x - width / 2, height - y);
-      // Two unequal shoulders catch the light as the crease passes. The
-      // upper left holds the last reflection a little longer than the right.
-      const edge = radius - 960 - row[1];
-      const shoulder = bell((p.lateral + 0.78) / 0.18) + 1.3 * bell((p.lateral - 0.85) / 0.15);
-      const slope = frame < anchor
-        ? 0.89 + 0.14 * p.lateral ** 2 + 0.27 * shoulder * bell((edge + 38) / 152)
-          - 0.24 * p.lateral ** 2 * bell((edge - 252) / 130)
-        : 0.84 + 0.26 * p.lateral ** 2 + 0.27 * bell((p.lateral + 0.56) / 0.19)
-          + 0.15 * bell((p.lateral - 0.62) / 0.20);
-      const light = frame === anchor ? p.light : contrast(row, radius) * mix(slope, p.relief, focus);
+      const light = frame === anchor ? p.light : movingLight(p, row, side, x, y, focus);
       const sigma = 0.48 + 0.0031 * light;
       data[i++] = x;
       data[i++] = y;
