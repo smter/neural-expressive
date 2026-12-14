@@ -605,6 +605,16 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   .light-phone { width: min(116%, 440px); }
   .light-questions { padding-block: 20px; }
 }
+.light-scales {
+  padding: clamp(32px,5vw,74px) 2%;
+  gap: 1%;
+  background: linear-gradient(155deg, #05070c, #000 65%);
+}
+.light-create { width: 29%; }
+@media (max-width: 680px) {
+  .light-scales { gap: 24px; }
+  .light-create { width: min(78%, 280px); }
+}
 /* Light layout end */
 
 .borealis-frame {

@@ -27,3 +27,10 @@ test('the phone pulls back while the keyboard settles and the wave keeps moving'
   assert.equal(pose(915).rise, 0);
   assert.equal(pose(929).hue, 1);
 });
+
+test('Create lights the floor before the upper left', () => {
+  assert.ok(S.createPose(1125).bottom > 0);
+  assert.equal(S.createPose(1125).top, 0);
+  assert.ok(S.createPose(1146).hotspot < 0);
+  assert.equal(S.createPose(1146).top, 1);
+});

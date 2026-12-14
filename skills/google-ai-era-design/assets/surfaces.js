@@ -196,5 +196,36 @@ const Surfaces = (() => {
     keyboard(c, y+62); c.restore();
   }
 
-  return {generating, phone, phonePose, generationPose};
+  // A clipped contour gives an inward falloff that follows the host radius.
+  function inside(c, path, gradient, radius, amount = 1) {
+    if (amount <= 0) return;
+    c.save(); c.clip(path); c.strokeStyle = gradient;
+    const alpha = c.globalAlpha * clamp(amount);
+    for (const [width, softness, gain] of [[1.2,0.68,0.8],[0.58,0.27,0.74],[0.09,0.055,0.8]]) {
+      blur(c, radius*softness); c.lineWidth = radius*width; c.globalAlpha = alpha*gain;
+      c.stroke(path);
+    }
+    c.restore();
+  }
+  function createPose(f) {
+    return {
+      width:sample(f, [[1119,290],[1126,376],[1134,380],[1145,402],[1153,456]]),
+      bottom:smooth(f,1119,1133), top:smooth(f,1126,1146),
+      hotspot:sample(f, [[1120,0.32],[1132,-0.46],[1146,-0.17],[1153,-0.06]]),
+    };
+  }
+  function create(c, f) {
+    const {width:w, bottom, top, hotspot} = createPose(f);
+    const h = w*0.62;
+    const path = panel(c, 0, 0, w, h, h/2, '#15161c');
+    inside(c, path, stops(c.createLinearGradient(0,-h/2,0,h/2),
+      ['#3964b922','#4673ce80','#80b5ff']), 0.26*h, bottom);
+    const g = stops(c.createRadialGradient(w*hotspot,-h*0.5,0,w*hotspot,-h*0.5,w*0.8),
+      ['#729fff','#527de8a0','#4a81db00']);
+    inside(c, path, g, 0.22*h, top);
+    c.save(); c.globalAlpha *= smooth(f,1119,1138);
+    label(c, 'Create',0,3,w*0.155,'#f6f6fa'); c.restore();
+  }
+
+  return {generating, create, createPose, phone, phonePose, generationPose};
 })();
