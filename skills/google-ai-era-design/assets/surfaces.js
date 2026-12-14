@@ -89,22 +89,48 @@ const Surfaces = (() => {
     }
     c.restore();
     const t = smooth(f, 769, 773);
-    label(c, f < 770 ? 'Generate' : 'Generating', -58*t, 2, 45, f < 770 ? '#ffeab9' : '#fafbff');
-    const shift = smooth(f, 791, 796) + smooth(f, 807, 812) + smooth(f, 823, 828);
-    const colors = ['#3169b9','#dc843b','#ea5345','#378ef4','#2a9f7b','#336bdd'];
-    for (let i = -3; i < 3; i++) {
-      const u = i + shift;
-      const scale = t * clamp(Math.min(1+u, 3-u));
-      if (scale < 0.21) continue;
-      c.save(); c.translate(101 + u*32, 1); c.scale(scale, scale);
-      panel(c, 0, 0, 34, 34, 17, '#f2f6ff');
-      const shade = colors[i+3];
-      if (i === 0) label(c, 'M', 0, 2, 21, shade, 'center', 700);
-      else if (i === 2) { panel(c, 0, 0, 22, 22, 4, shade); label(c, '31', 0, 1, 13); }
-      else { c.beginPath(); spark(c, 0, 0, 14); c.fillStyle = shade; c.fill(); }
+    c.save(); c.letterSpacing = '0.66px';
+    label(c, f < 770 ? 'Generate' : 'Generating', -58*t, 1, 44, f < 770 ? '#ffeab9' : '#fafbff');
+    c.restore();
+    // Each departing badge slips behind its neighbour. Keep a dark seam
+    // between white disks so their count stays clear at small sizes.
+    const shift = sample(f, [[770,-1],[772,-0.59],[776,-0.18],[780,0],[789,0],
+      [792,0.56],[795,0.74],[800,1],[807,1],[811,1.55],[815,1.92],[818,2]]);
+    for (let i=-2; i<=2; i++) {
+      const u = i+shift;
+      const alpha = smooth(f,770-i,774-i) * smooth(u,-0.51,-0.12) * (1-smooth(u,2.04,2.63));
+      if (alpha <= 0) continue;
+      c.save(); c.translate(100+u*32,0); c.globalAlpha *= alpha;
+      const disk = panel(c,0,0,34,34,17,'#fcfdff');
+      c.lineWidth = 1.8; c.strokeStyle = '#151822'; c.stroke(disk);
+      badge(c,i);
       c.restore();
     }
     c.restore();
+  }
+
+  function badge(c, index) {
+    if (index === 2) {
+      panel(c,0,0,15,16,3,'#5685d1'); label(c,'31',0,0,10);
+    } else if (index === 1) {
+      for (const color of ['#4486db','#153d70','#f3a531','#e53e50']) {
+        c.beginPath(); c.arc(4.3,0,4.3,0,Math.PI); c.fillStyle = color; c.fill();
+        c.rotate(Math.PI/2);
+      }
+    } else if (index === 0) {
+      line(c,[[-7,6],[-7,-5],[0,0]],3.8,'#e0354a');
+      line(c,[[0,0],[7,-5],[7,6]],3.8,stops(c.createLinearGradient(0,-5,7,3),['#ef3650','#ec9c31','#3578d9']));
+    } else if (index === -1) {
+      for (let i=0;i<12;i++) {
+        c.rotate(tau/12); panel(c,0,-6,4,5,1,'#d88236');
+      }
+      panel(c,0,0,15,15,7.5,'#f2a450');
+      panel(c,5,2,12,6,3,'#f7e3cf'); panel(c,6,0,7,7,3.5,'#f7e3cf');
+    } else {
+      panel(c,0,-1,18,13,6,stops(c.createLinearGradient(0,-8,0,5),['#3275b9','#173971']));
+      line(c,[[-4,3],[-4,6],[-1,4]],2.6,'#173971');
+      c.beginPath(); c.arc(0,-4,4.4,0.65,2.5); c.lineWidth = 1; c.strokeStyle = 'white'; c.stroke();
+    }
   }
 
   function line(c, pts, width, color) {
