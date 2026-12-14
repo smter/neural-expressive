@@ -794,12 +794,8 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 /* The moving reflection and voice pattern do not intercept input. */
 .voice-stage { position: relative; container-type: inline-size; }
 .voice-pill { position: relative; isolation: isolate; aspect-ratio: 3.56; min-height: 99px; border-radius: 7.2cqw; }
-.voice-pill::before, .voice-pill::after { position: absolute; content: ''; inset: 0; border-radius: inherit; pointer-events: none; }
-.voice-pill::before {
-  z-index: -2; background: conic-gradient(from var(--rim,0deg), #628fff55, #ff4652 32deg, #ff8759 65deg, #ffd925 79deg, #23bf68 91deg, #3288ff 104deg, transparent 119deg, transparent 284deg, #7295ff22);
-  filter: blur(.24cqw); opacity: var(--shine,.85); transform: translate(.24cqw,-.28cqw);
-}
-.voice-pill::after { z-index: -1; background: #eff1f4; box-shadow: 2.7cqw -2.6cqw 2.9cqw -2.65cqw rgb(255 109 92 / var(--heat,.22)); }
+#voice-rim { position: absolute; inset: -12% -4%; width: 108%; height: 124%; pointer-events: none; z-index: -2; }
+.voice-pill::after { position: absolute; content: ''; inset: 0; z-index: -1; border-radius: inherit; background: #eff1f4; pointer-events: none; }
 .voice-pill button { position: absolute; bottom: 10.8%; display: grid; place-items: center; border: 0; border-radius: 100px; width: max(44px,12.45%); height: max(38px,33.5%); padding: 0; }
 .vp-stop { left: 3.2%; background: #e1e3e6; }
 .vp-stop-sq { width: 28%; aspect-ratio: 1; border-radius: 10%; background: #060608; }

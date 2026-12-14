@@ -23,6 +23,39 @@ const Interaction = (() => {
     const a = speech[right-1], b = speech[right];
     return mix(syllable(a,i),syllable(b,i),unit(f,a[0],b[0]));
   }
+  // Clockwise from the first point on the top straight. Parameterize the
+  // straights and the four quarter circles by length, including short sides.
+  function voicePoint(w,h,r,turn) {
+    const a = w/2-r, b = h/2-r, arc = Math.PI*r/2;
+    const half = 2*(a+b+arc);
+    const lap = turn-Math.floor(turn), sign = lap < .5 ? 1 : -1;
+    let d = (lap*2 % 1)*half;
+    if (d < 2*a) return [sign*(d-a),-sign*h/2];
+    d -= 2*a;
+    if (d < arc) return [sign*(a+r*Math.sin(d/r)),-sign*(b+r*Math.cos(d/r))];
+    d -= arc;
+    if (d < 2*b) return [sign*w/2,sign*(d-b)];
+    d -= 2*b;
+    return [sign*(a+r*Math.cos(d/r)),sign*(b+r*Math.sin(d/r))];
+  }
+  function voiceRim(c,w,h,r,turn) {
+    const angle = t => {
+      const [x,y] = voicePoint(w,h,r,t);
+      return Math.atan2(y,x);
+    };
+    const start = angle(turn-.32), tau = 2*Math.PI;
+    const g = c.createConicGradient(start,0,0);
+    const stops = [[-.32,'#4285ff00'],[-.21,'#6493ff66'],[-.11,'#ff5056bb'],
+      [-.035,'#ff7446cd'],[0,'#ffd527da'],[.04,'#31ce7edd'],[.105,'#2489ffde'],[.18,'#4489ff00']];
+    for (const [offset,color] of stops) g.addColorStop((angle(turn+offset)-start+tau)%tau/tau,color);
+    c.save(); c.strokeStyle = g; c.beginPath(); c.roundRect(-w/2,-h/2,w,h,r);
+    const scale = c.getTransform().a;
+    for (const [width,blur,opacity] of [[.053,.04,.52],[.014,.006,.95]]) {
+      c.lineWidth = Math.max(1.6,h*width); c.filter = `blur(${blur*h*scale}px)`;
+      c.globalAlpha = opacity; c.stroke();
+    }
+    c.restore();
+  }
   function wave(c,f,x,y,width) {
     c.save(); c.translate(x,y); c.scale(width/260,width/260);
     const hue = stops(c.createLinearGradient(0,-21,0,22), ['#d796ef','#8495fa','#5385fc','#237df8','#778afc']);
@@ -93,5 +126,5 @@ const Interaction = (() => {
     c.beginPath(); c.roundRect(-w*.072,-w*.058,w*.144,w*.116,w*.058); c.fill();
     c.restore();
   }
-  return {wave,amplitude,lasso,trail};
+  return {wave,voiceRim,voicePoint,amplitude,lasso,trail};
 })();

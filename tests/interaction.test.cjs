@@ -32,3 +32,16 @@ test('the final cut sequence and mark inspector cover the same 17 shapes', () =>
   assert.equal(names.size,17);
   assert.deepEqual(new Set(Object.keys(marks.notes)),names);
 });
+
+test('voice light closes the measured perimeter at constant speed on narrow and wide controls', () => {
+  for (const [w,h] of [[264,99],[720,202]]) {
+    const r = w*.072, step = (2*(w+h-4*r)+2*Math.PI*r)/2048;
+    let [x,y] = I.voicePoint(w,h,r,0);
+    for (let i=1;i<=2048;i++) {
+      const [u,v] = I.voicePoint(w,h,r,i/2048);
+      assert.ok(Math.abs(Math.hypot(x-u,y-v)-step)<.0001);
+      [x,y] = [u,v];
+    }
+    assert.deepEqual([x,y], [...I.voicePoint(w,h,r,0)]);
+  }
+});

@@ -802,10 +802,18 @@
   const vpBurst = document.getElementById("vp-burst");
   const voiceStatus = document.getElementById("voice-status");
   const voiceCtx = voiceCanvas.getContext("2d");
-  let phrase = 0, lastVoiceTick = 0, sending = false;
+  const voiceRim = document.getElementById("voice-rim");
+  const voicePill = voiceRim.parentElement;
+  let phrase = 0, lastVoiceTick = 0, sending = false, voiceTurn = .17;
+  let sendStart = 0;
+
   function drawVoice(ts) {
     let playing = vpToggle.getAttribute("aria-pressed") === "true";
-    if (playing) phrase += Math.min(48, ts - (lastVoiceTick || ts)) * .036;
+    if (playing && !motion.matches) {
+      const advance = Math.min(64, ts - (lastVoiceTick || ts)) * .036;
+      phrase += advance;
+      voiceTurn = sending ? sendStart + Math.min(1,(phrase-16)/76) : voiceTurn + advance/111;
+    }
     lastVoiceTick = ts;
     if (sending && (phrase >= 92 || motion.matches)) {
       playing = sending = false;
@@ -816,16 +824,18 @@
     const f = !playing ? 1786 : motion.matches ? 1807 : 1786 + phrase % 111;
     voiceCtx.clearRect(0,0,1040,208);
     Interaction.wave(voiceCtx, f, 520,104,1040);
-    const edge = Energy.unit(f,1786,1809);
-    const light = playing ? 1-Energy.unit(f,1808,1836) : 0;
-    const rim = voiceCanvas.parentElement.style;
-    rim.setProperty("--rim", `${(edge-.83)*69}deg`);
-    rim.setProperty("--shine", light*.8);
-    rim.setProperty("--heat", light*.28);
+    const ctx = promptContext(voiceRim);
+    if (playing) {
+      const w = voicePill.clientWidth, h = voicePill.clientHeight;
+      ctx.translate(voiceRim.clientWidth/2,voiceRim.clientHeight/2);
+      Interaction.voiceRim(ctx,w,h,Math.min(.072*w,h/2),motion.matches ? .36 : voiceTurn);
+    }
     return playing;
   }
   const refreshVoice = onStage(voiceCanvas, drawVoice);
+  new ResizeObserver(refreshVoice).observe(voicePill);
   function startPhrase(play, submit) {
+    sendStart = voiceTurn;
     sending = submit;
     phrase = submit ? 16 : 0;
     lastVoiceTick = 0;
