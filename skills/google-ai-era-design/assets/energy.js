@@ -138,6 +138,27 @@ const Energy = (() => {
     c.clearRect(-600, -320, 1200, 640);
     return c;
   }
+  function defocus(sharp, sigma, axis, dx = 0, dy = 0) {
+    const soft = exposure(1);
+    soft.save(); soft.filter = `blur(${sigma}px)`;
+    soft.drawImage(sharp.canvas,-600+dx,-320+dy); soft.restore();
+    for (const layer of [sharp, soft]) {
+      const ramp = layer.createLinearGradient(...axis);
+      layer.save(); layer.globalCompositeOperation = 'destination-in';
+      layer.fillStyle = stops(ramp,layer === sharp ? ['#000','#0000'] : ['#0000','#000']);
+      layer.fillRect(-600,-320,1200,640); layer.restore();
+    }
+    sharp.save(); sharp.globalCompositeOperation = 'lighter';
+    sharp.drawImage(soft.canvas,-600,-320); sharp.restore();
+  }
+  // Affect the alpha of the surface as well as its color. Draw ink afterwards.
+  function softSurface(c, sigma, axis, dx, paint) {
+    if (sigma < 0.25) return paint(c);
+    const layer = exposure(0);
+    layer.save(); paint(layer); layer.restore();
+    defocus(layer,sigma,axis,dx);
+    c.drawImage(layer.canvas,-600,-320);
+  }
   function capsule(c, x, y, f) {
     const {width:w, height:h, spread} = focusPose(f);
     const r = h/2;
@@ -151,20 +172,9 @@ const Energy = (() => {
     sharp.fillStyle = stops(light, ['#08e6f7','#0ed6df96','#0bc9ab00']);
     sharp.fillRect(-w/2,-r,w,h); sharp.restore();
     if (f > 1317) {
-      const soft = exposure(1);
-      soft.save(); soft.filter = `blur(${spread/2.56}px)`;
-      soft.drawImage(sharp.canvas,-600+spread*0.22,-320-spread*0.14); soft.restore();
-      // The focal plane pivots from the top towards the right. A 10–90%
-      // Gaussian edge spans ~2.56 sigma. Keep the lower-left tangent sharp.
+      // The focal plane pivots from the top towards the right.
       const t = unit(f,1317,1336);
-      for (const layer of [sharp, soft]) {
-        const ramp = layer.createLinearGradient(-0.12*w*t,0.37*h,0.34*w*t,-h*(0.58-0.44*t));
-        layer.save(); layer.globalCompositeOperation = 'destination-in';
-        layer.fillStyle = stops(ramp,layer === sharp ? ['#000','#0000'] : ['#0000','#000']);
-        layer.fillRect(-600,-320,1200,640); layer.restore();
-      }
-      sharp.save(); sharp.globalCompositeOperation = 'lighter';
-      sharp.drawImage(soft.canvas,-600,-320); sharp.restore();
+      defocus(sharp,spread/2.56,[-0.12*w*t,0.37*h,0.34*w*t,-h*(0.58-0.44*t)],spread*0.22,-spread*0.14);
     }
     c.drawImage(sharp.canvas,x-600,y-320);
   }
@@ -194,5 +204,5 @@ const Energy = (() => {
     }
     c.restore();
   }
-  return {clamp, mix, unit, sample, stops, spark, field, rimPoint, ribbon, trace, focusPose, capsule, orbit};
+  return {clamp, mix, unit, sample, stops, spark, field, rimPoint, ribbon, softSurface, trace, focusPose, capsule, orbit};
 })();

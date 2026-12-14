@@ -49,8 +49,20 @@ const Surfaces = (() => {
       zoom:sample(f,[[769,1],[774,1.034],[780,1.137],[789,1.19],[803,1.223],[824,1.235]]),
     };
   }
+  // The front crosses the blue surface before the trailing edge clears it.
+  // Color samples run west to east, away from the label and the badges.
+  const fills = [
+    [769, ['#231d19','#231d19','#231d19','#231d19','#231d19']],
+    [773, ['#273f91','#25419c','#202e57','#181a25','#16161b']],
+    [778, ['#3369cf','#3773df','#3979e9','#386fee','#233b84']],
+    [782, ['#357cfa','#3988fa','#47affd','#51ccfa','#51c9f4']],
+    [786, ['#284690','#2c59c0','#3975fa','#4095fa','#4bb4f5']],
+    [790, ['#1a2039','#1d2d56','#294698','#325fc6','#3771e1']],
+    [793, ['#161821','#192038','#202b55','#263d79','#295299']],
+    [799, Array(5).fill('#16161b')],
+  ].map(([t,colors]) => [t,colors.map(hex => [1,3,5].map(k => parseInt(hex.slice(k,k+2),16)))]);
   function generating(c, f, waiting = false) {
-    const {width:w, fill, turn, light, zoom} = generationPose(f, waiting);
+    const {width:w, turn, light, zoom} = generationPose(f, waiting);
     // For an ongoing example, lift the original blue exposure back into the
     // same fixed outline. Never reset the contour position or replay the tap.
     const cycle = waiting && f>824 ? (f-824)%288 : 0;
@@ -59,34 +71,38 @@ const Surfaces = (() => {
     const h = 140;
     c.save();
     c.scale(zoom,zoom);
-    const path = panel(c, 0, 0, w, h, h/2, f < 770 ? '#231d19' : '#16161b');
-    c.save(); c.clip(path);
-    const peak = (fill - 0.5) * w;
-    const front = sample(f,[[769,-0.35],[771,0.13],[776,0.56],[781,1],[785,1.34]]);
-    const back = sample(f,[[781,-0.42],[786,0.06],[790,0.54],[794,1.07],[799,1.39]]);
-    const gradient = c.createLinearGradient(-w/2,0,w/2,0);
-    for (let i=0; i<=32; i++) {
-      const x = i/32;
-      const a = smooth(x,back-0.42,back+0.4)*(1-smooth(x,front-0.32,front+0.42));
-      gradient.addColorStop(x, `rgba(59,111,235,${a})`);
-    }
-    c.fillStyle = gradient; c.fillRect(-w/2, -h/2, w, h);
-    pool(c, peak, 0, 360, 247, '#52eef8', sample(f,[[769,0],[775,0.18],[781,0.72],[783,1],[790,0]]));
-    if (blue>0) {
-      c.globalAlpha *= blue;
-      c.fillStyle = stops(c.createLinearGradient(-w/2,0,w/2,4),['#3581ff','#3d9bff','#53c8fd','#51cefa']);
-      c.fillRect(-w/2,-h/2,w,h);
-    }
-    c.restore();
+    c.translate(0, -1.6*smooth(f,778,782)*(1-smooth(f,782,787)));
+    const spread = Math.max(blue * (1-wash) * 10, 11*smooth(cycle,43,84)*(1-smooth(cycle,84,136)),
+      9*smooth(f,773,778)*(1-smooth(f,780,785)));
+    const path = new Path2D(); path.roundRect(-w/2,-h/2,w,h,h/2);
+    const [x, y] = rimPoint(w, h, turn);
+    Energy.softSurface(c,spread,[w*.04,0,-w*.45,0],-1.6*spread,surface => {
+      const gradient = surface.createLinearGradient(-w/2,0,w/2,0);
+      for (let i=0; i<5; i++) {
+        const rgb = [0,1,2].map(k => {
+          const keys = fills.map(([t,colors]) => [t,colors[i][k]]);
+          return mix(sample(f,keys),keys[3][1],wash);
+        });
+        gradient.addColorStop(i/4,`rgb(${rgb.join(',')})`);
+      }
+      surface.fillStyle = gradient; surface.fill(path);
+      // The lit side of the fill is refracted with it and follows the tip.
+      if (spread >= .25) {
+        surface.save(); surface.clip(path);
+        const glint = stops(surface.createRadialGradient(x,y,0,x,y,w*.56),['#72baff','#41b0ffbb','#47a8ff00']);
+        surface.strokeStyle = glint; surface.lineWidth = 25; blur(surface,7);
+        surface.globalAlpha *= clamp(spread/10); surface.stroke(path); surface.restore();
+      }
+    });
+    const intensity = light * (1 - Math.max(.91*blue, .4*smooth(f,773,778)*(1-smooth(f,782,786))));
     // Project a soft exposure onto an unbroken contour. Keep the glyphs out of the filter.
     c.save(); c.strokeStyle = '#75aaff'; c.lineWidth = 2; blur(c,0.95);
-    c.globalAlpha *= light * 0.29; c.stroke(path); c.restore();
-    const [x, y] = rimPoint(w, h, turn);
+    c.globalAlpha *= intensity * 0.29; c.stroke(path); c.restore();
     // Offset the gradient outwards so the opposite straight edge stays dark.
     const nx = x - Math.max((h-w)/2, Math.min((w-h)/2, x));
     const g = stops(c.createRadialGradient(x+nx, 2*y, 70, x+nx, 2*y, 204), ['#98baff','#518dfadc','#5387ff00']);
     c.save(); c.strokeStyle = g;
-    const base = c.globalAlpha * light;
+    const base = c.globalAlpha * intensity;
     for (const [line, radius, alpha] of [[27,14,0.74],[11,6,0.84],[3,2,0.67]]) {
       blur(c, radius); c.lineWidth = line; c.globalAlpha = base * alpha; c.stroke(path);
     }
@@ -98,15 +114,9 @@ const Surfaces = (() => {
       c.beginPath(); spark(c, px, py, 4.5); c.fill();
     }
     c.restore();
-    if (blue>0) {
-      // The diffuse leading cap spills above and below the solid fill.
-      pool(c,-w/2+62,0,127,99,'#368dff',blue*.72);
-      c.save(); c.globalAlpha *= blue; c.strokeStyle='#66baff'; c.lineWidth=11;
-      blur(c,8); c.beginPath(); c.arc(-w/2+70,0,70,Math.PI*.46,Math.PI*1.54); c.stroke(); c.restore();
-    }
     const t = smooth(f, 769, 773);
-    c.save(); c.letterSpacing = '0.66px';
-    label(c, f < 770 ? 'Generate' : 'Generating', -58*t, 1, 44, f < 770 ? '#ffeab9' : '#fafbff');
+    c.save(); c.letterSpacing = '0.88px';
+    label(c, f < 770 ? 'Generate' : 'Generating', -62*t, 0, 44, f < 770 ? '#ffeab9' : '#fafbff','center',350);
     c.restore();
     // Each departing badge slips behind its neighbour. Keep a dark seam
     // between white disks so their count stays clear at small sizes.

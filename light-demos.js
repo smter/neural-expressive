@@ -27,7 +27,7 @@ const LightDemos = (() => {
     // The first blue exposure is only a few film frames. Let it read at
     // inspection speed before the rim continues its first full revolution.
     if (key === 'generating' && elapsed < 145) {
-      const frame = elapsed < 19 ? 763+elapsed : elapsed < 103 ? 782 : 782+elapsed-103;
+      const frame = elapsed < 16 ? 763+elapsed : elapsed < 106 ? 779+(elapsed-16)/15 : 785+elapsed-106;
       return {frame,running:true};
     }
     if (key === 'generating') return {frame:end+2*Math.floor((elapsed-145)/2),running:true};
