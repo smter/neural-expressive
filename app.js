@@ -192,6 +192,7 @@
   function closeOpening() {
     setDotPlayback(false);
     root.classList.remove("opening");
+    if (!heroSection.classList.contains("energized")) updatePrompt("idle");
     for (const key of Object.keys(Opening.reveal(0))) root.style.removeProperty(`--intro-${key}`);
     preview.close();
   }
@@ -280,6 +281,7 @@
   const promptInput = document.getElementById("hero-prompt-input");
   const plus = document.getElementById("prompt-plus");
   const mic = document.getElementById("hero-mic-btn");
+  const chatButton = document.getElementById("hero-chat-btn");
   const send = document.getElementById("hero-submit-btn");
   const stop = document.getElementById("prompt-stop");
   const status = document.getElementById("prompt-status");
@@ -292,6 +294,7 @@
   const traceCanvas = document.getElementById("prompt-trace");
   const waveCanvas = document.getElementById("prompt-wave");
   const feedback = PromptMotion.create();
+  const voiceQuestion = "When is my flight?";
   let pinned = false, composing = false, promptVoiceStart = 0, promptTimer;
 
   // Change the backing store in the same frame as its repaint. Clearing it
@@ -303,8 +306,8 @@
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
     }
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
     return ctx;
   }
@@ -326,19 +329,53 @@
     ctx.fill();
   }
 
+  // Keep one native input. Its gradient follows the insertion point, including
+  // when a long line scrolls, without a second copy of the text on top.
+  const ink = document.createElement("canvas").getContext("2d");
+  function measureInk() {
+    const pos = promptInput.selectionStart;
+    const tint = !composing && pos > 0 && pos === promptInput.selectionEnd &&
+      document.activeElement === promptInput && promptTheater.dataset.state === "idle" && respCard.inert;
+    promptInput.classList.toggle("tinted", tint);
+    if (!tint) return;
+    const font = getComputedStyle(promptInput);
+    ink.font = `${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
+    ink.letterSpacing = font.letterSpacing;
+    const x = ink.measureText(promptInput.value.slice(0, pos)).width - promptInput.scrollLeft;
+    promptInput.style.setProperty("--ink-end", `${x}px`);
+  }
+  promptInput.addEventListener("scroll", measureInk);
+  promptInput.addEventListener("selectionchange", measureInk);
+  new ResizeObserver(measureInk).observe(promptInput);
+  document.fonts.ready.then(measureInk);
+
   function paintHero(now) {
-    if (!heroSection.classList.contains("energized")) return false;
+    const on = heroSection.classList.contains("energized");
+    if (root.classList.contains("opening") && !on) return false;
     const pose = feedback.sample(now, motion.matches);
-    const ctx = promptContext(dotCanvas);
-    const w = dotCanvas.clientWidth, h = dotCanvas.clientHeight;
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, 0.72 + pose.lift);
-    Energy.field(ctx, w, h, pose.phase, pose.hue, Math.max(12, Math.min(w / 78, h / 31)));
-    ctx.restore();
+    if (on) {
+      const ctx = promptContext(dotCanvas);
+      const w = dotCanvas.clientWidth, h = dotCanvas.clientHeight;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, 0.87 + pose.lift);
+      Energy.field(ctx, w, h, pose.phase, pose.hue, Math.max(12, Math.min(w / 78, h / 31)));
+      ctx.restore();
+      const color = `rgb(${Energy.mix(235, 196, pose.hue)} ${Energy.mix(102, 117, pose.hue)} ${Energy.mix(125, 232, pose.hue)})`;
+      promptInput.style.setProperty("--ink-color", color);
+    }
     const trace = promptContext(traceCanvas);
-    const tw = traceCanvas.clientWidth, th = traceCanvas.clientHeight;
-    Energy.trace(trace, tw / 2, th / 2, promptForm.offsetWidth + 1, promptForm.offsetHeight + 1, pose.frame, pose.alpha);
-    const voice = promptTheater.dataset.state === "voice";
+    // A rounded CSS pixel on each layer can put the bright line inside
+    // the mask on one side. Align the entire rim in fractional CSS pixels.
+    const bounds = traceCanvas.getBoundingClientRect();
+    const pill = promptForm.getBoundingClientRect();
+    if (bounds.width && bounds.height) {
+      trace.setTransform(traceCanvas.width / bounds.width, 0, 0, traceCanvas.height / bounds.height, 0, 0);
+      Energy.ribbon(trace, pill.left - bounds.left + pill.width / 2, pill.top - bounds.top + pill.height / 2,
+        pill.width + 1, pill.height + 1, pose.head, pose.span, pose.alpha);
+    }
+    heroSection.classList.add("has-rim");
+    const state = promptTheater.dataset.state;
+    const voice = state === "voice" || state === "chat";
     if (voice) drawPromptWave(now);
     return pose.active || voice;
   }
@@ -351,14 +388,17 @@
     const length = Array.from(promptInput.value.trim()).length;
     const editing = promptForm.contains(document.activeElement) && document.activeElement !== plus;
     const on = pinned || state !== "idle" || (editing && respCard.inert);
-    const entering = on && !heroSection.classList.contains("energized");
+    const wasOn = heroSection.classList.contains("energized");
     heroSection.classList.toggle("energized", on);
     promptTheater.dataset.filled = String(length > 0);
     send.disabled = !length || composing || state !== "idle";
-    mic.disabled = !!length || state !== "idle";
+    mic.disabled = state !== "idle" || promptInput.value.trimEnd().length + 1 + voiceQuestion.length > promptInput.maxLength;
+    chatButton.disabled = state !== "idle";
     stop.disabled = state === "idle";
-    stop.setAttribute("aria-label", state === "voice" ? "Stop voice demo" : "Stop generating");
-    if (entering && cue !== "send") cue = "focus";
+    stop.setAttribute("aria-label", state === "generating" ? "Stop generating" : "Stop voice demo");
+    measureInk();
+    if (on && !wasOn && cue !== "send") cue = "focus";
+    if (!on && (wasOn || cue)) cue = "idle";
     if (cue) feedback.cue(cue, performance.now(), length);
     refreshHero();
   }
@@ -390,8 +430,9 @@
     hideResponse();
     promptTheater.dataset.state = "idle";
     status.textContent = "";
+    const answering = !heroSection.classList.contains("energized");
     promptInput.focus({preventScroll:true});
-    updatePrompt("settle");
+    updatePrompt(answering ? undefined : "settle");
   }
   function runHeroPrompt(queryText) {
     const q = queryText.trim();
@@ -430,7 +471,7 @@
     runHeroPrompt(promptInput.value);
   });
   promptForm.addEventListener("click", event => {
-    if (event.target === promptForm && promptTheater.dataset.state !== "voice") promptInput.focus();
+    if (event.target === promptForm && promptTheater.dataset.state === "idle") promptInput.focus();
   });
   promptForm.addEventListener("focusin", () => updatePrompt());
   promptForm.addEventListener("focusout", event => {
@@ -466,23 +507,39 @@
     plus.setAttribute("aria-pressed", String(pinned));
     updatePrompt();
   });
-  mic.addEventListener("click", () => {
+  function previewVoice(chat) {
     if (reelActive) stopReel();
-    if (promptInput.value.trim() || promptTheater.dataset.state !== "idle") return;
+    if (promptTheater.dataset.state !== "idle" || composing) return;
+    hideResponse();
     promptVoiceStart = performance.now();
-    promptTheater.dataset.state = "voice";
-    status.textContent = "Playing a simulated voice question";
+    promptTheater.dataset.state = chat ? "chat" : "voice";
+    promptForm.querySelector(".prompt-voice span").textContent = chat ? "Chat demo" : "Voice demo";
+    status.textContent = chat ? "You · When is my flight?" : "Playing a simulated voice question";
     updatePrompt("edit");
     stop.focus({preventScroll:true});
-    promptTimer = setTimeout(() => {
-      promptInput.value = "When is my flight?";
+    if (chat) {
+      promptTimer = setTimeout(() => {
+        promptVoiceStart = performance.now();
+        status.textContent = "Demo · March 15 at 11:30 AM.";
+        promptTimer = setTimeout(finishVoice, 2400);
+      }, 2000);
+    } else {
+      promptTimer = setTimeout(finishVoice, 2160);
+    }
+    function finishVoice() {
+      if (!chat) {
+        const draft = promptInput.value.trimEnd();
+        promptInput.value = draft ? `${draft} ${voiceQuestion}` : voiceQuestion;
+      }
       promptTheater.dataset.state = "idle";
       if (document.activeElement === stop) promptInput.focus({preventScroll:true});
-      status.textContent = "Voice example ready to edit";
+      status.textContent = chat ? "Voice chat demo finished" : "Voice example ready to edit";
       updatePrompt("edit");
-    }, 2160);
-  });
-  updatePrompt();
+    }
+  }
+  mic.addEventListener("click", () => previewVoice(false));
+  chatButton.addEventListener("click", () => previewVoice(true));
+  updatePrompt("idle");
 
   // --------------------------------------------------------------------------
   // 4. ACT II — Borealis WebGL2 Shader (v1_sheet.png) with CSS fallback

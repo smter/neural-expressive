@@ -180,8 +180,8 @@ html { scroll-padding-top: var(--nav-height); }
   pointer-events: none;
   opacity: 0;
   transition: opacity .45s ease;
-  mask-image: linear-gradient(transparent, #000 27% 73%, transparent),
-    radial-gradient(ellipse 44% 54% at 50% 50%, #0001, #0009 56%, #000);
+  mask-image: linear-gradient(transparent, #000 24% 76%, transparent),
+    radial-gradient(ellipse 41% 46% at 50% 50%, #0006, #000d 50%, #000);
   mask-composite: intersect;
 }
 .act-hero.energized .hero-dotfield { opacity: 1; }
@@ -310,7 +310,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   position: absolute;
   inset: -100% -16.667%;
   pointer-events: none;
-  transition: opacity .32s;
+  transition: opacity .58s;
 }
 .prompt-pill-shell::before {
   filter: blur(1.95cqw);
@@ -340,6 +340,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   padding: 0 4.8cqw;
   gap: 3.55cqw;
   cursor: text;
+  transition: height .54s var(--ease-expressive), padding .54s var(--ease-expressive), gap .54s var(--ease-expressive);
   isolation: isolate;
   border-radius: 999px;
   background:
@@ -347,11 +348,8 @@ html:has(.dot-preview[open]) { overflow: hidden; }
     radial-gradient(ellipse 39% 95% at 7% 114%, #53293642, transparent),
     linear-gradient(100deg, #0d1011, #040408 32%, #000 70%);
 }
-/* Trade the left-hand pool of light for a single pass around the rim. */
-.energized .prompt-pill-shell::before, .energized .prompt-pill-shell::after {
-  opacity: .09;
-  transition-duration: .58s;
-}
+/* Keep the handoff highlight until the live rim has its first frame. */
+.has-rim .prompt-pill-shell::before, .has-rim .prompt-pill-shell::after { opacity: 0; }
 .prompt-trace {
   position: absolute;
   left: -17%;
@@ -360,9 +358,11 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   height: 300%;
   pointer-events: none;
   opacity: 0;
-  transition: opacity .2s;
+  transition: opacity .52s;
 }
-.energized .prompt-trace { opacity: 1; }
+.has-rim .prompt-trace { opacity: 1; }
+.opening .prompt-trace { opacity: 0; transition: none; }
+.opening .prompt-pill-shell::before, .opening .prompt-pill-shell::after { opacity: 1; transition: none; }
 .prompt-pill::before {
   content: "";
   position: absolute;
@@ -370,15 +370,16 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   z-index: -1;
   border-radius: inherit;
   background:
-    radial-gradient(ellipse 42% 3% at 43% 0, #d4cdf284, transparent),
-    radial-gradient(ellipse 27% 3% at 68% 100%, #e0acdf66, transparent), #040305;
-  box-shadow: inset 0 0 0 1px #d3c4f017;
+    radial-gradient(ellipse 27% 2.2% at 57% 0, #f6e2f699, transparent),
+    radial-gradient(ellipse 23% 1.8% at 42% 100%, #eadce87a, transparent),
+    radial-gradient(ellipse 40% 90% at 68% 18%, #150c1770, transparent), #040305;
   opacity: 0;
   transition: opacity .38s;
 }
 .energized .prompt-pill::before { opacity: 1; }
 .prompt-plus {
-  display: grid;
+  display: flex;
+  justify-content: center;
   flex: none;
   width: max(40px, 7cqw);
   aspect-ratio: 1;
@@ -390,7 +391,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   background: transparent;
   transition: transform .35s var(--ease-spring), background .25s;
 }
-.prompt-plus svg { width: max(28px, 7cqw); height: auto; }
+.prompt-plus svg { flex: none; width: max(28px, 7cqw); height: auto; transition: width .54s var(--ease-expressive); }
 .prompt-plus:hover { background: #ffffff16; transform: rotate(90deg); }
 .prompt-input {
   flex: 1;
@@ -400,77 +401,100 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   outline: none;
   background: transparent;
   color: #faf9ff;
-  caret-color: #f8b3ca;
+  caret-color: #e4dce6;
   font-size: max(16px, 4.14cqw);
+  transition: font-size .54s var(--ease-expressive);
   letter-spacing: .005em;
+}
+/* Limit the color to the live text. Keep native selection and composition. */
+@supports (background-clip: text) {
+  @media (forced-colors: none) {
+    .prompt-input.tinted {
+      color: transparent;
+      background-image: linear-gradient(to right, #c4c1c7 calc(var(--ink-end) - 3.4em),
+        var(--ink-color, #d287dc) calc(var(--ink-end) - .28em), #c4c1c7 calc(var(--ink-end) + .35em));
+      background-clip: text;
+    }
+  }
 }
 .prompt-input:not(:focus) { text-overflow: ellipsis; }
 .prompt-input::selection { background: #604791; color: white; }
 .prompt-input::placeholder { color: #f5f5f7; opacity: 1; transition: opacity .3s; }
 .prompt-input:focus::placeholder { opacity: .57; }
 .prompt-right-tools {
-  display: grid;
-  place-items: center end;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex: none;
-  width: max(60px, 11cqw);
+  width: max(88px, 20.5cqw);
   opacity: 0;
-  transform: translateX(-5px);
   pointer-events: none;
-  transition: opacity .23s, transform .38s var(--ease-expressive);
+  transition: opacity .24s;
 }
 .prompt-pill:focus-within .prompt-right-tools, .energized .prompt-right-tools,
-.prompt-theater[data-filled="true"] .prompt-right-tools { opacity: 1; pointer-events: auto; transform: none; }
+.prompt-theater[data-filled="true"] .prompt-right-tools { opacity: 1; pointer-events: auto; }
 @media (hover: hover) {
-  .prompt-pill:hover .prompt-right-tools { opacity: 1; pointer-events: auto; transform: none; }
+  .prompt-pill:hover .prompt-right-tools { opacity: 1; pointer-events: auto; }
 }
 .prompt-right-tools button {
   display: flex;
   align-items: center;
   justify-content: center;
-  grid-area: 1 / 1;
   border: 0;
   padding: 0;
-  width: max(42px, 8cqw);
-  height: max(42px, 8cqw);
+  width: max(44px, 8cqw);
+  height: max(44px, 8cqw);
   border-radius: 100px;
-  color: #101623;
-  background: #c3d8ff;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: scale(.76);
-  transition: opacity .16s, transform .31s var(--ease-expressive), visibility 0s .16s, background .2s;
+  color: white;
+  background: transparent;
+  transition: opacity .16s, background .22s, color .22s, scale .2s;
 }
-.prompt-right-tools .prompt-icon-btn { color: white; width: 100%; background: transparent; gap: 2cqw; }
-.prompt-icon-btn svg { width: max(20px, 4.1cqw); height: auto; }
-.prompt-right-tools .prompt-stop-btn { background: #302b3a; color: #e6dcff; }
-.prompt-theater[data-state="idle"][data-filled="false"] .prompt-icon-btn,
-.prompt-theater[data-state="idle"][data-filled="true"] .prompt-submit-btn,
-.prompt-theater:not([data-state="idle"]) .prompt-stop-btn {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: inherit;
-  transform: none;
-  transition-delay: 0s;
+.prompt-icon-btn svg { width: max(23px, 5.7cqw); height: auto; }
+/* Give the composer the deeper shape of the typing shot. Leave its
+   resting dimensions alone so the opening still lands on the same seam. */
+.energized .prompt-pill { height: max(64px, 21cqw); }
+@container (min-width: 470px) {
+  .energized .prompt-pill { padding: 0 7.5cqw; gap: 3.85cqw; }
+  .energized .prompt-plus svg { width: 9.1cqw; }
+  .energized .prompt-input { font-size: 4.38cqw; }
 }
-.prompt-icon-btn:hover { background: #ffffff16; }
-.prompt-submit-btn:hover { background: #e1ecff; }
+.prompt-right-tools .prompt-submit-btn {
+  position: absolute;
+  right: 4cqw;
+  top: calc(100% + 6px);
+  width: 82px;
+  height: 44px;
+  gap: 6px;
+  font-size: 14px;
+  color: #cbc7d8;
+}
+.prompt-right-tools .prompt-stop-btn { background: #302b3a; color: #e6dcff; margin-left: auto; }
+.prompt-right-tools button:disabled { visibility: hidden; opacity: 0; pointer-events: none; }
+.prompt-right-tools .prompt-stop-btn:disabled { display: none; }
+.prompt-theater[data-state="idle"] .prompt-icon-btn:disabled { visibility: visible; opacity: .4; }
+.prompt-theater:not([data-state="idle"]) .prompt-icon-btn { display: none; }
+.prompt-icon-btn:hover, .prompt-submit-btn:hover { background: #ffffff17; color: #fff; }
 .prompt-right-tools .prompt-stop-btn:hover { background: #463d59; }
 .prompt-right-tools button:active, .prompt-plus:active { scale: .91; }
+.prompt-theater:has(.hero-response-card.visible) .prompt-submit-btn { visibility: hidden; }
+.prompt-theater:is([data-state="voice"], [data-state="chat"]) .prompt-right-tools { width: max(44px, 8cqw); }
+@media (hover: hover) and (pointer: fine) {
+  .prompt-theater:not(:hover) .prompt-submit-btn:not(:focus-visible) { opacity: 0; }
+}
 .prompt-voice { flex: 1; min-width: 0; display: none; align-items: center; gap: 3cqw; color: #eae7fa; font-size: max(15px, 3.2cqw); }
 .prompt-voice span { white-space: nowrap; }
 #prompt-wave { min-width: 0; width: 100%; height: max(30px, 7cqw); }
-[data-state="voice"] .prompt-input { display: none; }
-[data-state="voice"] .prompt-voice { display: flex; }
+:is([data-state="voice"], [data-state="chat"]) .prompt-input { display: none; }
+:is([data-state="voice"], [data-state="chat"]) .prompt-voice { display: flex; }
 .prompt-status {
   position: absolute;
   inset: 100% 0 auto;
-  margin-top: 16px;
+  margin-top: 26px;
   font-size: 14px;
   color: #c7bfd7;
   pointer-events: none;
 }
-.prompt-theater:not([data-state="generating"]) .prompt-status { clip-path: inset(50%); height: 1px; overflow: hidden; }
+.prompt-theater:not([data-state="generating"], [data-state="chat"]) .prompt-status { clip-path: inset(50%); height: 1px; overflow: hidden; }
 @keyframes orbBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.1); } }
 
 .prompt-chips {
@@ -497,8 +521,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   transform: translateY(-2px);
 }
 
-.prompt-theater:has(.hero-response-card.visible) .prompt-pill-shell::before,
-.prompt-theater:has(.hero-response-card.visible) .prompt-pill-shell::after { opacity: .36; }
+.prompt-theater:has(.hero-response-card.visible) .prompt-trace { opacity: .27; }
 /* Animate the actual answer height so a short reply takes the same time
    to unfold as a longer one, with no jump when the focus returns. */
 .hero-response-card {
@@ -1763,7 +1786,8 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   .prompt-theater { width: min(74vw, 480px); transition: width .4s var(--ease-expressive); }
   .prompt-theater:focus-within, .prompt-theater[data-filled="true"], .energized .prompt-theater { width: min(90vw, 520px); }
   .prompt-pill { padding: 0 8px; gap: 3px; }
-  .prompt-right-tools { width: 50px; }
+  .energized .prompt-plus svg { width: max(32px, 9.1cqw); }
+  .prompt-right-tools .prompt-submit-btn { right: 0; }
 }
 @media (max-width: 360px) {
   .nav-actions button { width: 34px; }

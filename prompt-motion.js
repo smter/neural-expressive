@@ -1,38 +1,57 @@
-/* A short trace for focus and send. Edits add a little travel to the same
-   field and carry its current pose forward, even during rapid typing. */
+/* Give the moving perimeter and the response to edits separate clocks. */
 const PromptMotion = (() => {
   'use strict';
   const {clamp, mix, unit} = Energy;
   const easeOut = t => 1 - (1 - t) ** 3;
-  const tint = length => clamp(length / 22);
+  const smooth = t => t * t * (3 - 2 * t);
+  const tint = length => clamp(length / 22) ** 2.5;
+  const idleHead = elapsed => 0.703 + elapsed / 8800;
 
   function create() {
     let from = {phase:0, hue:0, lift:0}, to = from;
-    let start = 0, duration = 0, traceStart = -Infinity, trace = '';
+    let start = 0, duration = 0, traceStart = 0, trace = 'idle', origin = 0;
+
+    function rim(now, reduced) {
+      if (reduced) return trace === 'idle' ? {head:0.703, span:0.51, alpha:1} : {head:0, span:0, alpha:0};
+      const elapsed = Math.max(0, now - traceStart);
+      if (trace === 'idle') return {head:idleHead(elapsed), span:0.51, alpha:1};
+      if (trace === 'focus') {
+        const u = unit(elapsed, 0, 860);
+        return {head:origin + 0.098 * u + 0.17 * u ** 2, span:0.51, alpha:1 - smooth(unit(u, 0.23, 1))};
+      }
+      if (trace === 'send') {
+        // The visible blue lead trails the transparent tip by ~0.045 laps.
+        // Keep it lit until it has rounded the right bend, then dissolve.
+        const u = unit(elapsed, 0, 1080);
+        return {
+          head:0.04 + 1.04 * u,
+          span:0.09 + 0.39 * smooth(unit(u, 0, 0.39)),
+          alpha:smooth(unit(u, 0, 0.05)) * (1 - smooth(unit(u, 0.935, 1))),
+        };
+      }
+      return {head:0, span:0, alpha:0};
+    }
 
     function sample(now, reduced = false) {
       const t = reduced || !duration ? 1 : unit(now - start, 0, duration);
       const u = easeOut(t);
-      const send = trace === 'send';
-      const progress = reduced ? 1 : unit(now - traceStart, 0, send ? 1080 : 860);
+      const edge = rim(now, reduced);
       return {
-        phase: mix(from.phase, to.phase, u),
-        hue: mix(from.hue, to.hue, u),
-        lift: reduced ? 0 : from.lift * (1 - u) + to.lift * Math.sin(Math.PI * t) * (1 - t),
-        // Continue from the resting left bend on focus. A submission starts
-        // at the send button and travels under the text before turning up.
-        frame: mix(send ? 54 : 157, 261, progress),
-        alpha: trace && progress < 1 ? (send ? 1 : 0.72) * unit(progress, 0, 0.12) * (1 - unit(progress, 0.62, 1)) : 0,
-        active: t < 1 || progress < 1,
+        phase:mix(from.phase, to.phase, u),
+        hue:mix(from.hue, to.hue, u),
+        lift:reduced ? 0 : from.lift * (1 - u) + to.lift * Math.sin(Math.PI * t) * (1 - t),
+        ...(edge.alpha === 0 ? {head:0, span:0, alpha:0} : edge),
+        active:!reduced && (t < 1 || edge.alpha > 0),
       };
     }
 
-    function cue(kind, now, length) {
+    function cue(kind, now, length = 0) {
       from = sample(now);
       start = now;
       if (kind !== 'edit') {
-        trace = kind === 'focus' || kind === 'send' ? kind : '';
-        traceStart = trace ? now : -Infinity;
+        origin = from.head;
+        trace = kind;
+        traceStart = now;
       }
       if (kind === 'focus') {
         duration = 1120;

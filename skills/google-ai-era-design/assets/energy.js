@@ -60,38 +60,62 @@ const Energy = (() => {
     c.restore();
   }
 
-  // Parametrize by arc length. A conic rotation would race along the straight edges.
-  function trace(c, x, y, w, h, frame, opacity = 1) {
-    if (frame < 54 || opacity <= 0) return;
-    const radius = h / 2, line = w - h, turn = Math.PI * radius, half = line + turn;
-    const head = sample(frame, [[54, line * 0.065], [81, line], [97, half], [151, half + line * 0.54], [248, half + line], [261, half * 2]]);
-    const tail = sample(frame, [[54, 0], [81, line * 0.12], [151, line * 0.36], [201, line], [261, half + line * 0.43]]);
-    function point(s) {
-      const sign = s < half ? 1 : -1;
-      if (sign < 0) s -= half;
-      if (s < line) return [x + sign * (line / 2 - s), y + sign * radius];
-      const a = (s - line) / radius;
-      return [x - sign * (line / 2 + radius * Math.sin(a)), y + sign * radius * Math.cos(a)];
+  // Distance 0 is the lower right tangent. Positive distance travels left,
+  // turns around the left cap, then returns along the top. One unit is a lap.
+  function rimPoint(w, h, distance) {
+    const r = h / 2, line = w - h, half = line + Math.PI * r;
+    const turn = distance - Math.floor(distance);
+    const sign = turn < 0.5 ? 1 : -1;
+    const s = (turn < 0.5 ? turn : turn - 0.5) * 2 * half;
+    if (s < line) return [sign * (line / 2 - s), sign * r];
+    const a = (s - line) / r;
+    return [-sign * (line / 2 + r * Math.sin(a)), sign * r * Math.cos(a)];
+  }
+
+  // One unbroken stadium per exposure. Project evenly spaced path samples
+  // into the color ramp. A uniform angular sweep races along the flat edges.
+  function ribbon(c, x, y, w, h, head, span, opacity = 1) {
+    if (opacity <= 0 || span <= 0 || w < h || h <= 0) return;
+    const angle = s => {
+      const [px, py] = rimPoint(w, h, s);
+      return Math.atan2(py, px);
+    };
+    const start = angle(head - span);
+    const g = c.createConicGradient(start, x, y);
+    const colors = [
+      [107, 150, 255, 0], [194, 117, 226, 0.54], [250, 98, 132, 0.88], [255, 132, 62, 1],
+      [255, 205, 52, 1], [148, 225, 68, 1], [30, 217, 128, 1], [41, 189, 201, 1],
+      [59, 159, 255, 1], [82, 154, 255, 0.92], [88, 154, 255, 0],
+    ];
+    const count = colors.length - 1;
+    for (let i = 0; i <= count * 5; i++) {
+      const k = Math.min(count - 1, Math.floor(i / 5));
+      const color = colors[k].map((v, j) => mix(v, colors[k + 1][j], i / 5 - k));
+      const a = angle(head - span + span * i / (count * 5));
+      const offset = i === 0 ? 0 : ((a - start + tau) % tau) / tau;
+      g.addColorStop(offset, `rgba(${color.join(',')})`);
     }
-    const colors = ['#fb305600', '#fa3857', '#ffb51b', '#cfe735', '#09cf78', '#1b9edf', '#4285ff', '#237bea00'];
+    const edge = new Path2D();
+    edge.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
     c.save();
-    c.lineCap = 'round';
-    const alphaBase = c.globalAlpha * clamp(opacity);
-    for (const [width, alpha, blur] of [[0.23, 0.55, 0.165], [0.052, 0.78, 0.035], [0.014, 1, 0]]) {
-      c.lineWidth = Math.max(1, h * width);
-      c.globalAlpha = alphaBase * alpha;
-      if (blur) c.filter = `blur(${h * blur * Math.abs(c.getTransform().a)}px)`;
-      for (let j = 0; j < 7; j++) {
-        const p = point(mix(tail, head, j / 7)), q = point(mix(tail, head, (j + 1) / 7));
-        c.strokeStyle = stops(c.createLinearGradient(...p, ...q), colors.slice(j, j + 2));
-        c.beginPath();
-        c.moveTo(...p);
-        for (let k = 1; k <= 20; k++) c.lineTo(...point(mix(tail, head, (j + k / 20) / 7)));
-        c.stroke();
-      }
-      c.filter = 'none';
+    c.strokeStyle = g;
+    const base = c.globalAlpha * clamp(opacity);
+    const scale = Math.abs(c.getTransform().a);
+    for (const [width, alpha, blur] of [[0.32, 0.83, 0.21], [0.091, 0.75, 0.055], [0.019, 0.96, 0]]) {
+      c.lineWidth = Math.max(1.5, h * width);
+      c.globalAlpha = base * alpha;
+      c.filter = blur ? `blur(${h * blur * scale}px)` : 'none';
+      c.stroke(edge);
     }
     c.restore();
+  }
+
+  function trace(c, x, y, w, h, frame, opacity = 1) {
+    if (frame < 54 || opacity <= 0) return;
+    const line = w - h, half = line + Math.PI * h / 2;
+    const head = sample(frame, [[54, line * 0.065], [81, line], [97, half], [151, half + line * 0.54], [248, half + line], [261, half * 2]]);
+    const tail = sample(frame, [[54, 0], [81, line * 0.12], [151, line * 0.36], [201, line], [261, half + line * 0.43]]);
+    ribbon(c, x, y, w, h, head / (2 * half), (head - tail) / (2 * half), opacity);
   }
 
   const stretch = [[1284,220,220], [1286,310,244], [1290,546,312], [1298,670,320], [1307,708,332],
@@ -164,5 +188,5 @@ const Energy = (() => {
     }
     c.restore();
   }
-  return {clamp, mix, unit, sample, stops, spark, field, trace, focusPose, capsule, orbit};
+  return {clamp, mix, unit, sample, stops, spark, field, rimPoint, ribbon, trace, focusPose, capsule, orbit};
 })();

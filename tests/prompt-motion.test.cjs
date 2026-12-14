@@ -6,13 +6,15 @@ const {resolve} = require('node:path');
 
 const source = file => readFileSync(resolve(__dirname, '..', file), 'utf8');
 const energy = source('skills/google-ai-era-design/assets/energy.js');
-const {create} = runInNewContext(energy + '\n' + source('prompt-motion.js') + '\nPromptMotion');
+const {create, rimPoint} = runInNewContext(energy + '\n' + source('prompt-motion.js') + '\n({...PromptMotion, rimPoint: Energy.rimPoint})');
 
-test('the focus trace continues from the left bend and finishes before the field settles', () => {
+test('focus picks up the current moving edge and finishes before the field settles', () => {
   const m = create();
-  assert.equal(m.sample(0).active, false);
+  const atFocus = m.sample(500);
+  assert.ok(atFocus.head > m.sample(0).head);
   m.cue('focus', 500, 0);
-  assert.equal(m.sample(500).frame, 157);
+  assert.equal(m.sample(500).head, atFocus.head);
+  assert.equal(m.sample(500).span, atFocus.span);
   assert.ok(m.sample(790).alpha > 0);
   assert.equal(m.sample(1360).alpha, 0);
   assert.equal(m.sample(1360).active, true);
@@ -44,10 +46,17 @@ test('typing during focus or a prior edit carries the current pose and keeps one
 test('send travels once from the right and cancel removes the trace immediately', () => {
   const m = create();
   m.cue('send', 100, 12);
-  assert.equal(m.sample(100).frame, 54);
+  assert.equal(m.sample(100).alpha, 0);
+  const early = m.sample(100 + 1080 * 0.05);
+  const late = m.sample(100 + 1080 * 0.96);
+  const blueLead = pose => pose.head - pose.span * 0.1;
+  assert.ok(late.alpha > 0.6);
+  assert.ok(blueLead(late) - blueLead(early) > 0.89);
+  assert.ok(blueLead(late) > 0.98);
+  assert.ok(early.span < late.span && late.span < 0.6);
   assert.ok(m.sample(560).alpha > 0);
   assert.equal(m.sample(1180).active, false);
-  assert.equal(m.sample(1180).frame, 261);
+  assert.equal(m.sample(1180).alpha, 0);
   m.cue('send', 2400, 12);
   const mid = m.sample(2800);
   m.cue('settle', 2800, 12);
@@ -65,7 +74,34 @@ test('reduced motion paints the final pose on each interaction without a loop', 
     assert.equal(pose.active, false);
     assert.equal(pose.lift, 0);
     assert.equal(pose.alpha, 0);
-    assert.equal(pose.hue, 8 / 22);
+    assert.ok(pose.hue > 0 && pose.hue < 0.2);
     assert.deepEqual(pose, m.sample(time + 2500));
+  }
+});
+
+
+test('idle light travels a complete lap and reduced motion keeps a static seam', () => {
+  const m = create();
+  m.cue('idle', 0);
+  const rest = m.sample(0);
+  assert.ok(rest.active && rest.alpha > 0);
+  assert.ok(Math.abs(m.sample(8800).head - rest.head - 1) < 1e-12);
+  assert.deepEqual(m.sample(0, true), m.sample(8800, true));
+  assert.equal(m.sample(2600, true).active, false);
+  assert.equal(m.sample(2600, true).alpha, 1);
+});
+
+test('the rim travels at constant speed across both joins and both bends', () => {
+  for (const [w, h] of [[614, 129], [288, 64], [940, 160]]) {
+    const step = (2 * (w - h) + Math.PI * h) / 2048;
+    let [x, y] = rimPoint(w, h, -0.25);
+    for (let i = 1; i <= 2048; i++) {
+      const [a, b] = rimPoint(w, h, i / 2048 - 0.25);
+      const d = Math.hypot(a - x, b - y);
+      assert.ok(Math.abs(d - step) < 0.0001);
+      assert.ok(Math.abs(Math.hypot(Math.max(0, Math.abs(a) - (w - h) / 2), b) - h / 2) < 1e-6);
+      x = a;
+      y = b;
+    }
   }
 });
