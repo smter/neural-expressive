@@ -1,11 +1,11 @@
 /* Limitless v42, F131–165. Geometry and light in a 1920 × 1080 reference plane.
-   The two waves share a center but crest at different radii. All units are px. */
+   The impact feeds two rising folds. All distances are in pixels. */
 const DotSurface = (() => {
   'use strict';
   const width = 1920, height = 1080;
   const bell = x => Math.exp(-0.5 * x * x);
 
-  // Radial folds at 18° intervals around the lower edge midpoint. Each row is
+  // F138 reference folds at 18° intervals around the impact. Each row is
   // [crest radius, inward shift, spread, tangential shift, lead, shear spread].
   // Blending adjacent profiles avoids seams where the direction changes.
   const folds = [
@@ -74,9 +74,9 @@ const DotSurface = (() => {
     [162,  935, 0.20,   0,   0,   0,   0,   0,   0,   1,   7,  14,  16,  17],
     [165, 1015, 0.00,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0],
   ];
-  function waveAt(frame) {
-    const i = wave.findIndex(row => row[0] >= frame);
-    const a = wave[Math.max(0, i - 1)], b = wave[i];
+  function interpolate(keys, frame) {
+    const i = keys.findIndex(row => row[0] >= frame);
+    const a = keys[Math.max(0, i - 1)], b = keys[i];
     if (frame === b[0]) return b;
     return a.map((v, j) => mix(v, b[j], (frame - a[0]) / (b[0] - a[0])));
   }
@@ -86,18 +86,59 @@ const DotSurface = (() => {
     return mix(row[i + 3], row[i + 4], index - i);
   }
 
-  // Drive the same staggered rows through every pose. Never drop a vertex at
-  // a crop boundary while interpolating, even if it is dark or off screen.
-  function displace(p, row) {
+  // Track the two side creases independently. Each key gives the distance
+  // from center at the foot of each crease, then its highlight height above
+  // the lower edge. The left foot sweeps outward faster than the right.
+  const sides = [
+    // frame   left  right   rise L  rise R
+    [131,      295,   272,     245,    140],
+    [132,      372,   351,     290,    232],
+    [133,      447,   439,     335,    320],
+    [134,      532,   521,     355,    396],
+    [135,      619,   588,     380,    459],
+    [136,      707,   644,     409,    500],
+    [137,      780,   700,     443,    528],
+    [138,      849,   752,     485,    546],
+    [139,      887,   787,     532,    559],
+    [141,      943,   819,     650,    583],
+    [143,      968,   846,     796,    653],
+    [146,      994,   892,     930,    817],
+    [150,     1040,   960,    1140,   1080],
+    [165,     1200,  1190,    1500,   1500],
+  ];
+  function sideAt(frame, left) {
+    const key = interpolate(sides, frame);
+    const reach = key[left ? 1 : 2], rise = key[left ? 3 : 4];
+    // Near the foot the normal is almost horizontal. The top turns in
+    // more sharply on the left, leaving the right flank nearly upright.
+    const bend = (left ? 0.123 : 0.045) / reach;
+    const launch = Math.min(1, Math.max(0, (anchor - frame) / 2.6));
+    const climb = Math.min(1, Math.max(0, (frame - anchor) / 2.8));
+    return {reach, rise, bend, launch, climb, left, sign: left ? -1 : 1};
+  }
+
+  // Blend a shallow parabola into the upper arc. Its horizontal offset
+  // sets the compression and its slope sets the direction of displacement.
+  // Both corrections vanish at the approved F138 pose.
+  function displace(p, row, side) {
     const travel = row[1], strength = row[2];
-    const distance = p.radius - p.crest - travel;
+    const h = p.altitude, u = Math.abs(p.x - width / 2);
+    const weight = side.launch * p.flank;
+    const along = u + side.bend * h * h - side.reach - (side.left ? 139 : 136);
+    const distance = mix(p.radius - p.crest - travel, along, weight);
     const squeeze = p.depth * strength * bell(distance / p.spread);
     const sweep = p.skew * strength * bell((distance + p.lead * strength) / p.shearWidth);
-    return [p.x - squeeze * p.lateral - sweep * p.up + p.sagX,
-            p.y + squeeze * p.up - sweep * p.lateral + p.sagY];
+    const across = mix(p.lateral, side.sign, weight);
+    const up = mix(p.up, 2 * side.bend * h, weight);
+    // The reflected fold lingers at the side while its crest runs upwards.
+    const rim = (side.left ? 41 : 27) * side.climb * strength
+      * bell((u - 1073) / 110) * bell((h - side.rise) / 305);
+    return [p.x - squeeze * across - sweep * up + p.sagX - side.sign * rim,
+            p.y + squeeze * up - sweep * across + p.sagY];
   }
   function lattice() {
-    const grid = [], reference = waveAt(anchor);
+    const grid = [], reference = interpolate(wave, anchor);
+    const left = sideAt(anchor, true), right = sideAt(anchor, false);
     const pitch = 18.5, half = pitch / 2;
     for (let j = -68; j <= 68; j++) {
       for (let i = -58; i <= 58; i++) {
@@ -108,7 +149,10 @@ const DotSurface = (() => {
         const sag = bell(u / 400) * Math.max(0, 1 - v / 540);
         const p = {x, y, radius, lateral: u / radius, up: v / radius,
           crest, depth, spread, skew, lead, shearWidth, sagX: sag * u * 0.024, sagY: 12.5 * sag};
-        const [px, py] = displace(p, reference);
+        p.altitude = Math.max(0, v);
+        const t = Math.max(0, Math.min(1, (Math.abs(p.lateral) - 0.35) / 0.48));
+        p.flank = t * t * (3 - 2 * t) * bell((p.altitude / 493) ** 2);
+        const [px, py] = displace(p, reference, u < 0 ? left : right);
         p.light = Math.max(16, illumination(px, py));
         p.relief = p.light / contrast(reference, Math.hypot(px - width / 2, height - py));
         grid.push(p);
@@ -124,10 +168,12 @@ const DotSurface = (() => {
     if (poses.has(frame)) return poses.get(frame);
     grid ??= lattice();
     const data = new Float32Array(grid.length * 4);
-    const row = waveAt(frame), focus = bell((frame - anchor) / 2.6);
+    const row = interpolate(wave, frame), focus = bell((frame - anchor) / 2.6);
+    const left = sideAt(frame, true), right = sideAt(frame, false);
     let i = 0;
     for (const p of grid) {
-      const [x, y] = displace(p, row);
+      const side = p.x < width / 2 ? left : right;
+      const [x, y] = displace(p, row, side);
       const radius = Math.hypot(x - width / 2, height - y);
       // Two unequal shoulders catch the light as the crease passes. The
       // upper left holds the last reflection a little longer than the right.

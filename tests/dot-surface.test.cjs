@@ -97,3 +97,26 @@ test('the dark wake clears the lower edge before the upper corners', () => {
   assert.deepEqual(field(130), field(131));
   assert.deepEqual(field(166), field(165));
 });
+
+test('unlit side folds rise almost vertically through the lower rows', () => {
+  const rest = field(surface.last, false);
+  // Track where inward displacement is concentrated, in the original grid.
+  // A circular front would drift over 130 px between these two heights.
+  function crest(pose, side, y) {
+    let mass = 0, moment = 0;
+    for (let i = 0; i < rest.length; i += 4) {
+      const u = side * (rest[i] - surface.width / 2);
+      if (u <= 0 || u > surface.width / 2 || Math.abs(rest[i+1] - y) > 48) continue;
+      const weight = Math.max(0, side * (rest[i] - pose[i])) ** 4;
+      mass += weight;
+      moment += weight * u;
+    }
+    return moment / mass;
+  }
+  for (const frame of [134, 135, 136]) {
+    const pose = field(frame, false);
+    const [left, right] = [-1, 1].map(side => crest(pose, side, 1020) - crest(pose, side, 620));
+    assert.ok(left > right && right > 0, `steeper right flank at F${frame}`);
+    assert.ok(left < 80 && right < 65, `near-vertical creases at F${frame}`);
+  }
+});
