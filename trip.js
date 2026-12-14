@@ -97,6 +97,7 @@ const Trip = (() => {
       button('View itinerary',plan);
     }
     function clock() {
+      lights.replay('clock');
       show('Time to head out');
       element('p','Choose a time for the northern lights walk. It stays in this itinerary.');
       edit('Departure time',state.departure || '21:00','Set time',value => {
@@ -134,7 +135,38 @@ const Trip = (() => {
         state.days = n; update('Itinerary updated'); plan();
       });
     }
-    const actions = {packing,clock,create,plan,generating:generate};
+    function watch() {
+      show('Flight to Fairbanks');
+      element('p','Denali Airways · DA-418');
+      element('p','March 15 at 11:30 AM · Return March 22');
+      const change = button(state.flight ? 'Remove flight' : 'Add to trip', () => {
+        state.flight = !state.flight;
+        change.textContent = state.flight ? 'Remove flight' : 'Add to trip';
+        update(state.flight ? 'Flight added to your itinerary' : 'Flight removed');
+      });
+      button('View itinerary',plan);
+    }
+    document.querySelector('.gl-sc-item').addEventListener('click',watch);
+    const stop = document.getElementById('task-stop');
+    stop.addEventListener('click', () => {
+      state.stopped = !state.stopped;
+      stop.setAttribute('aria-label',state.stopped ? 'Resume task' : 'Stop task');
+      if (!state.stopped) lights.replay('task');
+      lights.refresh();
+    });
+    document.getElementById('task-progress').addEventListener('click', () => {
+      if (state.stopped) {
+        show('Guide search stopped');
+        element('p','Your current trip is still available. Resume the search to continue planning.');
+        button('Resume task',() => { sheet.close(); stop.click(); }); button('View itinerary',plan);
+        return;
+      }
+      lights.replay('plan');
+      const planButton = document.querySelector('.light-plan');
+      planButton.scrollIntoView({block:'center'});
+      planButton.focus({preventScroll:true});
+    });
+    const actions = {packing,clock,create,plan,watch,generating:generate};
     for (const [key,open] of Object.entries(actions)) {
       const host = document.querySelector(`[data-light="${key}"]`);
       host.setAttribute('aria-haspopup','dialog');
@@ -190,7 +222,7 @@ const Trip = (() => {
     key(-176,244,109,() => question.focus()); key(0,244,226,() => insert(' '));
     key(176,244,109,() => form.requestSubmit());
     key(-177,315,60,() => insert('✨')); key(177,315,60,voice);
-    return {plan,packing,generate,create};
+    return {plan,packing,generate,create,watch};
   }
   return {state,mount,answer,summary,itinerary};
 })();

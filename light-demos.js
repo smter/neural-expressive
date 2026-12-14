@@ -57,6 +57,11 @@ const LightDemos = (() => {
   function mount(motion, trip) {
     const items = new Map();
     let raf = 0;
+    function release(item) {
+      item.manual = null;
+      item.last = null;
+      item.host.classList.remove('adjusted');
+    }
     function schedule() {
       if (!raf && !document.hidden) raf = requestAnimationFrame(tick);
     }
@@ -66,13 +71,20 @@ const LightDemos = (() => {
       for (const item of items.values()) {
         if (!item.visible || (item.group.paused && item.painted != null && !motion.matches)) continue;
         if (item.last != null && !motion.matches) item.elapsed += (now - item.last)*0.06;
-        const {frame,running} = sample(item.key,item.elapsed,motion.matches,item.alternate);
+        const stopped = item.key === 'task' && trip.stopped;
+        const {frame,running} = stopped || item.manual != null
+          ? {frame:stopped ? 1503 : item.manual,running:false}
+          : sample(item.key,item.elapsed,motion.matches,item.alternate);
         item.last = running ? now : null;
         if (frame !== item.painted) {
           const {canvas,ctx} = item;
           ctx.clearRect(0,0,canvas.width,canvas.height);
           ctx.save(); ctx.translate(canvas.width/2,canvas.height/2);
           cues[item.key][3](ctx,frame,trip); ctx.restore();
+          if (item.range && item.manual == null) {
+            const [start,end] = cues[item.key];
+            item.range.value = Math.round((frame-start)*100/(end-start));
+          }
           if (item.key === 'phone' && (frame <= 930 || !(item.painted > 930))) {
             const {zoom,rise} = Surfaces.phonePose(frame);
             const plane = canvas.nextElementSibling;
@@ -97,12 +109,13 @@ const LightDemos = (() => {
     }
     function updateControl(group) {
       const done = group.items.every(item => item.running === false);
-      const action = done ? 'Replay' : group.paused ? 'Play' : 'Pause';
+      const action = done || group.items.some(item => item.manual != null) ? 'Replay' : group.paused ? 'Play' : 'Pause';
       group.control.dataset.action = action;
       group.control.title = `${action} animation`;
       group.control.setAttribute('aria-label', `${action} ${group.name}`);
     }
     function reset(item) {
+      release(item);
       item.elapsed = 0;
       item.last = null;
       item.running = true;
@@ -119,7 +132,7 @@ const LightDemos = (() => {
         item.last = null;
         if (!item.visible && !item.group.paused && !motion.matches) {
           const editing = ['dock','phone'].includes(item.key) && (entry.target.matches(':focus-within') || entry.target.querySelector('input').value);
-          if (!editing) reset(item);
+          if (!editing && item.manual == null) reset(item);
           updateControl(item.group);
         }
       }
@@ -134,7 +147,7 @@ const LightDemos = (() => {
       for (const host of scene.querySelectorAll('[data-light]')) {
         const canvas = host.querySelector('canvas');
         const key = host.dataset.light;
-        const item = {key, canvas, ctx:canvas.getContext('2d'), group, elapsed:0, running:true};
+        const item = {key, host, canvas, ctx:canvas.getContext('2d'), group, elapsed:0, running:true};
         items.set(host,item); group.items.push(item); observer.observe(host);
         if (key === 'dock' || key === 'phone') {
           // The keyboard and focus ring stay put through edits and voice input.
@@ -144,15 +157,23 @@ const LightDemos = (() => {
           });
           continue;
         }
-        if (['packing','clock','create','plan','generating'].includes(key)) continue;
-        host.addEventListener('click', () => {
-          item.alternate = !item.alternate;
-          reset(item); setPaused(group,false);
-        });
+        if (key === 'focus' || key === 'pulse') {
+          const range = item.range = host.querySelector('input');
+          range.addEventListener('input', () => {
+            const [start,end] = cues[key];
+            item.manual = start+(end-start)*range.valueAsNumber/100;
+            item.last = null; item.painted = null;
+            host.classList.add('adjusted');
+            updateControl(group); schedule();
+          });
+          range.addEventListener('keydown',event => {
+            if (event.key === 'Escape') { reset(item); setPaused(group,false); }
+          });
+        }
       }
       updateControl(group);
       control.addEventListener('click', () => {
-        if (control.dataset.action === 'Replay') {
+        if (control.dataset.action === 'Replay' || group.items.some(item => item.manual != null)) {
           group.items.forEach(reset); setPaused(group,false);
         } else setPaused(group,!group.paused);
       });
@@ -164,7 +185,10 @@ const LightDemos = (() => {
     }
     motion.addEventListener('change', refresh);
     document.addEventListener('visibilitychange', refresh);
-    return {refresh() {
+    return {replay(key) {
+      const item = items.get(document.querySelector(`[data-light="${key}"]`));
+      reset(item); setPaused(item.group,false);
+    },refresh() {
       for (const item of items.values()) item.painted = null;
       schedule();
     }};

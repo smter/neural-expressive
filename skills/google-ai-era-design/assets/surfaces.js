@@ -557,7 +557,7 @@ const Surfaces = (() => {
       hotspot:-224*breathe(f,1503,96) + sample(f,[[1471,311],[1480,256],[1493,236],[1503,182]]),
     };
   }
-  function task(c, f) {
+  function task(c, f, trip) {
     const {zoom, left, right, hotspot} = taskPose(f);
     // The bottom edge arrives first. The text plane straightens above it.
     const lift = sample(f,[[1471,16],[1475,10],[1483,6],[1493,2],[1503,0]]);
@@ -591,8 +591,8 @@ const Surfaces = (() => {
     c.letterSpacing = '1px';
     label(c,'Preparing your trip in Expedia',-255,-140,31,'#f2fff9','left',500);
     c.letterSpacing = '1.3px';
-    label(c,'Searching for snowshoe guides',-255,-92,29,'#d7e3de','left');
-    label(c,'in Fairbanks…',-255,-52,29,'#d7e3de','left');
+    label(c,trip?.stopped ? 'Guide search stopped' : 'Searching for snowshoe guides',-255,-92,29,'#d7e3de','left');
+    label(c,trip?.stopped ? 'Your plan is saved here.' : 'in Fairbanks…',-255,-52,29,'#d7e3de','left');
     if (f <= 1503) {
       line(c,[[-377,40],[left-26,40]],3,'#546361');
       if (right<350) line(c,[[right+26,40],[377,40]],3,'#546361');
@@ -610,7 +610,7 @@ const Surfaces = (() => {
     for (const x of [-201,201]) {
       const path = panel(c,x,128,358,87,44,'#011b1b26');
       c.lineWidth = 1.5; c.strokeStyle = '#708c865e'; c.stroke(path);
-      label(c,x<0 ? 'Stop task' : 'View progress',x,129,30,'#65d7bf','center',500);
+      label(c,x<0 ? (trip?.stopped ? 'Resume task' : 'Stop task') : 'View progress',x,129,30,'#65d7bf','center',500);
     }
     c.restore();
   }
@@ -622,7 +622,7 @@ const Surfaces = (() => {
     return {zoom:diameter/560, message:messageY*560/diameter, offset:(baseline-540)*560/diameter,
       light:1-0.58*smooth(f,1518,1536), phase:(f-1504)*0.135};
   }
-  function watch(c, f) {
+  function watch(c, f, trip) {
     const {zoom, offset, message, light, phase} = watchPose(f);
     c.save(); c.scale(zoom,zoom);
     const face = panel(c,0,0,560,560,280,'#000e0d');
@@ -649,7 +649,7 @@ const Surfaces = (() => {
     });
     c.restore();
     c.beginPath(); spark(c,-184,0,23); c.fillStyle = '#b3ebdf'; c.fill();
-    label(c,'Add flight to',-133,-46,40,'#f2fffd','left');
+    label(c,trip?.flight ? 'Flight added' : 'Add flight to',-133,-46,40,'#f2fffd','left');
     label(c,'Fairbanks (FAI)',-133,-2,40,'#f2fffd','left');
     label(c,'Sun 11:30AM',-133,50,33,'#d3e9e4','left');
     for (const x of [-121,0,121]) panel(c,x,192,110,110,55,'#1c5048a6');

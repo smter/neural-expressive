@@ -222,15 +222,17 @@
 
           <div class="story-intro">
             <h3>A shift in focus</h3>
-            <p>One end of the shape holds still while the other softens. The same curve turns a row of dots into the pulse of a voice.</p>
+            <p>One end of the shape holds still while the other softens. Drag across the capsule to adjust the blur, or slide down the dots to shape the voice.</p>
           </div>
           <div class="light-scene light-focus-stage" role="group" aria-label="A shift in focus">
-            <button class="light-focus" type="button" aria-label="Replay the change in focus" data-light="focus">
+            <label class="light-focus" data-light="focus">
               <canvas width="1350" height="800" aria-hidden="true"></canvas>
-            </button>
-            <button class="light-pulse" type="button" aria-label="Replay dots stretching into voice bars" data-light="pulse">
+              <input type="range" min="0" max="100" value="50" aria-label="Change focus">
+            </label>
+            <label class="light-pulse" data-light="pulse">
               <canvas width="490" height="1080" aria-hidden="true"></canvas>
-            </button>
+              <input type="range" min="0" max="100" value="50" aria-label="Stretch dots into a voice">
+            </label>
           </div>
 
           <div class="story-intro">
@@ -256,9 +258,13 @@
               </form>
               <p class="dock-answer" role="status"></p>
             </div>
-            <button class="light-task" type="button" aria-label="Replay the trip planning notification" data-light="task">
+            <div class="light-task" data-light="task">
               <canvas width="1030" height="710" aria-hidden="true"></canvas>
-            </button>
+              <div class="task-actions">
+                <button type="button" aria-label="Stop task" id="task-stop"></button>
+                <button type="button" aria-label="View progress" id="task-progress"></button>
+              </div>
+            </div>
           </div>
 
           <div class="story-intro" id="itinerary">
@@ -266,7 +272,7 @@
             <p>A suggestion slides into view on the watch. On the phone, a soft square turns as the itinerary comes together. Add the flight, then open the itinerary to see your changes.</p>
           </div>
           <div class="light-scene light-alerts" role="group" aria-label="Trip planning across screens">
-            <button class="light-watch" type="button" aria-label="Replay a flight suggestion on the watch" data-light="watch">
+            <button class="light-watch" type="button" aria-label="Review flight" data-light="watch">
               <canvas width="740" height="740" aria-hidden="true"></canvas>
             </button>
             <button class="light-plan" type="button" aria-label="View itinerary" data-light="plan">
@@ -446,13 +452,13 @@
                       </div>
                       <div class="gl-source-card" id="gl-source-card" aria-live="polite">
                         <div class="gl-sc-head"><span class="gl-sc-links"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg> Source</span></div>
-                        <div class="gl-sc-item">
+                        <button class="gl-sc-item" type="button" aria-haspopup="dialog">
                           <canvas class="gl-m-icon" data-mark="Gmail" width="96" height="96" aria-label="Gmail"></canvas>
                           <div>
                             <div class="gl-sc-title">Booking confirmation · Fairbanks</div>
                             <div class="gl-sc-meta">Denali Airways reservations · 11:35 AM</div>
                           </div>
-                        </div>
+                        </button>
                       </div>
                     </div>
                   </div>
