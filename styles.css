@@ -856,57 +856,24 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 }
 .cad-label-dark { color: rgba(121, 240, 232, 0.72); }
 
-/* Card 1: Voice Waveform Pill (v0 f_031) */
-.voice-stage {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
+/* The moving reflection and voice pattern do not intercept input. */
+.voice-stage { position: relative; container-type: inline-size; }
+.voice-pill { position: relative; isolation: isolate; aspect-ratio: 3.56; min-height: 99px; border-radius: 7.2cqw; }
+.voice-pill::before, .voice-pill::after { position: absolute; content: ''; inset: 0; border-radius: inherit; pointer-events: none; }
+.voice-pill::before {
+  z-index: -2; background: conic-gradient(from var(--rim,0deg), #628fff55, #ff4652 32deg, #ff8759 65deg, #ffd925 79deg, #23bf68 91deg, #3288ff 104deg, transparent 119deg, transparent 284deg, #7295ff22);
+  filter: blur(.24cqw); opacity: var(--shine,.85); transform: translate(.24cqw,-.28cqw);
 }
-.voice-pill {
-  width: 100%;
-  max-width: 340px;
-  height: 92px;
-  border-radius: 30px;
-  background: linear-gradient(135deg, #f0f3f8 0%, #edf0f7 100%);
-  border: 1px solid rgba(49, 134, 255, 0.14);
-  box-shadow: 0 18px 40px rgba(49, 134, 255, 0.12), inset 0 1px 0 #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 14px;
-  gap: 8px;
-}
-.vp-stop {
-  width: 44px;
-  height: 36px;
-  border-radius: 18px;
-  border: none;
-  background: #dfe4ec;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  transition: transform 0.2s;
-}
-.vp-stop:hover { transform: scale(1.06); }
-.vp-stop-sq { width: 12px; height: 12px; border-radius: 3px; background: #14171f; }
-#voice-wave-canvas { flex: 1; min-width: 0; max-width: 205px; height: 56px; }
-.vp-send {
-  width: 48px;
-  height: 36px;
-  border-radius: 18px;
-  border: none;
-  background: linear-gradient(135deg, #1f74ff, #428eff);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  box-shadow: 0 6px 16px rgba(31, 116, 255, 0.38);
-  transition: transform 0.25s var(--ease-spring);
-}
-.vp-send:hover { transform: scale(1.1); }
-.cad-hint { margin: 0; font-size: 12.5px; color: #7b8498; }
+.voice-pill::after { z-index: -1; background: #eff1f4; box-shadow: 2.7cqw -2.6cqw 2.9cqw -2.65cqw rgb(255 109 92 / var(--heat,.22)); }
+.voice-pill button { position: absolute; bottom: 10.8%; display: grid; place-items: center; border: 0; border-radius: 100px; width: max(44px,12.45%); height: max(38px,33.5%); padding: 0; }
+.vp-stop { left: 3.2%; background: #e1e3e6; }
+.vp-stop-sq { width: 28%; aspect-ratio: 1; border-radius: 10%; background: #060608; }
+.vp-stop[aria-pressed=false] .vp-stop-sq { clip-path: polygon(8% 0%,100% 50%,8% 100%); }
+.voice-pill #voice-wave-canvas { position: absolute; width: 65%; height: auto; left: 17.5%; top: 49%; transform: translateY(-50%); pointer-events: none; }
+.vp-send { right: 3.2%; background: #3186ff; }
+.vp-send svg { width: 38%; height: auto; stroke-linecap: butt; }
+.voice-pill button:hover { filter: brightness(.95); }
+#voice-status { position: absolute; inset: calc(100% + 1em) 0 auto; text-align: center; font-size: 15px; color: #435575; }
 
 /* Card 2: Teal Aurora Expressive Morph Phone (v0 f_028) */
 .teal-phone-stage { flex: 1; display: grid; place-items: center; }
@@ -1910,7 +1877,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   .const-stage .c-menu-row, .const-stage .c-dark-pill { padding:10px 7px; font-size:11px; gap:4px; }
   .const-stage .c-orb { width:108px; height:108px; }
   .const-stage .c-orb:is(:hover,:active) { transform:scale(1.04); }
-  .voice-pill { padding:0 8px; }
+
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior:auto; }
@@ -1922,7 +1889,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .horizon { position: relative; isolation: isolate; text-align: center; }
 .horizon .borealis-frame { height: clamp(540px, 82svh, 920px); max-height: none; aspect-ratio: auto; margin: 0; border: none; border-radius: 0; box-shadow: none; }
 .horizon .essay-copy { position: absolute; z-index: 1; width: min(90%, 1080px); top: 13%; left: 50%; transform: translateX(-50%); pointer-events: none; color: #fff; text-shadow: 0 1px 26px #18296960; }
-.horizon .borealis-hud { bottom: 6%; justify-content: center; }
+.horizon .borealis-hud { top: auto; bottom: 6%; justify-content: center; }
 .horizon .borealis-hud-left { display: none; }
 .act-products, .act-colors { padding: 0; font-family: var(--page-font); }
 .act-products, .spectrum, .paper { background: white; color: #191b20; }

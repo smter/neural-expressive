@@ -249,21 +249,23 @@ const Studies = (() => {
         c.translate(960,849); c.scale(0.72,0.72); c.translate(-960,-849);
       }
       const y = f<1757 ? 849 : 540;
-      box(960,y,1130,260,88,'#eef1f5');
-      if (f>=1757 && f<1803) {
+      c.save(); c.translate(960,y);
+      const zoom = sample(f,[[1757,1],[1794,1.06],[1810,.96],[1853,.875]]);
+      c.scale(zoom,zoom);
+      box(0,0,1130,316,84,'#eff1f4');
+      if (f>=1757 && f<1825) {
         const position = sample(f, [[1757,56],[1760,81],[1764,102],[1789,246],[1803,261]]);
-        trace(c,960,y,1130,260,position,1-unit(f,1789,1803));
+        trace(c,0,0,1130,316,position,1-unit(f,1808,1825));
       }
-      if (f<1768 && f>=1757) return;
-      if (f<1785) text('+',499,y+39,58);
-      else box(499,y+39,40,40,7,ink);
-      if (f<1789) mic(1280,y+39,ink);
-      dot(1411,y+39,54,blue); text('↑',1411,y+37,65,white);
-      for(let i=0;f>=1789 && i<39;i++) {
-        const u = unit(f-(38-i)*0.29,1789,1794);
-        const h=8+u*110*Math.exp(-(((i-mix(34,20,unit(f,1790,1810)))/9)**2))*(0.65+0.35*Math.cos(i*2-f*0.42));
-        box(583+i*19,y+39,10,h,5,blue);
-      }
+      if (f<1768 && f>=1757) { c.restore(); return; }
+      box(-459,71,141,106,53,'#e1e3e6');
+      if (f<1785) text('+',-459,71,58);
+      else box(-459,71,40,40,5,ink);
+      if (f<1789) mic(320,71,ink);
+      box(459,71,141,106,53,blue);
+      line([[440,71],[459,50],[478,71]],6,white); line([[459,50],[459,93]],6,white);
+      if (f>=1786) Interaction.wave(c,f,0,-4,735);
+      c.restore();
     }
     function selection() {
       const live = f>=1977, post=f>=1874 && !live;

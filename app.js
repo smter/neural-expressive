@@ -792,49 +792,43 @@
   // 5. ACT IIb — Conversational Cadence: Voice Wave, Teal Morph, Gmail Live
   // --------------------------------------------------------------------------
   const voiceCanvas = document.getElementById("voice-wave-canvas");
-  let voiceActive = true, voiceStart = performance.now();
-  let voiceBurst = 0;
-  if (voiceCanvas) {
-    const vctx = voiceCanvas.getContext("2d");
-    const bars = 25;
-    const heights = new Array(bars).fill(6);
-
-    function drawVoice(ts) {
-      const t = ts * 0.0045;
-      voiceBurst *= 0.93;
-      const cw = voiceCanvas.width, ch = voiceCanvas.height;
-      vctx.clearRect(0, 0, cw, ch);
-      const gap = cw / bars;
-      const grad = vctx.createLinearGradient(0, 0, 0, ch);
-      grad.addColorStop(0, "#9798ff");
-      grad.addColorStop(0.5, "#3b82ff");
-      grad.addColorStop(1, "#1e6ef8");
-
-      for (let i = 0; i < bars; i++) {
-        const norm = (i - (bars - 1) / 2) / ((bars - 1) / 2);
-        const env = Math.exp(-norm * norm * 4.2);
-        const wave = voiceActive
-          ? (Math.sin(t * 1.8 + i * 0.65) * 0.5 + 0.5) * (0.55 + Math.cos(t * 2.4 - i * 0.4) * 0.45)
-          : 0.06;
-        const front = motion.matches ? 1 : Energy.unit(ts - voiceStart, (bars-i)*14, (bars-i)*14+160);
-        const targetH = 5 + env * front * (34 * wave + voiceBurst * 26);
-        heights[i] += (targetH - heights[i]) * (motion.matches ? 1 : 0.22);
-        const bh = Math.max(4.5, heights[i]);
-        const bw = env > 0.25 ? 5.6 : 4.2;
-        const x = i * gap + (gap - bw) / 2;
-        const y = (ch - bh) / 2;
-        vctx.fillStyle = env < 0.14 ? "rgba(130, 152, 224, 0.42)" : grad;
-        vctx.beginPath();
-        vctx.roundRect(x, y, bw, bh, bw / 2);
-        vctx.fill();
-      }
-    }
-    onStage(voiceCanvas, drawVoice);
-  }
   const vpToggle = document.getElementById("vp-toggle");
-  if (vpToggle) vpToggle.addEventListener("click", () => { voiceActive = !voiceActive; voiceStart = performance.now(); vpToggle.setAttribute("aria-pressed", String(voiceActive)); Sound.chime(voiceActive ? 540 : 340, 0.2, 0.04); });
   const vpBurst = document.getElementById("vp-burst");
-  if (vpBurst) vpBurst.addEventListener("click", () => { voiceActive = true; vpToggle.setAttribute("aria-pressed", "true"); voiceStart = performance.now(); voiceBurst = 1.2; Sound.chime(680, 0.24, 0.045); });
+  const voiceStatus = document.getElementById("voice-status");
+  const voiceCtx = voiceCanvas.getContext("2d");
+  let phrase = 0, lastVoiceTick = 0, sending = false;
+  function drawVoice(ts) {
+    let playing = vpToggle.getAttribute("aria-pressed") === "true";
+    if (playing) phrase += Math.min(48, ts - (lastVoiceTick || ts)) * .036;
+    lastVoiceTick = ts;
+    if (sending && (phrase >= 92 || motion.matches)) {
+      playing = sending = false;
+      vpToggle.setAttribute("aria-pressed", "false");
+      voiceStatus.textContent = "Example sent";
+      phrase = 0;
+    }
+    const f = !playing ? 1786 : motion.matches ? 1807 : 1786 + phrase % 111;
+    voiceCtx.clearRect(0,0,1040,208);
+    Interaction.wave(voiceCtx, f, 520,104,1040);
+    const edge = Energy.unit(f,1786,1809);
+    const light = playing ? 1-Energy.unit(f,1808,1836) : 0;
+    const rim = voiceCanvas.parentElement.style;
+    rim.setProperty("--rim", `${(edge-.83)*69}deg`);
+    rim.setProperty("--shine", light*.8);
+    rim.setProperty("--heat", light*.28);
+    return playing;
+  }
+  const refreshVoice = onStage(voiceCanvas, drawVoice);
+  function startPhrase(play, submit) {
+    sending = submit;
+    phrase = submit ? 16 : 0;
+    lastVoiceTick = 0;
+    vpToggle.setAttribute("aria-pressed",String(play));
+    voiceStatus.textContent = submit ? "Sending example…" : "";
+    refreshVoice();
+  }
+  vpToggle.addEventListener("click", () => startPhrase(vpToggle.getAttribute("aria-pressed") !== "true",false));
+  vpBurst.addEventListener("click", () => startPhrase(true,true));
 
   // The compact demo advances only on request. All progress values are local examples.
   const tealCanvas = document.getElementById("teal-morph-canvas");
