@@ -7,6 +7,7 @@ const LightDemos = (() => {
     generating: [763, 824, 795, Surfaces.generating],
     phone: [891, 929, 911, Surfaces.phone, true],
     create: [1119, 1153, 1140, Surfaces.create],
+    clock: [1154, 1186, 1166, Surfaces.clock],
   };
 
   function mount(motion) {

@@ -227,5 +227,53 @@ const Surfaces = (() => {
     label(c, 'Create',0,3,w*0.155,'#f6f6fa'); c.restore();
   }
 
-  return {generating, create, createPose, phone, phonePose, generationPose};
+  function clockPose(f) {
+    return {
+      zoom:sample(f, [[1154,0.84],[1162,0.95],[1179,1.03],[1186,1.14]]),
+      x:sample(f, [[1154,0],[1164,-9],[1171,2],[1186,3]]),
+      energy:sample(f, [[1154,0.34],[1159,0.85],[1169,1],[1180,0.74],[1186,0.78]]),
+      signal:smooth(f,1154,1166),
+    };
+  }
+  function clock(c, f) {
+    const {zoom, x, energy, signal} = clockPose(f);
+    c.save(); c.scale(zoom, zoom);
+    const face = panel(c,0,0,480,480,240,'#15151b');
+    c.clip(face);
+    c.save(); c.globalAlpha *= signal;
+    for (let i = 0; i < 60; i++) {
+      c.save(); c.rotate(i*tau/60);
+      if (i%5 === 0) {
+        label(c, String(i).padStart(2,'0'), 0,-230,15,'#b8b8c2');
+        if (i === 0) {
+          c.beginPath(); c.moveTo(-15,-203); c.lineTo(15,-203); c.lineTo(0,-184);
+          c.closePath(); c.fillStyle = '#515058'; c.fill();
+        } else if (i%15 === 0) panel(c,0,-190,26,26,13,'#55555b');
+        else panel(c,0,-191,9,22,5,'#46474e');
+      } else panel(c,0,-228,2,11,1,'#2d2c34');
+      c.restore();
+    }
+    for (const [dx,dy] of [[-114,-69],[149,-86]]) {
+      line(c,[[0,0],[dx,dy]],17,'#eeeef3'); line(c,[[0,0],[dx,dy]],8,'#101017');
+    }
+    panel(c,0,0,46,46,23,'#ebedf0'); panel(c,0,0,20,20,10,'#323239');
+    line(c, [[0,0],[113,201]], 2, '#696974'); c.restore();
+    // Light breathes almost vertically at six o'clock, well below the hands.
+    pool(c,x,243,286,211,'#111e48',0.86);
+    pool(c,x,244,235,energy*77+70,'#487bf5',energy);
+    pool(c,x,242,189,69,'#9cd6ff',energy);
+    pool(c,x,235,102,32,'#f6ffff',signal);
+    c.save(); c.globalAlpha *= 0.42*signal;
+    diamonds(c,0,175,420,146,8,(f-1154)*0.11,'#c4ecff',
+      (a,b) => clamp(1.4-Math.hypot((a-x)/138,(b-218)/74)));
+    c.restore();
+    c.globalAlpha *= signal;
+    for (let i=-2; i<=2; i++) {
+      const h = (23-10*Math.abs(i))*(0.91+0.14*Math.sin(f*0.39+i));
+      line(c,[[i*12,148-h],[i*12,148+h]],4.8,'#fff');
+    }
+    c.restore();
+  }
+
+  return {generating, clock, clockPose, create, createPose, phone, phonePose, generationPose};
 })();

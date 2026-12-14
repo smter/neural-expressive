@@ -189,6 +189,9 @@ const Studies = (() => {
       if (!stack && f < 1154) {
         c.save(); c.translate(960,540); Surfaces.create(c,f); c.restore(); return;
       }
+      if (!stack && f < 1187) {
+        c.save(); c.translate(960,540); Surfaces.clock(c,f); c.restore(); return;
+      }
       const items = stack ? [0,1,2,3,4] : [f<1154 ? 0 : f<1187 ? 1 : 3];
       for (const i of items) {
         const w = stack ? 310 : [397,455,480,550][i];

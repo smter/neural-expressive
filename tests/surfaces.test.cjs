@@ -34,3 +34,9 @@ test('Create lights the floor before the upper left', () => {
   assert.ok(S.createPose(1146).hotspot < 0);
   assert.equal(S.createPose(1146).top, 1);
 });
+
+test('clock light stays at the bottom, peaking before the end of the push in', () => {
+  for (let f = 1154; f <= 1186; f++) assert.ok(Math.abs(S.clockPose(f).x) <= 9);
+  assert.ok(S.clockPose(1169).energy > S.clockPose(1186).energy);
+  assert.ok(S.clockPose(1169).zoom < S.clockPose(1186).zoom);
+});
