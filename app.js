@@ -273,132 +273,210 @@
   }
   window.addEventListener("hashchange", openDotLink);
 
-  // 3. F178 is the resting state. Interaction activates the typing field.
+  // 3. The opening and every interaction share one native text field.
   const heroSection = document.getElementById("act-hero");
-  const dotCanvas = document.getElementById("hero-dotfield");
-  const plus = document.getElementById("prompt-plus");
-  let fieldStart = 0, pinned = false;
-  function resizeSurface(canvas) {
-    const scale = Math.min(2, window.devicePixelRatio || 1);
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
-    canvas.getContext("2d").setTransform(scale, 0, 0, scale, 0, 0);
-  }
-  function paintHero(now) {
-    if (!heroSection.classList.contains("energized")) return false;
-    const ctx = dotCanvas.getContext("2d");
-    const w = dotCanvas.clientWidth, h = dotCanvas.clientHeight;
-    const u = motion.matches ? 0.75 : Energy.unit(now - fieldStart, 0, 2150);
-    ctx.clearRect(0, 0, w, h);
-    Energy.field(ctx, w, h, u * 0.58, u);
-    return u < 1;
-  }
-  function showField(on) {
-    if (on === heroSection.classList.contains("energized")) return;
-    if (on) fieldStart = performance.now();
-    heroSection.classList.toggle("energized", on);
-    refreshHero();
-  }
-  const refreshHero = onStage(dotCanvas, paintHero);
-  new ResizeObserver(() => {
-    resizeSurface(dotCanvas);
-    refreshHero();
-  }).observe(dotCanvas);
-
-  // Hero prompt form & presets
   const promptTheater = document.getElementById("prompt-theater");
   const promptForm = document.getElementById("hero-prompt-form");
   const promptInput = document.getElementById("hero-prompt-input");
+  const plus = document.getElementById("prompt-plus");
+  const mic = document.getElementById("hero-mic-btn");
+  const send = document.getElementById("hero-submit-btn");
+  const stop = document.getElementById("prompt-stop");
+  const status = document.getElementById("prompt-status");
   const respCard = document.getElementById("hero-response-card");
   const respTag = document.getElementById("resp-tag");
   const respBody = document.getElementById("resp-body");
   const respSources = document.getElementById("resp-sources");
   const respClose = document.getElementById("resp-close");
+  const dotCanvas = document.getElementById("hero-dotfield");
+  const traceCanvas = document.getElementById("prompt-trace");
+  const waveCanvas = document.getElementById("prompt-wave");
+  const feedback = PromptMotion.create();
+  let pinned = false, composing = false, promptVoiceStart = 0, promptTimer;
+
+  function drawPromptWave(now) {
+    const ctx = waveCanvas.getContext("2d");
+    const w = waveCanvas.clientWidth, h = waveCanvas.clientHeight;
+    const seconds = motion.matches ? 1 : (now - promptVoiceStart) / 1000;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#e0e9ff";
+    ctx.beginPath();
+    for (let x = w - 2; x > 1; x -= 6) {
+      const age = seconds - (1 - x / w) * 0.85;
+      const envelope = Energy.unit(age, 0, 0.22) * (1 - Energy.unit(age, 1, 1.45));
+      const amplitude = Math.abs(Math.sin(9 * age) * Math.cos(34 * age) + 0.24 * Math.sin(13 * age));
+      const bar = 3 + (h - 3) * envelope * Math.min(1, amplitude);
+      ctx.roundRect(x - 1.5, (h - bar) / 2, 3, bar, 1.5);
+    }
+    ctx.fill();
+  }
+
+  function paintHero(now) {
+    if (!heroSection.classList.contains("energized")) return false;
+    const pose = feedback.sample(now, motion.matches);
+    const ctx = dotCanvas.getContext("2d");
+    const w = dotCanvas.clientWidth, h = dotCanvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, 0.72 + pose.lift);
+    Energy.field(ctx, w, h, pose.phase, pose.hue, Math.max(12, Math.min(w / 78, h / 31)));
+    ctx.restore();
+    const trace = traceCanvas.getContext("2d");
+    const tw = traceCanvas.clientWidth, th = traceCanvas.clientHeight;
+    trace.clearRect(0, 0, tw, th);
+    Energy.trace(trace, tw / 2, th / 2, promptForm.offsetWidth + 1, promptForm.offsetHeight + 1, pose.frame, pose.alpha);
+    const voice = promptTheater.dataset.state === "voice";
+    if (voice) drawPromptWave(now);
+    return pose.active || voice;
+  }
+  const refreshHero = onStage(dotCanvas, paintHero);
+  const surfaces = new ResizeObserver(entries => {
+    const scale = Math.min(2, window.devicePixelRatio || 1);
+    for (const {target: canvas} of entries) {
+      canvas.width = Math.round(canvas.clientWidth * scale);
+      canvas.height = Math.round(canvas.clientHeight * scale);
+      canvas.getContext("2d").setTransform(scale, 0, 0, scale, 0, 0);
+    }
+    refreshHero();
+  });
+  for (const canvas of [dotCanvas, traceCanvas, waveCanvas]) surfaces.observe(canvas);
+
+  function updatePrompt(cue) {
+    const state = promptTheater.dataset.state;
+    const length = Array.from(promptInput.value.trim()).length;
+    const editing = promptForm.contains(document.activeElement) && document.activeElement !== plus;
+    const on = pinned || state !== "idle" || (editing && respCard.inert);
+    const entering = on && !heroSection.classList.contains("energized");
+    heroSection.classList.toggle("energized", on);
+    promptTheater.dataset.filled = String(length > 0);
+    send.disabled = !length || composing || state !== "idle";
+    mic.disabled = !!length || state !== "idle";
+    stop.disabled = state === "idle";
+    stop.setAttribute("aria-label", state === "voice" ? "Stop voice demo" : "Stop generating");
+    if (entering && cue !== "send") cue = "focus";
+    if (cue) feedback.cue(cue, performance.now(), length);
+    refreshHero();
+  }
 
   const PRESET_REPLIES = {
     alaska: {
-      tag: "Gemini · Multimodal Imagination",
-      text: "March in Fairbanks brings crisp -12°C twilight skies, snowshoe trails across Chena Ridge, and peak emerald aurora borealis curtains around 1:30–2:30 AM over Birch Lake.",
-      sources: ["✦ Northern Lights Map", "✓ Packing List (6 items)", "◎ Birch Lake, AK"],
+      tag: "Imagine Alaska",
+      text: "Picture a trail through snow-covered spruce. At the edge of Birch Lake, you switch off your headlamp. A ribbon of green slowly unfolds across the sky.",
+      source: "Birch Lake, Alaska",
     },
     flight: {
-      tag: "Gmail · Live Synthesis",
-      text: "Your sample booking shows March 15 to March 22. Flight DA-418 leaves for Fairbanks at 11:30 AM.",
-      sources: ["✉ Booking Confirmation · Denali Airways", "◷ Calendar · Mar 15–22", "✦ 3 sources"],
+      tag: "Flight details",
+      text: "Your sample booking runs from March 15 to March 22. Flight DA-418 leaves for Fairbanks at 11:30 AM.",
+      source: "Sample booking · Denali Airways",
     },
     itinerary: {
-      tag: "Expedia · Agentic Planning",
-      text: "Day 1: Arrive Fairbanks & geothermal soak at Chena Hot Springs. Day 2: Guided snowshoe trek & aurora viewing camp. Day 3: Dog-sledding across Tanana Valley.",
-      sources: ["✦ Expedia Trip Draft", "☀ Aurora Kp-5 Forecast", "○ Shared with Angana"],
+      tag: "Three days in Fairbanks",
+      text: "Spend the first evening at Chena Hot Springs. The next day, try snowshoeing and stay out for the northern lights. Save the last morning for a dog sled ride.",
+      source: "Sample itinerary · Fairbanks, Alaska",
     },
   };
-
-  let heroGenTimer = null;
-  function runHeroPrompt(queryText) {
-    if (!promptTheater || !respCard) return;
-    const q = (queryText || "").trim() || "Help me imagine Alaska";
-    if (promptInput) promptInput.value = q;
-    clearTimeout(heroGenTimer);
-    showField(true);
+  function hideResponse() {
     respCard.inert = true;
-    promptTheater.dataset.state = "generating";
     respCard.classList.remove("visible");
+  }
+  function editPrompt() {
+    if (reelActive) stopReel();
+    clearTimeout(promptTimer);
+    hideResponse();
+    promptTheater.dataset.state = "idle";
+    status.textContent = "";
+    promptInput.focus({preventScroll:true});
+    updatePrompt("settle");
+  }
+  function runHeroPrompt(queryText) {
+    const q = queryText.trim();
+    if (!q || composing) return;
+    clearTimeout(promptTimer);
+    hideResponse();
+    if (promptInput.value !== queryText) promptInput.value = queryText;
+    if (document.activeElement === send) promptInput.focus({preventScroll:true});
+    promptTheater.dataset.state = "generating";
+    status.textContent = "Thinking…";
+    updatePrompt("send");
     Sound.chord([440, 587.33, 880]);
-
-    const lower = q.toLowerCase();
-    const data = lower.includes("flight") || lower.includes("gmail")
-      ? PRESET_REPLIES.flight
-      : lower.includes("itinerary") || lower.includes("plan")
-      ? PRESET_REPLIES.itinerary
-      : lower.includes("alaska")
-      ? PRESET_REPLIES.alaska
-      : {
-          tag: "Sample response",
-          text: `“${q}” is shown here as a local interaction example. No request was sent.`,
-          sources: ["Local preview"],
-        };
-
-    heroGenTimer = setTimeout(() => {
+    const data = /flight|gmail|航班|机票/i.test(q) ? PRESET_REPLIES.flight
+      : /itinerary|plan|行程|规划/i.test(q) ? PRESET_REPLIES.itinerary
+      : /alaska|阿拉斯加/i.test(q) ? PRESET_REPLIES.alaska
+      : {tag:"Local preview", text:"Your question stayed on this device. Try asking about Alaska, a flight or a three-day itinerary to see a sample answer."};
+    promptTimer = setTimeout(() => {
+      if (document.activeElement === stop) promptInput.focus({preventScroll:true});
       promptTheater.dataset.state = "idle";
-      respTag.textContent = "Demo · " + data.tag;
+      respTag.textContent = data.tag;
       respBody.textContent = data.text;
-      respSources.innerHTML = data.sources.map((s) => `<span class="resp-src-pill">${s}</span>`).join("");
+      respSources.textContent = data.source || "";
       respCard.inert = false;
       respCard.classList.add("visible");
+      status.textContent = data.text;
+      updatePrompt("settle");
       Sound.chime(659.25, 0.35, 0.045);
-      showField(pinned);
     }, 1150);
   }
 
-  if (promptForm) {
-    promptForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      runHeroPrompt(promptInput ? promptInput.value : "");
-    });
-  }
-  document.querySelectorAll(".p-chip").forEach((chip) => {
+  promptForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if (promptTheater.dataset.state !== "idle" || composing) return;
+    if (reelActive) stopReel();
+    runHeroPrompt(promptInput.value);
+  });
+  promptForm.addEventListener("click", event => {
+    if (event.target === promptForm && promptTheater.dataset.state !== "voice") promptInput.focus();
+  });
+  promptForm.addEventListener("focusin", () => updatePrompt());
+  promptForm.addEventListener("focusout", event => {
+    if (!promptForm.contains(event.relatedTarget)) queueMicrotask(() => updatePrompt());
+  });
+  promptInput.addEventListener("compositionstart", () => { composing = true; updatePrompt(); });
+  promptInput.addEventListener("compositionend", () => { composing = false; updatePrompt(); });
+  promptInput.addEventListener("input", () => {
+    if (reelActive) stopReel();
+    const interrupted = promptTheater.dataset.state !== "idle";
+    clearTimeout(promptTimer);
+    promptTheater.dataset.state = "idle";
+    status.textContent = "";
+    hideResponse();
+    updatePrompt(interrupted ? "settle" : "edit");
+  });
+  heroSection.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || event.isComposing || composing || event.keyCode === 229) return;
+    if (promptTheater.dataset.state !== "idle" || !respCard.inert) editPrompt();
+    else if (promptForm.contains(event.target)) event.target.blur();
+  });
+  document.querySelectorAll(".p-chip").forEach(chip => {
     chip.addEventListener("click", () => {
+      if (reelActive) stopReel();
       runHeroPrompt(chip.dataset.prompt);
       heroSection.scrollIntoView();
     });
   });
-  if (respClose && respCard) {
-    respClose.addEventListener("click", () => {
-      respCard.classList.remove("visible"); respCard.inert = true;
-      promptInput.focus({preventScroll:true});
-    });
-  }
-  promptInput.addEventListener("focus", () => showField(true));
-  promptInput.addEventListener("blur", () => showField(pinned || promptTheater.dataset.state === "generating"));
+  respClose.addEventListener("click", editPrompt);
+  stop.addEventListener("click", editPrompt);
   plus.addEventListener("click", () => {
     pinned = !pinned;
     plus.setAttribute("aria-pressed", String(pinned));
-    showField(pinned);
+    updatePrompt();
   });
-  const heroMicBtn = document.getElementById("hero-mic-btn");
-  if (heroMicBtn) {
-    heroMicBtn.addEventListener("click", () => runHeroPrompt("What date is my flight to Fairbanks?"));
-  }
+  mic.addEventListener("click", () => {
+    if (reelActive) stopReel();
+    if (promptInput.value.trim() || promptTheater.dataset.state !== "idle") return;
+    promptVoiceStart = performance.now();
+    promptTheater.dataset.state = "voice";
+    status.textContent = "Playing a simulated voice question";
+    updatePrompt("edit");
+    stop.focus({preventScroll:true});
+    promptTimer = setTimeout(() => {
+      promptInput.value = "When is my flight?";
+      promptTheater.dataset.state = "idle";
+      if (document.activeElement === stop) promptInput.focus({preventScroll:true});
+      status.textContent = "Voice example ready to edit";
+      updatePrompt("edit");
+    }, 2160);
+  });
+  updatePrompt();
 
   // --------------------------------------------------------------------------
   // 4. ACT II — Borealis WebGL2 Shader (v1_sheet.png) with CSS fallback
@@ -1552,9 +1630,10 @@
     reelTimers = [];
     clearInterval(wmAutoTimer);
     if (promptTheater.dataset.state === "generating") {
-      clearTimeout(heroGenTimer);
+      clearTimeout(promptTimer);
       promptTheater.dataset.state = "idle";
-      showField(pinned);
+      status.textContent = "";
+      updatePrompt("settle");
     }
     stopLasso();
     playing.forEach(id => cancelAnimationFrame(id));

@@ -98,36 +98,38 @@
         <canvas class="hero-dotfield" id="hero-dotfield" aria-hidden="true"></canvas>
         <div class="prompt-theater" id="prompt-theater" data-state="idle">
           <div class="prompt-pill-shell">
+            <canvas class="prompt-trace" id="prompt-trace" aria-hidden="true"></canvas>
             <form class="prompt-pill" id="hero-prompt-form" autocomplete="off">
               <button type="button" class="prompt-plus" id="prompt-plus" aria-label="Keep the lights on" title="Keep the lights on" aria-pressed="false">
                 <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
               </button>
-              <input type="text" maxlength="240" id="hero-prompt-input" class="prompt-input" aria-describedby="prompt-note" placeholder="Ask anything" aria-label="Ask anything" />
-              <div class="prompt-generating-view" id="prompt-generating-view" role="status">
-                <span class="gen-label">Generating</span>
-                <span class="gen-orb-stack">
-                  <span class="gen-mini-orb gmo-1"></span>
-                  <span class="gen-mini-orb gmo-2"></span>
-                  <span class="gen-mini-orb gmo-3"></span>
-                </span>
+              <input type="text" maxlength="240" id="hero-prompt-input" class="prompt-input" aria-describedby="prompt-note" placeholder="Ask anything" aria-label="Ask anything" enterkeyhint="send" />
+              <div class="prompt-voice" aria-hidden="true">
+                <span>Voice demo</span>
+                <canvas id="prompt-wave"></canvas>
               </div>
               <div class="prompt-right-tools">
-                <button type="button" class="prompt-icon-btn" id="hero-mic-btn" title="Try a voice question" aria-label="Simulate a flight question">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+                <button type="button" class="prompt-icon-btn" id="hero-mic-btn" title="Preview a voice question" aria-label="Preview a simulated voice question">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M6 9v6m6-11v16m6-13v10"/></svg>
                 </button>
-                <button type="submit" class="prompt-submit-btn" id="hero-submit-btn" title="Send" aria-label="Submit prompt">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                <button type="submit" class="prompt-submit-btn" id="hero-submit-btn" title="Send" aria-label="Send question" disabled>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                </button>
+                <button type="button" class="prompt-stop-btn" id="prompt-stop" title="Stop" aria-label="Stop generating">
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>
                 </button>
               </div>
             </form>
           </div>
 
+          <div class="prompt-status" id="prompt-status" role="status"></div>
           <!-- Synthesized Response Drawer -->
-          <div class="hero-response-card" id="hero-response-card" inert aria-live="polite">
+          <div class="hero-response-card" id="hero-response-card" inert role="region" aria-labelledby="resp-tag">
             <div class="resp-head">
-              <span class="resp-spark">✦</span>
-              <span class="resp-tag" id="resp-tag">Gemini · Synthesized</span>
-              <button type="button" class="resp-close" id="resp-close" aria-label="Dismiss response">×</button>
+              <svg class="resp-spark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 0Q13.8 10.2 24 12Q13.8 13.8 12 24Q10.2 13.8 0 12Q10.2 10.2 12 0Z"/></svg>
+              <span class="resp-tag" id="resp-tag">Sample answer</span>
+              <button type="button" class="resp-close" id="resp-close" aria-label="Dismiss response"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
             </div>
             <p class="resp-body" id="resp-body"></p>
             <div class="resp-sources" id="resp-sources"></div>
@@ -150,7 +152,7 @@
           <button type="button" class="p-chip" data-prompt="What date is my flight to Fairbanks?">What date is my flight to Fairbanks?</button>
           <button type="button" class="p-chip" data-prompt="Craft my Northern Lights itinerary">Craft my Northern Lights itinerary</button>
         </div>
-        <p id="prompt-note">Try a question. Replies are simulated on this device.</p>
+        <p id="prompt-note">Try a question. Voice and replies are simulated on this device.</p>
       </div>
     </section>
 
@@ -817,6 +819,7 @@
   <script src="spark-flight.js"></script>
   <script src="preloader.js"></script>
   <script src="opening.js"></script>
+  <script src="prompt-motion.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
