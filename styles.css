@@ -660,6 +660,9 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   #dock-mic[aria-pressed="true"]::after { animation: none; }
   #dock-mic::before, #dock-mic::after { transition: none; }
 }
+.light-assist { flex-wrap: wrap; }
+.light-task { width: 45%; align-self: center; }
+@media (max-width: 680px) { .light-task { width: 100%; } }
 /* Light layout end */
 
 .borealis-frame {

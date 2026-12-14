@@ -76,3 +76,11 @@ test('the microphone expands with the composer and holds steady under the rising
   assert.equal(S.micPose(1430).radius, S.micPose(1470).radius);
   assert.ok(S.micPose(1470).x < S.dockPose(1470).width/3);
 });
+
+test('a task highlight recedes to the centre while the indicator advances right', () => {
+  for (let f=1471; f<1503; f++) {
+    const a = S.taskPose(f), b = S.taskPose(f+1);
+    assert.ok(a.hotspot >= b.hotspot && b.left >= a.left);
+    assert.ok(b.left < b.right && b.right <= 377);
+  }
+});

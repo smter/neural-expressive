@@ -217,6 +217,9 @@ const Studies = (() => {
       if (f<1471) {
         c.save(); c.translate(960,449); Surfaces.dock(c,f); c.restore(); return;
       }
+      if (f<1504) {
+        c.save(); c.translate(960,540); Surfaces.task(c,f); c.restore(); return;
+      }
       if (f<1537) {
         const watch = f>=1504;
         box(960,540,watch?564:914,watch?564:408,watch?300:74,'#144e48');

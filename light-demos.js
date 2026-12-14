@@ -12,6 +12,7 @@ const LightDemos = (() => {
     focus: [1284, 1349, 1332, Surfaces.focus],
     pulse: [1350, 1414, 1389, Surfaces.pulse],
     dock: [1415, 1470, 1439, (ctx, f) => Surfaces.dock(ctx, f, false)],
+    task: [1471, 1503, 1484, Surfaces.task],
   };
 
   function mount(motion) {
