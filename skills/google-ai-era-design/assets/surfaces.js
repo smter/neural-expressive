@@ -473,13 +473,15 @@ const Surfaces = (() => {
   }
   function task(c, f) {
     const {zoom, left, right, hotspot} = taskPose(f);
-    c.save(); c.scale(zoom,zoom);
+    // The bottom edge arrives first. The text plane straightens above it.
+    const lift = sample(f,[[1471,16],[1475,10],[1483,6],[1493,2],[1503,0]]);
+    c.save(); c.translate(0,-lift/2); c.scale(zoom,zoom + lift/412);
     const phase = (f-1471)*0.122;
-    const edge = stops(c.createLinearGradient(0,-207,0,206),['#34676044','#132824','#55b9be']);
+    const edge = stops(c.createLinearGradient(0,-207,0,206),['#34676013','#132824','#55b9be']);
     c.save(); blur(c,23); panel(c,0,1,858,434,85,edge); c.restore();
     c.save(); blur(c,6); panel(c,0,6,824,404,74,'#10201dea'); c.restore();
     c.save(); c.clip(panel(c,0,0,826,412,68,'#00000000'));
-    pool(c,0,168,402,271,'#57c4cd',0.47); c.restore();
+    pool(c,0,168,402,271,'#57c4cd',0.65); c.restore();
     pool(c,hotspot,205,172,31,'#8cffee',0.84);
     pool(c,12,205,350,16,'#a0faff',0.52);
     c.save(); blur(c,5);
@@ -488,21 +490,23 @@ const Surfaces = (() => {
     c.lineWidth = 8; c.stroke(hull); c.restore();
     diamonds(c,0,133,977,416,9,phase,'#93e9e7',(x,y) => {
       const bend = Math.hypot(Math.max(0,Math.abs(x)-344),Math.max(0,y-138));
-      const envelope = 0.47+0.79*Math.exp(-(((x-hotspot)/140)**2))+0.15*Math.cos(x/48-phase);
-      return clamp(1-Math.abs(bend-68)/74)*envelope*clamp((y+72)/233);
+      const envelope = 0.28+0.77*Math.exp(-(((x-hotspot)/140)**2))+0.15*Math.cos(x/48-phase);
+      return clamp(1-Math.abs(bend-68)/62)*envelope*clamp((y+38)/244);
     });
     c.save(); c.globalAlpha *= 0.2;
     diamonds(c,138,297,671,209,14,phase,'#6ed9d5',
       (x,y) => clamp(1-Math.hypot((x-128)/280,(y-224)/123))); c.restore();
-    panel(c,-336,-120,86,86,43,'#fff');
-    c.beginPath(); spark(c,-336,-120,30);
-    c.fillStyle = stops(c.createConicGradient(0,-336,-120),['#3079f6','#14c785','#f8c334','#ee5f60','#4b7df8']); c.fill();
+    panel(c,-331,-120,86,86,43,'#fff');
+    c.beginPath(); spark(c,-331,-120,24);
+    c.fillStyle = stops(c.createConicGradient(0,-331,-120),['#3079f6','#14c785','#f8c334','#ee5f60','#4b7df8']); c.fill();
     panel(c,329,-120,70,70,35,'#ffdc14');
     line(c,[[312,-102],[345,-136],[321,-136]],8,'#071d26');
     line(c,[[345,-136],[345,-112]],8,'#071d26');
-    label(c,'Preparing your trip in Expedia',-261,-140,31,'#f2fff9','left',500);
-    label(c,'Searching for snowshoe guides',-261,-93,29,'#d7e3de','left');
-    label(c,'in Fairbanks…',-261,-53,29,'#d7e3de','left');
+    c.letterSpacing = '1px';
+    label(c,'Preparing your trip in Expedia',-255,-140,31,'#f2fff9','left',500);
+    c.letterSpacing = '1.3px';
+    label(c,'Searching for snowshoe guides',-255,-92,29,'#d7e3de','left');
+    label(c,'in Fairbanks…',-255,-52,29,'#d7e3de','left');
     if (f <= 1503) {
       line(c,[[-377,40],[left-26,40]],3,'#546361');
       if (right<350) line(c,[[right+26,40],[377,40]],3,'#546361');
@@ -516,10 +520,11 @@ const Surfaces = (() => {
         if (end > x) line(c,[[x,40],[end,40]],12,'#8a9c98');
       }
     }
-    for (const x of [-191,191]) {
-      const path = panel(c,x,130,366,87,44,'#011b1b26');
+    c.letterSpacing = '0.6px';
+    for (const x of [-201,201]) {
+      const path = panel(c,x,128,358,87,44,'#011b1b26');
       c.lineWidth = 1.5; c.strokeStyle = '#708c865e'; c.stroke(path);
-      label(c,x<0 ? 'Stop task' : 'View progress',x,131,30,'#65d7bf','center',500);
+      label(c,x<0 ? 'Stop task' : 'View progress',x,129,30,'#65d7bf','center',500);
     }
     c.restore();
   }
