@@ -110,16 +110,8 @@ const Surfaces = (() => {
   }
 
   function badge(c, index) {
-    if (index === 2) {
-      panel(c,0,0,15,16,3,'#5685d1'); label(c,'31',0,0,10);
-    } else if (index === 1) {
-      for (const color of ['#4486db','#153d70','#f3a531','#e53e50']) {
-        c.beginPath(); c.arc(4.3,0,4.3,0,Math.PI); c.fillStyle = color; c.fill();
-        c.rotate(Math.PI/2);
-      }
-    } else if (index === 0) {
-      line(c,[[-7,6],[-7,-5],[0,0]],3.8,'#e0354a');
-      line(c,[[0,0],[7,-5],[7,6]],3.8,stops(c.createLinearGradient(0,-5,7,3),['#ef3650','#ec9c31','#3578d9']));
+    if (index >= 0) {
+      Marks.draw(c,['Gmail','Photos','Calendar'][index],0,0,19);
     } else if (index === -1) {
       for (let i=0;i<12;i++) {
         c.rotate(tau/12); panel(c,0,-6,4,5,1,'#d88236');

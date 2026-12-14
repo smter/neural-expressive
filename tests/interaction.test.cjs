@@ -24,3 +24,11 @@ test('the lasso crosses the top and stops with an open gap at the lower left', (
     assert.ok(tip.x>80 && tip.x<820 && tip.y>65 && tip.y<630);
   }
 });
+
+test('the final cut sequence and mark inspector cover the same 17 shapes', () => {
+  const marks = runInNewContext(`${asset('energy.js')}\n${asset('marks.js')}\nMarks`);
+  const score = runInNewContext(`${asset('studies/score.js')}\nFilmScore`);
+  const names = new Set(score.find(row=>row.start===2573).cues.map(([,name])=>name));
+  assert.equal(names.size,17);
+  assert.deepEqual(new Set(Object.keys(marks.notes)),names);
+});

@@ -403,7 +403,7 @@
                       <div class="gl-source-card" id="gl-source-card">
                         <div class="gl-sc-head"><span class="gl-sc-links"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg> Source</span></div>
                         <div class="gl-sc-item">
-                          <span class="gl-m-icon">M</span>
+                          <canvas class="gl-m-icon" data-mark="Gmail" width="96" height="96" aria-label="Gmail"></canvas>
                           <div>
                             <div class="gl-sc-title">Booking confirmation · Fairbanks</div>
                             <div class="gl-sc-meta">Denali Airways reservations · 11:35 AM</div>
@@ -433,38 +433,13 @@
             <div class="pb-tile pb-workspace-tile" id="tile-workspace">
               <div class="ws-trio">
                 <button type="button" class="ws-app" data-app="gmail" aria-label="Gmail icon pulse">
-                  <svg viewBox="0 0 64 64" width="54" height="54">
-                    <defs>
-                      <linearGradient id="ws-gm-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fc423f"/><stop offset="100%" stop-color="#ff63a1"/></linearGradient>
-                      <linearGradient id="ws-gm-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3186ff"/><stop offset="100%" stop-color="#a9a8ff"/></linearGradient>
-                      <linearGradient id="ws-gm-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#01af57"/><stop offset="100%" stop-color="#79c8ff"/></linearGradient>
-                    </defs>
-                    <rect x="8" y="16" width="11" height="34" rx="5.5" fill="url(#ws-gm-b)"/>
-                    <rect x="45" y="16" width="11" height="34" rx="5.5" fill="url(#ws-gm-g)"/>
-                    <path d="M13 18l19 15 19-15" fill="none" stroke="url(#ws-gm-r)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M46 18l5-4" stroke="#fec802" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
-                  </svg>
+                  <canvas data-mark="Gmail" width="140" height="140" aria-hidden="true"></canvas>
                 </button>
                 <button type="button" class="ws-app" data-app="calendar" aria-label="Calendar icon pulse">
-                  <svg viewBox="0 0 64 64" width="54" height="54">
-                    <defs>
-                      <linearGradient id="ws-cal-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3186ff"/><stop offset="65%" stop-color="#5d94ff"/><stop offset="100%" stop-color="#a9a8ff"/></linearGradient>
-                      <linearGradient id="ws-cal-top" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8cb8ff"/><stop offset="100%" stop-color="#b4a0ff"/></linearGradient>
-                    </defs>
-                    <rect x="14" y="9" width="36" height="14" rx="7" fill="url(#ws-cal-top)"/>
-                    <rect x="10" y="15" width="44" height="40" rx="12" fill="url(#ws-cal-bg)"/>
-                    <text x="32" y="43" text-anchor="middle" fill="#fff" font-family="Outfit,sans-serif" font-weight="600" font-size="22">31</text>
-                  </svg>
+                  <canvas data-mark="Calendar" width="140" height="140" aria-hidden="true"></canvas>
                 </button>
                 <button type="button" class="ws-app" data-app="chat" aria-label="Chat icon pulse">
-                  <svg viewBox="0 0 64 64" width="54" height="54">
-                    <defs>
-                      <linearGradient id="ws-ch-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#01af57"/><stop offset="70%" stop-color="#17c784"/><stop offset="100%" stop-color="#79c8ff"/></linearGradient>
-                    </defs>
-                    <rect x="13" y="12" width="38" height="26" rx="13" fill="#00c46b" opacity="0.65"/>
-                    <path d="M22 18h20c9 0 14 5.8 14 13.5S51 45 42 45H27l-9 7v-8.2C12 42 8 37.4 8 31.5 8 23.8 13 18 22 18z" fill="url(#ws-ch-bg)"/>
-                    <path d="M24 31c2.4 3.4 5.2 4.8 8 4.8s5.6-1.4 8-4.8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
-                  </svg>
+                  <canvas data-mark="Chat" width="140" height="140" aria-hidden="true"></canvas>
                 </button>
               </div>
             </div>
@@ -755,88 +730,42 @@
     </section>
 
     <section class="act act-icons" id="act-icons">
-      <div class="container">
-        <div class="section-head section-head-light">
+      <div class="essay spread smile-story">
+        <div class="essay-copy">
           <span class="section-index">Icons</span>
-          <h2 class="section-title">Familiar at a glance</h2>
-          <p class="section-desc">The smile in Chat. The folded corner in Docs. A single gesture brings each familiar shape to life.</p>
+          <h2>It starts with a smile</h2>
+          <p>A white line bends across a wash of green. Pull back and the line becomes the smile in Chat.</p>
+          <button class="mail-play" type="button" id="smile-play">Replay the smile</button>
         </div>
-
-        <div class="icons-toolbar">
-          <button type="button" class="ic-tool-btn ic-tool-primary" id="btn-icon-wave">Play the icons</button>
-          <button type="button" class="ic-tool-btn" id="btn-silhouette" aria-pressed="false">Monochrome</button>
-          <span class="ic-inspector-badge" id="ic-inspector-badge">Choose an icon for a closer look.</span>
+        <div class="ib-card" id="macro-chat" title="Replay the smile">
+          <canvas id="chat-study" width="1152" height="648" aria-hidden="true"></canvas>
         </div>
-
-        <!-- 3-column Icons Bento from v3/f_004.png -->
-        <div class="icons-bento" id="icons-bento">
-          <!-- Left Column: Chat Curve Macro + Docs Fold -->
-          <div class="ib-col ib-col-side">
-            <div class="ib-card ib-macro-chat" id="macro-chat" title="Replay the two-scale smile">
-              <canvas id="chat-study" width="960" height="540" aria-hidden="true"></canvas>
-              <span class="ib-corner-tag">Chat · Replay the smile</span>
-            </div>
-            <div class="ib-card ib-macro-docs" id="macro-docs" title="Click to replay Docs fold ignition">
-              <svg class="macro-docs-svg" viewBox="0 0 180 180" width="150" height="150">
-                <defs>
-                  <linearGradient id="md-body" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0%" stop-color="#2c7dff"/><stop offset="68%" stop-color="#4e91ff"/><stop offset="100%" stop-color="#a2a6ff"/></linearGradient>
-                  <linearGradient id="md-fold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c3e0ff"/><stop offset="100%" stop-color="#87b8ff"/></linearGradient>
-                </defs>
-                <path class="md-sheet" d="M46 26h54l36 36v82a16 16 0 01-16 16H46a16 16 0 01-16-16V42a16 16 0 0116-16z" fill="url(#md-body)"/>
-                <path class="md-ear" d="M100 26v24a12 12 0 0012 12h24z" fill="url(#md-fold)"/>
-                <line class="md-line md-l1" x1="54" y1="104" x2="112" y2="104" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
-                <line class="md-line md-l2" x1="54" y1="126" x2="94" y2="126" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
-              </svg>
-              <span class="ib-corner-tag">Docs · A folded corner</span>
-            </div>
+      </div>
+      <div class="marks" id="icons-bento">
+        <div class="essay spread">
+          <div class="mark-focus">
+            <canvas id="mark-large" width="720" height="720" aria-hidden="true"></canvas>
+            <div id="ic-inspector-badge"><strong></strong><span></span></div>
           </div>
-
-          <!-- Center Tall Card: 3x5 Grid of 15 Living SVG Icons (populated + wired in app.js) -->
-          <div class="ib-card ib-center-grid" id="ib-center-grid"></div>
-
-          <!-- Right Column: Keep Lightbulb Bloom + Gmail Fold Macro -->
-          <div class="ib-col ib-col-side">
-            <div class="ib-card ib-macro-keep" id="macro-keep" title="Click to ignite Keep filament bloom">
-              <svg class="macro-keep-svg" viewBox="-20 -20 220 220" width="176" height="176">
-                <defs>
-                  <radialGradient id="mk-halo" cx="50%" cy="48%" r="52%"><stop offset="0%" stop-color="#ffb8ef" stop-opacity="0.95"/><stop offset="48%" stop-color="#fec802" stop-opacity="0.52"/><stop offset="100%" stop-color="#fec802" stop-opacity="0"/></radialGradient>
-                  <radialGradient id="mk-bulb" cx="50%" cy="74%" r="72%"><stop offset="0%" stop-color="#fff4fc"/><stop offset="28%" stop-color="#ffaceb"/><stop offset="58%" stop-color="#ffdf55"/><stop offset="86%" stop-color="#fec802"/><stop offset="100%" stop-color="#f2a200"/></radialGradient>
-                </defs>
-                <circle class="mk-glow" cx="90" cy="80" r="96" fill="url(#mk-halo)"/>
-                <rect x="69" y="122" width="42" height="30" rx="16" fill="#eb9200"/>
-                <circle class="mk-glass" cx="90" cy="76" r="52" fill="url(#mk-bulb)"/>
-                <rect class="mk-filament" x="75" y="104" width="30" height="22" rx="11" fill="#ffffff"/>
-              </svg>
-              <span class="ib-corner-tag">Keep · A flash of pink</span>
-            </div>
-            <div class="ib-card ib-macro-gmail" id="macro-gmail" title="Click to ignite Gmail ribbon fold">
-              <svg class="macro-gmail-svg" viewBox="0 0 220 180" width="220" height="180" preserveAspectRatio="xMidYMid slice">
-                <defs>
-                  <linearGradient id="mg-left" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fc3c39"/><stop offset="100%" stop-color="#e82a2a"/></linearGradient>
-                  <linearGradient id="mg-diag" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6cb6"/><stop offset="48%" stop-color="#ff4868"/><stop offset="100%" stop-color="#fc3834"/></linearGradient>
-                </defs>
-                <rect x="34" y="42" width="60" height="150" rx="30" fill="url(#mg-left)"/>
-                <path class="mg-ribbon" d="M64 42l140 105" stroke="url(#mg-diag)" stroke-width="62" stroke-linecap="round"/>
-              </svg>
-              <span class="ib-corner-tag">Gmail · An envelope unfolds</span>
+          <div class="mark-chooser essay-copy">
+            <h3>What makes an icon familiar?</h3>
+            <p>Choose a mark, then switch off the color. Look for the one shape that gives it away.</p>
+            <div class="ib-center-grid" id="ib-center-grid" role="group" aria-label="Choose a mark"></div>
+            <div class="icons-toolbar">
+              <button type="button" class="ic-tool-btn" id="btn-icon-wave">Play the icons</button>
+              <button type="button" class="ic-tool-btn" id="btn-silhouette" aria-pressed="false">Monochrome</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- ACT VI: EVOLVING THE ANCHOR — WORDMARK TIMELINE & GRADIENT G FINALE -->
-    <!-- =================================================================== -->
     <section class="act act-wordmark" id="act-wordmark">
-      <div class="container">
-        <div class="section-head section-head-light">
+      <div class="essay">
+        <header class="essay-title">
           <span class="section-index">Wordmark</span>
-          <h2 class="section-title">The shapes we recognize</h2>
-          <p class="section-desc">Look at the curve of a G or the space inside an o. Small changes to these letters give a familiar name a new presence.</p>
-        </div>
-
-        <!-- Interactive Wordmark Evolution Stage (v4_sheet.png) -->
+          <h2>Six letters, one familiar shape</h2>
+        </header>
         <div class="wm-stage-card" id="wm-stage-card">
           <div class="wm-stage-top">
             <div class="wm-era-meta">
@@ -871,7 +800,7 @@
             <div class="finale-morph-box" id="finale-morph-box" title="Move across the mark to shift color or click to replay the finale">
               <canvas id="finale-g-canvas" width="420" height="420"></canvas>
             </div>
-            <h3 class="finale-quote">The color settles. The silhouette stays.</h3>
+            <h3 class="finale-quote">Back to a single G.</h3>
             <div class="finale-actions">
               <button type="button" class="wm-btn wm-btn-dark" id="finale-replay-btn">Replay the finale</button>
               <a href="#act-hero" class="wm-btn">Back to the top ↑</a>
@@ -891,6 +820,7 @@
 
   <script src="skills/google-ai-era-design/assets/energy.js"></script>
   <script src="skills/google-ai-era-design/assets/material-glyphs.js"></script>
+  <script src="skills/google-ai-era-design/assets/marks.js"></script>
   <script src="skills/google-ai-era-design/assets/interaction.js"></script>
   <script src="skills/google-ai-era-design/assets/surfaces.js"></script>
   <script src="light-demos.js"></script>

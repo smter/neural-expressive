@@ -353,54 +353,9 @@ const Studies = (() => {
     }
     function relay() {
       const [start, name] = FilmScore[14].cues.filter(([at])=>at<=f).pop();
-      const size = 1-0.41*unit(start,2715,2780);
-      c.save(); c.translate(960,540); c.scale(size,size);
-      const g = gradient(-181,137,158,-180,green,yellow,red,blue);
-      if(name==='Chat') { c.translate(-960,-540); smile(); }
-      else if(name==='Gemini') star(0,0,257,g);
-      else if(name==='Drive') {
-        line([[-187,113],[0,-209]],108,green);line([[0,-209],[187,113]],108,yellow);line([[-187,113],[187,113]],108,blue);
-      } else if(name==='Gmail') {
-        line([[-194,146],[-194,-142],[0,2]],94,red);
-        c.save(); c.filter=`blur(${(1-unit(f,2588,2615))*19*ratio}px)`;
-        line([[0,2],[194,-142],[194,146]],94,gradient(5,0,204,7,red,yellow,green,blue)); c.restore();
-      } else if(name==='Cloud') {
-        line([[-130,114],[130,114]],104,blue);arc(0,0,152,Math.PI,turn,101,g);
-        arc(-130,27,87,Math.PI/2,Math.PI*1.5,104,blue); arc(130,27,87,-Math.PI/2,Math.PI/2,104,green);
-      } else if(name==='Maps') {
-        dot(0,-64,192,g); line([[-102,53],[0,211],[102,53]],55,green); dot(0,-64,71,white);
-      } else if(name==='Home') {
-        line([[-173,-27],[0,-183],[173,-27],[173,147],[-173,147],[-173,-27]],87,g);
-      } else if(name==='Fit') {
-        line([[-155,-116],[0,146],[155,-116]],100,g); dot(-84,-78,115,g);dot(84,-78,115,g);
-      } else if(name==='Photos') {
-        for (const color of [blue,green,yellow,red]) {
-          c.rotate(Math.PI/2); c.beginPath(); c.arc(108,0,108,Math.PI,turn); c.fillStyle=color; c.fill();
-        }
-      } else if (name==='Keep') {
-        dot(0,-51,172,yellow); halo(0,28,109,'#ff75ba');
-        line([[-61,-45],[0,41],[61,-45]],23,white); line([[0,41],[0,86]],23,white);
-        box(0,145,168,66,32,'#ffae00'); box(0,205,107,30,15,yellow);
-      } else if (name==='Meet') {
-        box(-48,0,347,337,67,yellow); line([[178,-108],[69,0],[178,108],[178,-108]],67,'#ffb702');
-        halo(75,0,110,'#ff88c8'); dot(-130,82,36,white);
-      } else if (name==='Wallet') {
-        for (let i=0;i<3;i++) box(0,-89+i*45,386,225,54,[red,yellow,green][i]);
-        box(0,73,386,244,54,blue);
-      } else if (name==='Docs') {
-        box(0,0,346,428,56,blue);
-        c.beginPath(); c.moveTo(42,-214); c.lineTo(173,-83); c.lineTo(173,-214); c.fillStyle=white; c.fill();
-        c.beginPath(); c.moveTo(42,-214); c.lineTo(173,-83); c.lineTo(42,-83); c.fillStyle='#92cafe'; c.fill();
-        box(0,29,211,23,12,white); box(-29,104,153,23,12,white);
-      } else {
-        const color=({Sheets:green,Slides:yellow,Play:'#885afa',Calendar:blue})[name];
-        const symbol=({Calendar:'31',Sheets:'▦',Slides:'▭',Play:'▶'})[name];
-        box(-38,-42,358,353,74,color);
-        box(32,41,352,355,84,gradient(-130,-210,167,190,color,name==='Calendar'?'#8483ff':color));
-        halo(0,-47,180,name==='Sheets'?'#24e9cb':name==='Slides'?'#ffa5c2':'#9990ff');
-        text(symbol,22,42,167,white,700);
-      }
-      c.restore();
+      const size = sample(f, [[2573,520],[2708,520],[2719,508],[2743,434],[2757,382],[2779,314]]);
+      const duration = name === 'Gmail' ? 26 : 6;
+      Marks.draw(c,name,960,540,size,unit(f,start,start+duration));
     }
     function finale() {
       if(f>=2940) {background('#000');return;}

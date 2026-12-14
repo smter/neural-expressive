@@ -1315,129 +1315,14 @@
   }
 
   // --------------------------------------------------------------------------
-  // 8. ACT V — Bioluminescent 3x5 Icons Bento
-  // --------------------------------------------------------------------------
-  const ICONS_15 = [
-    {
-      name: "Google Cloud",
-      desc: "Four-color foundational platform · Fluid hue-shifted loop",
-      glow: "rgba(49, 134, 255, 0.85)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-cl-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fc423f"/><stop offset="35%" stop-color="#fec802"/><stop offset="68%" stop-color="#01af57"/><stop offset="100%" stop-color="#3186ff"/></linearGradient></defs><path d="M22 46h23a12 12 0 002.4-23.8A16 16 0 0016.8 25 11 11 0 0022 46z" fill="none" stroke="url(#ic-cl-g)" stroke-width="9" stroke-linejoin="round"/></svg>`,
-    },
-    {
-      name: "Slides",
-      desc: "Single hue: Periwinkle · Overlapping sheets ignite violet",
-      glow: "rgba(169, 168, 255, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-sl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6092ff"/><stop offset="100%" stop-color="#9e87ff"/></linearGradient></defs><rect x="10" y="18" width="22" height="28" rx="9" fill="#c7d8ff" opacity="0.85"/><rect x="17" y="14" width="26" height="36" rx="11" fill="#89a8ff" opacity="0.9"/><rect x="24" y="10" width="28" height="44" rx="13" fill="url(#ic-sl)"/><path d="M35 25l10 7-10 7V25z" fill="#fff"/></svg>`,
-    },
-    {
-      name: "Gemini",
-      desc: "Foundational intelligence · Luminous 4-hue radiant star",
-      glow: "rgba(121, 200, 255, 0.95)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-gem" x1="12%" y1="12%" x2="88%" y2="88%"><stop offset="0%" stop-color="#fc423f"/><stop offset="30%" stop-color="#fec802"/><stop offset="62%" stop-color="#01af57"/><stop offset="100%" stop-color="#3186ff"/></linearGradient></defs><path d="M32 6c2 15 11 24 26 26-15 2-24 11-26 26-2-15-11-24-26-26 15-2 24-11 26-26z" fill="url(#ic-gem)"/></svg>`,
-    },
-    {
-      name: "Google Keep",
-      desc: "Single hue: Gold · Rose-pink filament blooms from within",
-      glow: "rgba(255, 182, 232, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><radialGradient id="ic-kp" cx="50%" cy="68%" r="65%"><stop offset="0%" stop-color="#ffd0f4"/><stop offset="42%" stop-color="#ffaaec"/><stop offset="72%" stop-color="#fec802"/><stop offset="100%" stop-color="#f3a600"/></radialGradient></defs><rect x="25" y="43" width="14" height="11" rx="5.5" fill="#ea9300"/><circle cx="32" cy="28" r="17" fill="url(#ic-kp)"/><rect x="27" y="38" width="10" height="7" rx="3.5" fill="#fff"/></svg>`,
-    },
-    {
-      name: "Pixel Utility",
-      desc: "Single hue: Electric Blue · Luminous beam emitter",
-      glow: "rgba(49, 134, 255, 0.85)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a8c9ff"/><stop offset="50%" stop-color="#3186ff"/><stop offset="100%" stop-color="#2260e8"/></linearGradient></defs><path d="M21 12h22v8l-5 6v24a6 6 0 01-12 0V26l-5-6v-8z" fill="url(#ic-fl)"/><circle cx="32" cy="34" r="3.5" fill="#0b1b4a"/></svg>`,
-    },
-    {
-      name: "Google Drive",
-      desc: "Multi-plane intersections spark additive third hues",
-      glow: "rgba(1, 175, 87, 0.85)",
-      svg: `<svg viewBox="0 0 64 64"><path d="M24 14h16l14 24H38z" fill="#01af57"/><path d="M10 38l14-24 8 14-14 24z" fill="#3186ff"/><path d="M18 52l8-14h28l-8 14z" fill="#fec802"/><circle cx="24" cy="38" r="6" fill="#79c8ff" opacity="0.65"/></svg>`,
-    },
-    {
-      name: "Calendar",
-      desc: "Blue sheets cross paths to ignite luminous violet",
-      glow: "rgba(169, 168, 255, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-cal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3186ff"/><stop offset="100%" stop-color="#8c9eff"/></linearGradient></defs><rect x="16" y="10" width="32" height="12" rx="6" fill="#9bc3ff"/><rect x="12" y="15" width="40" height="38" rx="11" fill="url(#ic-cal)"/><text x="32" y="42" text-anchor="middle" fill="#fff" font-family="Outfit,sans-serif" font-weight="600" font-size="20">31</text></svg>`,
-    },
-    {
-      name: "Google G (AI Era)",
-      desc: "Anchor mark · Seamless hue-shifted 4-color fluid blend",
-      glow: "rgba(255, 168, 120, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-g-top" x1="10%" y1="0%" x2="90%" y2="80%"><stop offset="0%" stop-color="#fec802"/><stop offset="45%" stop-color="#fc423f"/><stop offset="100%" stop-color="#ff5e95"/></linearGradient><clipPath id="ic-g-clip"><path d="M54 32.6c0-1.9-.2-3.7-.5-5.4H32v10.2h12.3c-.5 2.9-2.2 5.4-4.7 7-2 1.4-4.7 2.2-7.6 2.2-5.9 0-10.9-4-12.7-9.4-.5-1.4-.7-2.9-.7-4.5s.2-3.1.7-4.5c1.8-5.4 6.8-10.2 12.7-10.2 3.4 0 6.4 1.2 8.8 3.4l6.6-6.6C43.4 10.3 38.2 8 32 8 23.1 8 15.3 13.6 11.5 21.3 9.9 23.7 9 27.3 9 31.1s.9 7.4 2.5 10.6C15.3 49.4 23.1 55 32 55c6.2 0 11.4-2 15.2-5.6 4.5-4.1 6.8-10.2 6.8-16.8z"/></clipPath></defs><g clip-path="url(#ic-g-clip)"><rect x="4" y="4" width="56" height="56" fill="#3186ff"/><ellipse cx="14" cy="34" rx="22" ry="24" fill="#fec802"/><ellipse cx="32" cy="10" rx="28" ry="18" fill="url(#ic-g-top)"/><ellipse cx="26" cy="54" rx="26" ry="18" fill="#01af57"/><ellipse cx="52" cy="36" rx="22" ry="22" fill="#3186ff"/></g></svg>`,
-    },
-    {
-      name: "Pixel Watch",
-      desc: "Unified hardware contour · Periwinkle halo bezel",
-      glow: "rgba(169, 168, 255, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-wt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3186ff"/><stop offset="100%" stop-color="#a9a8ff"/></linearGradient></defs><rect x="22" y="6" width="20" height="52" rx="10" fill="url(#ic-wt)"/><circle cx="32" cy="32" r="15" fill="#131c42" stroke="#8fb6ff" stroke-width="2.5"/><path d="M32 32l-7-4M32 32l8-5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`,
-    },
-    {
-      name: "Google Fit",
-      desc: "Energetic 4-color overlapping ribbon heart",
-      glow: "rgba(255, 99, 161, 0.85)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-fit" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3186ff"/><stop offset="45%" stop-color="#01af57"/><stop offset="72%" stop-color="#fec802"/><stop offset="100%" stop-color="#fc423f"/></linearGradient></defs><path d="M32 52S12 39 12 24a11 11 0 0120-6.2A11 11 0 0152 24c0 15-20 28-20 28z" fill="url(#ic-fit)"/></svg>`,
-    },
-    {
-      name: "Workspace Sheets",
-      desc: "Translucent angled cards · Additive cyan edge",
-      glow: "rgba(121, 200, 255, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><rect x="13" y="16" width="16" height="32" rx="5" transform="skewY(-12)" fill="#4f6eff"/><rect x="24" y="18" width="16" height="32" rx="5" transform="skewY(-12)" fill="#3186ff"/><rect x="35" y="20" width="16" height="32" rx="5" transform="skewY(-12)" fill="#79c8ff"/></svg>`,
-    },
-    {
-      name: "Health Pulse",
-      desc: "Red + Blush · Bioluminescent heartbeat trace",
-      glow: "rgba(255, 99, 161, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="11" fill="#ffc4d9"/><path d="M12 34h10l5-12 8 20 5-8h12" fill="none" stroke="#fc3636" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    },
-    {
-      name: "Google Chat",
-      desc: "Emerald + Cyan · Iconic smile writes on collision",
-      glow: "rgba(121, 200, 255, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-ch" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#01af57"/><stop offset="100%" stop-color="#5cd9c4"/></linearGradient></defs><path d="M20 15h24c8 0 12 5 12 12s-4 12-12 12H26l-9 7v-7.5C11 36.8 8 32.5 8 27c0-7 4-12 12-12z" fill="url(#ic-ch)"/><path d="M23 27c2.4 3.4 5.2 4.8 9 4.8s6.6-1.4 9-4.8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg>`,
-    },
-    {
-      name: "Pixel Weather",
-      desc: "Warm Gold + Rose halo · Soft dimensional cloud",
-      glow: "rgba(254, 200, 2, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><radialGradient id="ic-sun" cx="45%" cy="45%" r="55%"><stop offset="0%" stop-color="#fff07a"/><stop offset="70%" stop-color="#fec802"/><stop offset="100%" stop-color="#ff9944"/></radialGradient></defs><circle cx="29" cy="30" r="16" fill="url(#ic-sun)"/><path d="M30 46h18a8 8 0 001.5-15.8A10 10 0 0031 32a7 7 0 00-1 14z" fill="#ffffff" opacity="0.95"/></svg>`,
-    },
-    {
-      name: "Google Maps",
-      desc: "Hue-shifted 4-color beacon pin",
-      glow: "rgba(1, 175, 87, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-mp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fc423f"/><stop offset="35%" stop-color="#fec802"/><stop offset="68%" stop-color="#01af57"/><stop offset="100%" stop-color="#3186ff"/></linearGradient></defs><path d="M32 10c-10 0-18 8-18 18 0 12.5 18 27 18 27s18-14.5 18-27c0-10-8-18-18-18z" fill="url(#ic-mp)"/><circle cx="32" cy="27" r="7" fill="#000"/></svg>`,
-    },
-  ];
-
-  const centerGrid = document.getElementById("ib-center-grid");
-  const icInspector = document.getElementById("ic-inspector-badge");
-  const iconButtons = [];
-
-  if (centerGrid) {
-    ICONS_15.forEach((ic, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "bento-icon-btn";
-      btn.style.setProperty("--ic-glow", ic.glow);
-      btn.setAttribute("aria-label", ic.name);
-      btn.innerHTML = ic.svg;
-      const ignite = () => {
-        btn.classList.add("ignited");
-        if (icInspector) icInspector.textContent = `${ic.name} — ${ic.desc}`;
-        setTimeout(() => btn.classList.remove("ignited"), 680);
-      };
-      btn.addEventListener("pointerenter", () => {
-        if (icInspector) icInspector.textContent = `${ic.name} — ${ic.desc}`;
-      });
-      btn.addEventListener("click", () => {
-        ignite();
-        Sound.chime(440 + (idx % 5) * 65, 0.24, 0.04);
-      });
-      centerGrid.appendChild(btn);
-      iconButtons.push(btn);
-    });
+  // 8. One painter for the small icons, inspectable marks and final cuts.
+  function drawMark(canvas,name,progress=1) {
+    const ctx = canvas.getContext("2d");
+    const size = canvas.width;
+    ctx.clearRect(0,0,size,size);
+    Marks.draw(ctx,name,size/2,size/2,size*.86,progress);
   }
+  document.querySelectorAll("canvas[data-mark]").forEach(canvas => drawMark(canvas,canvas.dataset.mark));
 
   // Restartable demonstrations share the same frame clock and resting poses as the study player.
   const playing = new Map();
@@ -1457,54 +1342,56 @@
   drawChat(2535);
   function replayChat() { playStudy(chatStudy,2525,2572,drawChat,0.55); }
 
-  // Macro cards ignition
-  function triggerMacro(id, cls = "igniting") {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.classList.remove(cls);
-    void el.offsetWidth;
-    el.classList.add(cls);
-    setTimeout(() => el.classList.remove(cls), 950);
-  }
   const macroChat = document.getElementById("macro-chat");
-  const macroDocs = document.getElementById("macro-docs");
-  const macroKeep = document.getElementById("macro-keep");
-  const macroGmail = document.getElementById("macro-gmail");
-  if (macroChat) macroChat.addEventListener("click", () => { replayChat(); Sound.chime(500, 0.28, 0.04); });
-  if (macroDocs) macroDocs.addEventListener("click", () => { triggerMacro("macro-docs"); Sound.chime(560, 0.28, 0.04); });
-  if (macroKeep) macroKeep.addEventListener("click", () => { triggerMacro("macro-keep"); Sound.chime(640, 0.28, 0.04); });
-  if (macroGmail) macroGmail.addEventListener("click", () => { triggerMacro("macro-gmail"); Sound.chime(600, 0.28, 0.04); });
-
-  function runBioluminescentWave() {
-    Sound.chord([440, 554.37, 659.25, 880]);
-    replayChat();
-    setTimeout(() => triggerMacro("macro-docs"), 180);
-    iconButtons.forEach((btn, idx) => {
-      const row = Math.floor(idx / 3);
-      const col = idx % 3;
-      const delay = (row + col) * 75;
-      setTimeout(() => {
-        btn.classList.add("ignited");
-        setTimeout(() => btn.classList.remove("ignited"), 580);
-      }, delay);
-    });
-    setTimeout(() => triggerMacro("macro-keep"), 340);
-    setTimeout(() => triggerMacro("macro-gmail"), 520);
-  }
+  macroChat.addEventListener("click", replayChat);
+  document.getElementById("smile-play").addEventListener("click",replayChat);
+  const centerGrid = document.getElementById("ib-center-grid");
+  const icInspector = document.getElementById("ic-inspector-badge");
+  const markLarge = document.getElementById("mark-large");
   const btnIconWave = document.getElementById("btn-icon-wave");
-  if (btnIconWave) btnIconWave.addEventListener("click", runBioluminescentWave);
-
   const btnSil = document.getElementById("btn-silhouette");
-  const iconsBento = document.getElementById("icons-bento");
-  if (btnSil && iconsBento) {
-    btnSil.addEventListener("click", () => {
-      const on = iconsBento.classList.toggle("silhouette");
-      btnSil.setAttribute("aria-pressed", String(on));
-      Sound.chime(on ? 380 : 580, 0.2, 0.035);
-    });
+  const marks = Object.keys(Marks.notes);
+  let markIndex = 1, cycling = false, markAge = 0, markLast = 0;
+  function showIcon(next) {
+    markIndex = next;
+    const name = marks[markIndex];
+    icInspector.firstElementChild.textContent = name;
+    icInspector.lastElementChild.textContent = Marks.notes[name];
+    Array.from(centerGrid.children).forEach((el,i) => el.setAttribute("aria-pressed",String(i === markIndex)));
+    markAge = 0; markLast = 0;
+    drawMark(markLarge,name);
   }
+  function setCycling(on) {
+    cycling = on;
+    btnIconWave.textContent = on ? "Pause icons" : motion.matches ? "Next icon" : "Play the icons";
+  }
+  const refreshMark = onStage(markLarge,ts => {
+    markAge += Math.min(60,ts-(markLast || ts)); markLast = ts;
+    if (motion.matches) { setCycling(false); drawMark(markLarge,marks[markIndex]); return false; }
+    if (cycling && markAge >= 1400) showIcon((markIndex+1)%marks.length);
+    if (markAge < 660) drawMark(markLarge,marks[markIndex],Energy.unit(markAge,0,585));
+    return cycling || markAge<610;
+  });
+  marks.forEach((name,i) => {
+    const button=document.createElement("button");
+    button.type="button"; button.setAttribute("aria-label",name); button.title=name;
+    const canvas=document.createElement("canvas");
+    canvas.width=canvas.height=160; canvas.setAttribute("aria-hidden","true");
+    button.append(canvas); centerGrid.append(button); drawMark(canvas,name);
+    button.addEventListener("click", () => { setCycling(false); showIcon(i); refreshMark(); });
+  });
+  showIcon(1); setCycling(false);
+  function runBioluminescentWave() {
+    if (motion.matches) showIcon((markIndex+1)%marks.length);
+    else { setCycling(!cycling); if (cycling) showIcon((markIndex+1)%marks.length); }
+    refreshMark();
+  }
+  btnIconWave.addEventListener("click", runBioluminescentWave);
+  btnSil.addEventListener("click", () => {
+    const on = document.getElementById("icons-bento").classList.toggle("silhouette");
+    btnSil.setAttribute("aria-pressed",String(on));
+  });
 
-  // --------------------------------------------------------------------------
   // 9. ACT VI — Wordmark Evolution (v4_sheet.png) & Fluid Gradient G Finale
   // --------------------------------------------------------------------------
   const WORDMARK_ERAS = [
@@ -1752,8 +1639,9 @@
     hold(2600, () => visitAct("act-colors"));
     hold(2600, () => visitAct("chroma"));
     hold(3000, () => { visitAct("one-plus-one-lab"); opoState.forEach(st => { st.tx = 92; st.ty = 82; }); });
-    hold(3600, () => { visitAct("act-icons"); runBioluminescentWave(); });
-    hold(1700, () => { visitAct("act-wordmark"); playWordmarkEvolution(); });
+    hold(2700, () => { visitAct("act-icons"); replayChat(); });
+    hold(4300, () => { visitAct("icons-bento"); if (!cycling) runBioluminescentWave(); });
+    hold(1700, () => { setCycling(false); visitAct("wm-stage-card"); playWordmarkEvolution(); });
     hold(4700, replayFinaleSequence);
     hold(0, stopReel);
   }

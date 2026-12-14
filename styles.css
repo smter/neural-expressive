@@ -1445,137 +1445,47 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .opo-meta span { color: #5e677a; font-size: 12px; }
 
 /* ========================================================================== */
-/* ACT V: BIOLUMINESCENT ICONS BENTO (v3_sheet.png / v3 f_004)                */
-/* ========================================================================== */
-.act-icons { background: var(--gallery-bg); color: var(--ink-dark); }
-
-.icons-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 24px;
-}
-.ic-tool-btn {
-  border: 1px solid rgba(17, 19, 24, 0.14);
-  background: #ffffff;
-  color: var(--ink-dark);
-  font-size: 13.5px;
-  font-weight: 500;
-  padding: 10px 18px;
-  border-radius: 999px;
-  transition: all 0.25s var(--ease-expressive);
-}
-.ic-tool-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06); }
-.ic-tool-primary { background: #111318; color: #ffffff; border-color: transparent; }
-.ic-tool-btn[aria-pressed="true"] { background: #3186ff; color: #fff; border-color: transparent; }
-.ic-inspector-badge { margin-left: auto; font-family: var(--font-mono); font-size: 12px; color: #4c566b; background: rgba(255,255,255,0.8); padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(17,19,24,0.07); }
-
-.icons-bento {
-  display: grid;
-  grid-template-columns: 1fr 1.38fr 1fr;
-  gap: 18px;
-  background: #ffffff;
-  padding: 18px;
-  border-radius: 38px;
-  box-shadow: 0 24px 64px rgba(17, 25, 56, 0.08);
-}
-.ib-col-side { display: flex; flex-direction: column; gap: 18px; }
-.ib-card {
-  position: relative;
-  border-radius: 28px;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-}
-.ib-corner-tag {
-  position: absolute;
-  left: 16px;
-  bottom: 14px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: rgba(255, 255, 255, 0.62);
-  pointer-events: none;
+/* From the Chat detail to an index of shapes. */
+.act-icons, .act-wordmark { padding: 0; font-family: var(--page-font); background: #fff; color: #181b22; }
+.smile-story { border-top: 1px solid #e1e5ec; }
+#macro-chat { cursor: pointer; }
+#chat-study { width: 100%; display: block; }
+.marks { background: #f5f7fa; scroll-margin-top: var(--nav-height); }
+.marks .spread { grid-template-columns: 48fr 44fr; }
+.mark-focus { text-align: center; }
+#mark-large { display: block; margin-inline: auto; width: min(85%,440px); height: auto; }
+#ic-inspector-badge { margin: 1.5em auto 0; min-height: 5em; max-width: 34ch; font-size: 17px; line-height: 1.42; color: #52565d; text-wrap: balance; }
+#ic-inspector-badge strong { display: block; color: #15171b; font-size: 22px; margin-bottom: 5px; }
+.ib-center-grid { margin-block: 32px; display: grid; grid-template-columns: repeat(6,1fr); gap: clamp(3px,.6vw,12px); }
+.ib-center-grid button { background: transparent; padding: 10%; border: 2px solid transparent; min-width: 0; border-radius: 24%; }
+.ib-center-grid button:hover { background: white; }
+.ib-center-grid button[aria-pressed=true] { background: #fff; border-color: #347bea; }
+.ib-center-grid canvas { display: block; width: 100%; }
+.ws-app canvas { width: 54px; height: 54px; }
+.marks.silhouette canvas { filter: grayscale(1); }
+.icons-toolbar { display: flex; gap: 9px; flex-wrap: wrap; }
+.ic-tool-btn { font: 500 15px var(--page-font); color: #212630; border: 1px solid #bec5d1; background: transparent; padding: 12px 18px; border-radius: 99px; }
+.ic-tool-btn:first-child, .ic-tool-btn[aria-pressed=true] { background: #15171b; border-color: transparent; color: white; }
+@media (max-width: 800px) {
+  .marks .spread { display: flex; flex-direction: column; }
+  .marks .mark-chooser { display: contents; }
+  .mark-chooser h3, .mark-chooser p { order: -1; }
+  .marks .spread { gap: 16px; }
+  .marks .mark-chooser p, .marks .mark-chooser h3 { width: 100%; margin: 0; }
+  #mark-large { width: min(46vw,240px); }
+  #ic-inspector-badge { font-size: 15px; margin: 6px 0 0; }
+  .marks .ib-center-grid { margin: 0; padding: 0; width: min(100%,435px); }
+  .ic-tool-btn { font-size: 14px; padding: 11px 12px; }
 }
 
-/* Left Top: Macro Chat Curve */
-.ib-macro-chat { height: 274px; background:#fff; cursor:pointer; }
-.ib-macro-chat .ib-corner-tag { background:#0e251d; color:white; padding:5px 10px; border-radius:16px; }
-#chat-study { width:100%; height:100%; object-fit:cover; }
-
-/* Left Bottom: Macro Docs Fold */
-.ib-macro-docs { height: 274px; background: #040d33; cursor: pointer; }
-.macro-docs-svg { transition: transform 0.45s var(--ease-spring); }
-.ib-macro-docs:hover .macro-docs-svg { transform: scale(1.07); }
-.md-line { stroke-dasharray: 70; stroke-dashoffset: 0; }
-.ib-macro-docs.igniting .md-ear { animation: docsEar 0.7s var(--ease-spring); transform-origin: 112px 44px; }
-.ib-macro-docs.igniting .md-l1 { animation: drawStroke 0.65s var(--ease-expressive); }
-.ib-macro-docs.igniting .md-l2 { animation: drawStroke 0.65s 0.14s var(--ease-expressive) backwards; }
-@keyframes docsEar { 0% { transform: scale(0.2); opacity: 0.4; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
-@keyframes drawStroke { from { stroke-dashoffset: 70; } to { stroke-dashoffset: 0; } }
-
-/* Center Tall Card: 3x5 Grid of 15 Living Icons */
-.ib-center-grid {
-  background: #000000;
-  padding: 26px 22px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(5, 1fr);
-  gap: 10px;
-  min-height: 566px;
-}
-.bento-icon-btn {
-  position: relative;
-  border: none;
-  background: transparent;
-  border-radius: 22px;
-  display: grid;
-  place-items: center;
-  padding: 10px;
-  transition: transform 0.4s var(--ease-spring), background 0.3s;
-}
-.bento-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
-  transform: scale(1.14);
-}
-.bento-icon-btn svg { width: 58px; height: 58px; transition: filter 0.35s, transform 0.45s var(--ease-spring); }
-.bento-icon-btn.ignited svg {
-  transform: scale(1.22);
-  filter: drop-shadow(0 0 18px var(--ic-glow, rgba(121, 200, 255, 0.85)));
-}
-/* Silhouette monochrome test */
-.icons-bento.silhouette .bento-icon-btn svg,
-.icons-bento.silhouette .macro-docs-svg,
-.icons-bento.silhouette .macro-keep-svg,
-.icons-bento.silhouette .macro-gmail-svg {
-  filter: grayscale(1) brightness(1.25) contrast(1.15);
-}
-
-/* Right Top: Macro Keep Bulb Bloom */
-.ib-macro-keep { height: 274px; background: #260318; cursor: pointer; }
-.mk-glow { animation: bulbBreathe 3.8s ease-in-out infinite alternate; transform-origin: 90px 80px; }
-@keyframes bulbBreathe { 0% { opacity: 0.55; transform: scale(0.92); } 100% { opacity: 1; transform: scale(1.08); } }
-.ib-macro-keep.igniting .mk-glass { animation: bulbFlash 0.85s var(--ease-expressive); }
-@keyframes bulbFlash { 0% { opacity: 0.12; filter: blur(6px); } 45% { opacity: 1; filter: blur(0px) brightness(1.35); } 100% { opacity: 1; filter: brightness(1); } }
-
-/* Right Bottom: Macro Gmail Fold */
-.ib-macro-gmail { height: 274px; background: #290303; cursor: pointer; }
-.macro-gmail-svg { width: 100%; height: 100%; transition: transform 0.5s var(--ease-spring); }
-.ib-macro-gmail:hover .macro-gmail-svg { transform: scale(1.06); }
-.ib-macro-gmail.igniting .mg-ribbon { animation: gmailFlash 0.75s var(--ease-expressive); }
-@keyframes gmailFlash { 0% { filter: brightness(1); } 45% { filter: brightness(1.45) drop-shadow(0 0 18px #ff63a1); } 100% { filter: brightness(1); } }
-
-/* ========================================================================== */
 /* ACT VI: WORDMARK EVOLUTION (v4) & FLUID GRADIENT G FINALE (v0 f_049)       */
 /* ========================================================================== */
 .act-wordmark { background: #ffffff; color: var(--ink-dark); padding-bottom: 96px; }
 
 .wm-stage-card {
-  background: #f8f9fc;
-  border: 1px solid rgba(17, 19, 24, 0.08);
-  border-radius: 34px;
-  padding: 28px;
-  margin-bottom: 44px;
+  padding-block: 44px;
+  scroll-margin-top: var(--nav-height);
+  margin-bottom: 6vw;
 }
 .wm-stage-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
 .wm-era-meta { display: flex; align-items: center; gap: 12px; }
@@ -1680,10 +1590,8 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 
 /* Grand Finale Interactive Fluid Gradient G */
 .finale-stage {
-  border-radius: 36px;
-  background: radial-gradient(65% 65% at 50% 42%, #f4f7ff 0%, #ffffff 74%);
-  border: 1px solid rgba(17, 19, 24, 0.07);
-  padding: 58px 28px;
+  border-top: 1px solid #e2e5e9;
+  padding-block: 8vw;
   text-align: center;
 }
 .finale-inner { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
@@ -1705,11 +1613,8 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 
 /* Responsive Refinements */
 @media (max-width: 1024px) {
-  .cadence-grid { grid-template-columns: 1fr; }
   .products-bento { grid-template-columns: 1fr; }
-  .color-showcase-top { grid-template-columns: 1fr; }
   .opo-grid { grid-template-columns: repeat(2, 1fr); }
-  .icons-bento { grid-template-columns: 1fr; }
   .wm-timeline { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 640px) {
@@ -1726,7 +1631,6 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 #const-stage:has([aria-pressed="true"]) button[aria-pressed="false"] { opacity: .48; }
 #const-stage button[aria-pressed="true"] { box-shadow: 0 0 36px #488bffb0; }
 .m3-pill-slider { touch-action: none; }
-.icons-bento.silhouette #chat-study { filter: grayscale(1); }
 #spectral-ring-canvas { cursor:pointer; max-width:100%; height:auto; }
 #hero-prompt-form .prompt-plus[aria-pressed="true"] { background:#d8b8ff2b; transform:rotate(45deg); }
 .hero-stage :focus-visible:not(input), [role="button"]:focus-visible, [role="slider"]:focus-visible { outline:3px solid #6a9aff; outline-offset:4px; }
@@ -1764,8 +1668,6 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   #finale-g-canvas, #voice-wave-canvas { max-width:100%; height:auto; }
   .wm-display { font-size:clamp(46px,15.5vw,76px); }
   .ib-center-grid { padding:16px 6px; gap:4px; }
-  .bento-icon-btn { padding:5px; }
-  .bento-icon-btn svg { max-width:100%; }
   .constellation-panel { padding:16px; }
   .const-stage { height:auto; padding:12px 4px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 4px; justify-items:center; align-items:center; }
   .const-stage .c-node, .const-stage .c-gen-pill, .const-stage .c-orb { position:static; transform:none; }
