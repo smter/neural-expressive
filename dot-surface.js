@@ -252,8 +252,26 @@ const DotSurface = (() => {
     return data.subarray(0, count);
   }
 
-  // Evaluate the same soft spot on the GPU and in the 2D fallback. A small
-  // Gaussian keeps subpixel dots round as the browser scales the surface.
+  // Sizzle v32, F938–985. Use the spark from energy.js with its quadratic
+  // control point rounded to (1/4, 1/4). Each quadrant has area r²/3.
+  // Match the old Gaussian's integral (2πσ²) without changing its light track.
+  const radiusPerSigma = Math.sqrt(1.5 * Math.PI);
+
+  // Integrate the curved edge over each pixel. At this scale a hard test at
+  // the pixel center makes moving tips blink as they cross the pixel grid.
+  // On [0,1] the edge is y = x + 2 - sqrt(1 + 8x). Outside the curve, the
+  // two missing caps of a quadrant are disjoint. Subtract them from 1/3.
+  function integral(x) {
+    const u = 1 + 8*x;
+    return x * (0.5*x + 2) - (u * Math.sqrt(u) - 1) / 12;
+  }
+  function corner(x, y) {
+    const u = Math.min(1, Math.abs(x)), v = Math.min(1, Math.abs(y));
+    const area = u + v <= 0.75 + 0.25 * (u-v)**2
+      ? u * v : integral(u) + integral(v) - 1/3;
+    return x * y < 0 ? -area : area;
+  }
+
   function createGL(canvas) {
     const gl = canvas.getContext('webgl2', {alpha:false, antialias:false, preserveDrawingBuffer:false});
     if (!gl) return null;
@@ -279,10 +297,26 @@ const DotSurface = (() => {
     attach(gl.FRAGMENT_SHADER, `#version 300 es
       precision highp float;
       flat in vec4 dotData;
+      uniform float diamond;
       out vec4 color;
+      // Signed area from the origin to each of the four pixel corners.
+      float coverage(vec2 delta, float radius) {
+        vec4 p = vec4(delta - 0.5, delta + 0.5) / radius;
+        vec4 a = min(abs(p), 1.0);
+        vec4 u = 1.0 + 8.0*a;
+        vec4 area = a * (0.5*a + 2.0) - (u * sqrt(u) - 1.0) / 12.0;
+        vec4 x = a.xzxz, y = a.yyww;
+        vec4 corners = mix(area.xzxz + area.yyww - 1.0/3.0, x*y,
+          lessThanEqual(x+y, 0.75 + 0.25*(x-y)*(x-y)));
+        corners *= sign(p.xzxz * p.yyww);
+        return clamp(dot(corners, vec4(1,-1,-1,1)) * radius * radius, 0.0, 1.0);
+      }
       void main() {
-        vec2 offset = (gl_FragCoord.xy - dotData.xy) / dotData.z;
-        float light = dotData.w * exp(-0.5 * dot(offset, offset));
+        vec2 delta = gl_FragCoord.xy - dotData.xy;
+        vec2 offset = delta / dotData.z;
+        float light = dotData.w * (diamond > 0.5
+          ? coverage(delta, ${radiusPerSigma} * dotData.z)
+          : exp(-0.5 * dot(offset, offset)));
         color = vec4(light * vec3(0.89, 0.98, 1.0), 1.0);
       }`);
     gl.linkProgram(program);
@@ -296,7 +330,9 @@ const DotSurface = (() => {
     gl.clearColor(5/255, 6/255, 8/255, 1);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
-    return data => {
+    const shape = gl.getUniformLocation(program, 'diamond');
+    return (data, diamond) => {
+      gl.uniform1f(shape, Number(diamond));
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
       gl.drawArrays(gl.POINTS, 0, data.length / 4);
@@ -311,21 +347,45 @@ const DotSurface = (() => {
     const background = pixels[0];
     // Subpixel Gaussian lookup for machines without WebGL2.
     const weights = Float32Array.from({length: 4096}, (_, i) => 255 * Math.exp(-i / 512));
-    return data => {
+    // Reuse the preceding row of corner areas for each 9 px sprite.
+    const above = new Float64Array(10);
+    function paint(p, light) {
+      image.data[p] += light * 0.89;
+      image.data[p+1] += light * 0.98;
+      image.data[p+2] += light;
+    }
+    function drawDiamond(x, y, r, gain) {
+      const left = Math.max(0, Math.floor(x-r)), right = Math.min(width, Math.ceil(x+r));
+      const top = Math.max(0, Math.floor(y-r)), bottom = Math.min(height, Math.ceil(y+r));
+      const scale = 255 * gain * r * r;
+      for (let row = top; row <= bottom; row++) {
+        const v = (row-y) / r;
+        let previous = 0;
+        for (let col = left; col <= right; col++) {
+          const area = corner((col-x) / r, v);
+          const strip = area - above[col-left];
+          above[col-left] = area;
+          if (row > top && col > left) paint(((row-1) * width + col-1) * 4, (strip-previous) * scale);
+          previous = strip;
+        }
+      }
+    }
+    return (data, diamond) => {
       pixels.fill(background);
       for (let i = 0; i < data.length; i += 4) {
         const x = data[i], y = data[i+1], sigma = data[i+2], gain = data[i+3];
         if (gain < 0.5 / 255 || x < -4 || x > width + 4 || y < -4 || y > height + 4) continue;
+        if (diamond) {
+          drawDiamond(x, y, radiusPerSigma * sigma, gain);
+          continue;
+        }
         const scale = 256 / (sigma * sigma);
         for (let row = Math.max(0, Math.floor(y)-4); row < Math.min(height, y+4); row++) {
           const dy2 = (row+0.5-y)**2;
           for (let col = Math.max(0, Math.floor(x)-4); col < Math.min(width, x+4); col++) {
             const index = Math.round(((col+0.5-x)**2 + dy2) * scale);
             if (index >= weights.length) continue;
-            const light = gain * weights[index], p = (row * width + col) * 4;
-            image.data[p] += light * 0.89;
-            image.data[p+1] += light * 0.98;
-            image.data[p+2] += light;
+            paint((row * width + col) * 4, gain * weights[index]);
           }
         }
       }
@@ -346,14 +406,15 @@ const DotSurface = (() => {
     } catch (error) {
       console.warn('Rendering the dot study in 2D', error);
     }
-    return (frame, lit = true) => {
+    return (frame, lit = true, shape = 'diamond') => {
+      const diamond = shape === 'diamond';
       data = sample(frame, lit, data);
-      if (drawGL && drawGL(data)) {
+      if (drawGL && drawGL(data, diamond)) {
         ctx.drawImage(gpu, 0, 0);
       } else {
         drawGL = null;
         drawPixels ??= createPixels(ctx);
-        drawPixels(data);
+        drawPixels(data, diamond);
       }
     };
   }

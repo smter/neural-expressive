@@ -141,3 +141,31 @@ test('the right highlight stays upright at F134 while the left foot sweeps out',
   assert.ok(Math.max(...right) - Math.min(...right) <= 48);
   assert.ok(brightBand(-1, 960) - brightBand(-1, 600) > 60);
 });
+
+test('the diamond has four distinct tips and preserves the light of the round spot', () => {
+  // Use a real F138 point nearly centered on a pixel, away from neighboring marks.
+  const document = {createElement: () => ({getContext: () => null})};
+  const model = runInNewContext(code + '\nDotSurface', {document, Math});
+  let pixels;
+  const ctx = {
+    createImageData: (w, h) => ({data: new Uint8ClampedArray(w * h * 4)}),
+    putImageData: image => { pixels = image.data; },
+  };
+  const render = model.createRenderer({getContext: () => ctx});
+  function patch(shape) {
+    render(model.anchor, true, shape);
+    const light = (x, y) => pixels[((255+y) * model.width + 415+x) * 4 + 2] - pixels[2];
+    let total = 0;
+    for (let y = -3; y <= 3; y++) {
+      for (let x = -3; x <= 3; x++) total += light(x, y);
+    }
+    const axes = [light(-1, 0), light(1, 0), light(0, -1), light(0, 1)];
+    const diagonals = [light(-1, -1), light(1, -1), light(-1, 1), light(1, 1)];
+    return {axes, diagonals, total};
+  }
+  const diamond = patch(), round = patch('circle');
+  assert.ok(Math.min(...diamond.axes) > 4 * Math.max(...diamond.diagonals));
+  assert.ok(Math.min(...round.diagonals) > Math.max(...diamond.diagonals));
+  assert.ok(Math.abs(diamond.total / round.total - 1) < 0.02);
+  assert.deepEqual(patch('diamond'), diamond);
+});
