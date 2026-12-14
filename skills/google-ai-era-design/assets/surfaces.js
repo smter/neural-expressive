@@ -317,5 +317,9 @@ const Surfaces = (() => {
     c.restore();
   }
 
-  return {generating, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
+  function focus(c, f) {
+    Energy.capsule(c, 0, 0, f);
+  }
+
+  return {generating, focus, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
 })();

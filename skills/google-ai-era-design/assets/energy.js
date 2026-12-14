@@ -124,43 +124,49 @@ const Energy = (() => {
     const dim = k => sample(f, stretch.map(row => [row[0], row[k]]));
     return {width: dim(1), height: dim(2), spread: sample(f, [[1317,1], [1328,34], [1349,68]])};
   }
-  function capsule(c, x, y, f) {
-    const {width, height, spread} = focusPose(f);
-    const r = height / 2, end = x + width / 2 - r;
-    const left = x - width / 2;
-    const top = y - r;
-    c.save();
-    c.beginPath(); c.roundRect(left, top, width, height, r);
-    c.fillStyle = '#00b5a2'; c.fill();
-    // The light travels up from the left, then rounds the top into the right cap.
-    const u = unit(f, 1284, 1333);
-    const peak = left + width * u;
-    c.save(); c.clip();
-    const light = c.createRadialGradient(peak, top, 0, peak, top, r * 1.65);
-    c.fillStyle = stops(light, ['#00d2e9','#00cde4a6','#00b5a200']);
-    c.fillRect(left, top, width, height); c.restore();
-    if (f > 1317) {
-      // The radius of a semicircular cap is constant along the straight section.
-      // Extend its vertical profile toward the left with a smooth opacity ramp.
-      const band = r + spread;
-      const colors = ['#00b5a2','#00cae6','#00acc9','#00697c','#00212b','#000d11'];
-      function profile(g) {
-        g.addColorStop(0, colors[0]);
-        for (let i = 1; i <= 5; i++) g.addColorStop((r + spread*(i-3)/2)/band, colors[i]);
-        return g;
-      }
-      c.fillStyle = profile(c.createRadialGradient(end,y,0,end,y,band));
-      c.fillRect(end, y-band, band, 2*band);
-      for (const side of [-1,1]) {
-        c.fillStyle = profile(c.createLinearGradient(0,y,0,y+side*band));
-        for (let i=0; i<100; i++) {
-          const start = 3*i;
-          c.globalAlpha = (1-i/100)**2;
-          c.fillRect(end-start-3, y, 3, side*band);
-        }
-      }
+  // Two scratch layers are reused. Mask before adding the premultiplied
+  // exposures, so their overlap never creates a dark line across the fill.
+  const focusLayers = [];
+  function exposure(index) {
+    if (!focusLayers[index]) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200; canvas.height = 640;
+      focusLayers[index] = canvas.getContext('2d');
     }
-    c.restore();
+    const c = focusLayers[index];
+    c.setTransform(1, 0, 0, 1, 600, 320);
+    c.clearRect(-600, -320, 1200, 640);
+    return c;
+  }
+  function capsule(c, x, y, f) {
+    const {width:w, height:h, spread} = focusPose(f);
+    const r = h/2;
+    const sharp = exposure(0);
+    sharp.save();
+    sharp.beginPath(); sharp.roundRect(-w/2,-r,w,h,r); sharp.clip();
+    sharp.fillStyle = '#0ec6a0'; sharp.fillRect(-w/2,-r,w,h);
+    const head = sample(f, [[1284,0.19],[1296,0.33],[1306,0.51],[1318,0.65],[1330,0.748],[1349,0.88]]);
+    const [cx,cy] = rimPoint(w,h,head);
+    const light = sharp.createRadialGradient(cx,cy,0,cx,cy,0.69*h);
+    sharp.fillStyle = stops(light, ['#08e6f7','#0ed6df96','#0bc9ab00']);
+    sharp.fillRect(-w/2,-r,w,h); sharp.restore();
+    if (f > 1317) {
+      const soft = exposure(1);
+      soft.save(); soft.filter = `blur(${spread/2.56}px)`;
+      soft.drawImage(sharp.canvas,-600+spread*0.22,-320-spread*0.14); soft.restore();
+      // The focal plane pivots from the top towards the right. A 10–90%
+      // Gaussian edge spans ~2.56 sigma. Keep the lower-left tangent sharp.
+      const t = unit(f,1317,1336);
+      for (const layer of [sharp, soft]) {
+        const ramp = layer.createLinearGradient(-0.12*w*t,0.37*h,0.34*w*t,-h*(0.58-0.44*t));
+        layer.save(); layer.globalCompositeOperation = 'destination-in';
+        layer.fillStyle = stops(ramp,layer === sharp ? ['#000','#0000'] : ['#0000','#000']);
+        layer.fillRect(-600,-320,1200,640); layer.restore();
+      }
+      sharp.save(); sharp.globalCompositeOperation = 'lighter';
+      sharp.drawImage(soft.canvas,-600,-320); sharp.restore();
+    }
+    c.drawImage(sharp.canvas,x-600,y-320);
   }
   function orbit(c, x, y, frame, size = 1) {
     const d = sample(frame, [[390,403], [392,449], [400,563], [406,612], [430,700], [439,714], [454,580]]);
