@@ -432,53 +432,72 @@ const Surfaces = (() => {
       inward:smooth(f,1452,1470) - 0.15*breathe(f,1470,78), phase:(f-1415)*0.085,
     };
   }
+  // These four monochrome app shortcuts use the disc as negative space.
+  // Local origin is the upper left of a 160-unit square inside the disc.
+  const shortcutsPath = [
+    'M40 31C5 85 65 153 114 137C64 105 54 81 40 31Z M45 35C42 20 60 15 67 27L76 46Q80 55 71 59L56 66Z M86 110L98 98Q105 91 114 99L127 113C136 124 123 139 111 130Z',
+    'M25 76C12 48 30 22 61 22H96Q115 22 126 39Q118 33 100 33H65C41 33 26 50 25 76Z M67 38H105A36 36 0 0 1 105 110H84V136Q84 141 79 137L41 99C18 76 37 38 67 38Z',
+    'M32 45A59.5 59.5 0 0 1 128 45H80Q57 45 46 70Z M107 57H135A59.5 59.5 0 0 1 88 139L111 98Q123 76 107 57Z M87 116L74 139A59.5 59.5 0 0 1 26 57L49 98Q60 119 87 116Z M104 80A24 24 0 1 1 56 80A24 24 0 1 1 104 80Z',
+    'M21 47Q21 36 33 36H51L61 26Q63 24 66 24H94Q98 24 100 26L110 36H129Q140 36 140 47V120Q140 131 129 131H32Q21 131 21 120Z M110 83A30 30 0 1 1 50 83A30 30 0 1 1 110 83Z M98 83A18 18 0 1 1 62 83A18 18 0 1 1 98 83Z M129 53A6 6 0 1 1 117 53A6 6 0 1 1 129 53Z'
+  ];
   function shortcuts(c) {
-    const ink = '#042c28';
-    for (let i=0; i<4; i++) {
+    shortcutsPath.forEach((d,i) => {
       c.save(); c.translate((i-1.5)*237,-148);
-      panel(c,0,0,146,146,73,'#47b49cdb');
-      if (i===2) {
-        c.beginPath(); c.arc(0,0,36,0,tau); c.strokeStyle = ink; c.lineWidth = 12; c.stroke();
-        panel(c,0,0,33,33,17,ink);
-        for (let j=0;j<3;j++) { c.rotate(tau/3); line(c,[[-3,-20],[29,-20]],10,ink); }
-      } else {
-        MaterialGlyphs.draw(c,['call','forum',null,'photo_camera'][i],0,0,96,ink);
+      panel(c,0,0,149,149,75,stops(c.createLinearGradient(0,-75,0,75),['#36a599ee','#47c5b7ee']));
+      c.scale(.623,.623); c.translate(-80,-80);
+      c.fillStyle='#002f2c'; c.fill(new Path2D(d),'evenodd');
+      c.restore();
+    });
+  }
+  function cornerLight(c,phase,floor) {
+    // Tilt the rows toward the bezel. The two edges travel out of phase.
+    c.save(); c.globalAlpha*=floor*.65; blur(c,.72);
+    for(const sign of [-1,1]) {
+      c.save(); c.scale(sign,1);
+      const bands = Array.from({length:8}, () => new Path2D());
+      for(let row=0;row<42;row++) {
+        for(let col=0;col<77;col++) {
+          const u=col/76, v=row/41;
+          const a=phase*sign+u*7+v*3;
+          const x=50+480*u+11*Math.sin(a)+13*v;
+          const y=196+243*v-228*u**4+19*Math.sin(a+u*8)+17*Math.cos(phase*.52+v*4);
+          const strength=smooth(v,0,.38)*clamp((.65+v*.65)*(.51+.23*Math.sin(a)+.51*u)*smooth(y,136-146*u,267-102*u));
+          if (strength>.08) spark(bands[Math.floor(strength*7)],x,y,1+strength*2.85);
+        }
       }
+      bands.forEach((path,i)=>{ c.fillStyle=`rgba(220,255,255,${(i+1)/8})`; c.fill(path); });
       c.restore();
     }
+    c.restore();
   }
   function dock(c, f, controls = true) {
     const {width:w, top, floor, inward, phase} = dockPose(f);
     c.save();
     diamonds(c,0,204,1230,490,14,phase,'#4aa69c',
-      (x,y) => clamp(1-Math.abs(y-250-80*Math.sin(x*0.01+phase))/162)*0.53);
+      (x,y) => clamp(1-Math.abs(y-250-80*Math.sin(x*0.01+phase))/162)*0.3);
     const glass = panel(c,0,-242,1070,1080,158,'#010b0c');
     c.strokeStyle = '#15413e'; c.lineWidth = 2; c.stroke(glass);
     const screen = panel(c,0,-254,1032,1044,139,'#03181b');
     c.clip(screen);
-    pool(c, 320,-66,474,551,'#066759',0.75);
-    pool(c,-195,-19,729,517,'#05545b',0.64);
-    const wall = stops(c.createLinearGradient(0,-458,0,268),['#0d706100','#28c5acaa','#a5fffa']);
+    pool(c, 382,-110,405,567,'#097f7b',0.81);
+    pool(c,-195,-19,729,517,'#004e68',0.72);
+    const wall = stops(c.createLinearGradient(0,-458,0,268),['#0d706100','#66d8d5b8','#b4ffff']);
     inside(c,screen,wall,162,floor);
     pool(c, 0,293,870,138,'#92fdf6',floor*0.75);
-    c.save(); c.globalAlpha *= floor;
-    diamonds(c,0,130,1080,492,12,phase,'#cdffff',(x,y) => {
-      const corners = Math.pow(Math.abs(x)/467, 3);
-      return clamp(1-Math.abs(y-285+102*corners-30*Math.cos(x/99+phase))/170) * (0.19+0.83*corners);
-    });
-    c.restore(); shortcuts(c);
+    cornerLight(c,phase,floor);
+    shortcuts(c);
     const y = 65;
     // A shallow ridge is visible in the gap before the top light folds inward.
-    pool(c, -162+184*Math.sin(phase), y-115, 280, 56, '#78ffe0', 0.17+0.18*top);
+    pool(c, -162+184*Math.sin(phase), y-115, 280, 56, '#78ffe0', 0.035+0.2*top);
     diamonds(c,0,-49,824,152,10,phase,'#86e7d7', (x,b) =>
-      clamp(1-Math.abs(b+51+13*Math.sin(phase+x/90))/37) * (0.32-0.19*inward));
-    c.save(); blur(c,14);
-    panel(c,0,y,w+8,210,105,'#051f1de6'); c.restore();
-    const input = panel(c,0,y,w,199,100,'#03251e75');
+      clamp(1-Math.abs(b+51+13*Math.sin(phase+x/90))/37) * (.065+.37*top));
+    c.save(); blur(c,18);
+    panel(c,0,y,w+12,210,105,'#032e28f2'); c.restore();
+    const input = panel(c,0,y,w,199,100,'#04272124');
     inside(c,input,stops(c.createLinearGradient(0,y-100,0,y+100),
-      ['#abfced','#4a958e44','#588c8c00']),32,top*0.8+0.07);
-    inside(c,input,'#8adbd2',44,0.38*inward);
-    c.save(); c.clip(input); c.globalAlpha *= inward * 0.64;
+      ['#abfced','#4a958e44','#588c8c00']),32,top*0.72+0.018);
+    inside(c,input,'#8adbd2',52,0.14*inward);
+    c.save(); c.clip(input); c.globalAlpha *= inward * 0.24;
     diamonds(c,-212,y+79,376,112,11,phase,'#99f9ec',
       (x,b) => clamp(1-Math.hypot((x+225)/196,(b-y-100)/77)));
     c.restore();
@@ -497,12 +516,12 @@ const Surfaces = (() => {
   function voiceLight(c, f, y) {
     const {radius:r, alpha, x} = micPose(f);
     c.save(); c.globalAlpha *= alpha;
-    pool(c,x,y-14,1.5*r,1.47*r,'#51e6c5',0.33);
+    pool(c,x,y-8,1.54*r,1.54*r,'#30d7ce',0.44); blur(c,4);
     const path = panel(c,x,y,r*2,r*2,r,stops(c.createLinearGradient(0,y-r,0,y+r),
-      ['#298f7800','#228e7875','#27907ad6']));
+      ['#298f7800','#198c8475','#18847edf']));
     c.clip(path);
     pool(c,x,y+17,r*0.95,r*1.5,'#34af95',0.27);
-    microphone(c,x,y,47,'#c9f4e9'); c.restore();
+    blur(c,0); microphone(c,x,y,47,'#c9f4e9'); c.restore();
   }
 
   function taskPose(f) {

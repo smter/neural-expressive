@@ -658,7 +658,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 }
 .dock-form input {
   min-width: 0; color: #eefffc; background: transparent; border: 0; padding: 0;
-  font: 400 max(16px, 3.55cqw) var(--page-font); caret-color: #92fff2;
+  letter-spacing: -.038em; font: 400 max(16px, 3.85cqw) var(--page-font); caret-color: #92fff2;
 }
 .dock-form input::placeholder { color: #bed2cd; }
 .dock-form input:focus-visible { outline: none; }
@@ -670,10 +670,11 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 #dock-mic { border-radius: 50%; isolation: isolate; color: #ccf4ed; }
 #dock-mic::before, #dock-mic::after {
   content: ""; position: absolute; z-index: -1; inset: 5%; border-radius: inherit;
-  background: linear-gradient(#268c7800, #30947c72, #27927ae6);
+  background: linear-gradient(#22787200 6%, #20847f70 45%, #198880de);
+  filter: blur(.32cqw);
   transition: transform .28s, opacity .28s;
 }
-#dock-mic::after { inset: -21%; background: radial-gradient(#53f4cc55, #38e6bb1a 44%, transparent 70%); }
+#dock-mic::after { inset: -38%; background: radial-gradient(#26beaa78, #24a19638 38%, transparent 69%); }
 #dock-mic:is(:hover, [aria-pressed="true"])::before { transform: scale(1.08); }
 #dock-mic[aria-pressed="true"]::after { animation: dictation .72s ease-in-out infinite alternate; }
 @keyframes dictation { from { transform: scale(.9); opacity: .68; } to { transform: scale(1.42); opacity: 1; } }
