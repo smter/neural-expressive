@@ -29,8 +29,9 @@ const Energy = (() => {
   // Paint by depth, with a single gradient per band. Negative troughs are empty.
   // phase measures drift in radians, hue moves from ember (0) to violet (1).
   function field(c, w, h, phase, hue, pitch = Math.max(16, w / 64)) {
+    if (!(w > 0 && h > 0 && pitch > 0)) return;
     const bands = Array.from({length: 16}, () => new Path2D());
-    const dy = pitch * 0.533;
+    const dy = pitch * 0.533, radiusScale = mix(0.408, 0.357, clamp(hue));
     for (let j = -3; j <= h / dy + 3; j++) {
       const v = j * dy / h;
       for (let i = -2; i <= w / pitch + 2; i++) {
@@ -42,7 +43,7 @@ const Energy = (() => {
         const cross = Math.sin(16 * v + 5 * u + 2 * Math.cos(11 * u + phase));
         const depth = clamp(0.54 + 0.28 * ridge + 0.20 * cross + 0.1 * Math.cos(29 * u + 12 * v - phase));
         if (depth < 0.085) continue;
-        spark(bands[Math.round(15 * depth)], x, y, pitch * (0.033 + mix(0.408, 0.357, clamp(hue)) * depth ** 0.82));
+        spark(bands[Math.round(15 * depth)], x, y, pitch * (0.033 + radiusScale * depth ** 0.82));
       }
     }
     c.save();
@@ -63,7 +64,7 @@ const Energy = (() => {
   function trace(c, x, y, w, h, frame, opacity = 1) {
     if (frame < 54 || opacity <= 0) return;
     const radius = h / 2, line = w - h, turn = Math.PI * radius, half = line + turn;
-    const head = sample(frame, [[54, 0], [81, line], [97, half], [151, half + line * 0.54], [248, half + line], [261, half * 2]]);
+    const head = sample(frame, [[54, line * 0.065], [81, line], [97, half], [151, half + line * 0.54], [248, half + line], [261, half * 2]]);
     const tail = sample(frame, [[54, 0], [81, line * 0.12], [151, line * 0.36], [201, line], [261, half + line * 0.43]]);
     function point(s) {
       const sign = s < half ? 1 : -1;
@@ -75,9 +76,10 @@ const Energy = (() => {
     const colors = ['#fb305600', '#fa3857', '#ffb51b', '#cfe735', '#09cf78', '#1b9edf', '#4285ff', '#237bea00'];
     c.save();
     c.lineCap = 'round';
+    const alphaBase = c.globalAlpha * clamp(opacity);
     for (const [width, alpha, blur] of [[0.23, 0.55, 0.165], [0.052, 0.78, 0.035], [0.014, 1, 0]]) {
       c.lineWidth = Math.max(1, h * width);
-      c.globalAlpha *= opacity * alpha;
+      c.globalAlpha = alphaBase * alpha;
       if (blur) c.filter = `blur(${h * blur * Math.abs(c.getTransform().a)}px)`;
       for (let j = 0; j < 7; j++) {
         const p = point(mix(tail, head, j / 7)), q = point(mix(tail, head, (j + 1) / 7));
@@ -88,7 +90,6 @@ const Energy = (() => {
         c.stroke();
       }
       c.filter = 'none';
-      c.globalAlpha /= opacity * alpha;
     }
     c.restore();
   }

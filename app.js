@@ -338,7 +338,7 @@
           float m12 = clamp(uMode - 1.0, 0.0, 1.0);
           float d = mix(mix(dHorizon, dCrescent, smoothstep(0.0, 1.0, m01)), dDome, smoothstep(0.0, 1.0, m12));
 
-          // Exact pixel-sampled Borealis colors from v1_sheet.png
+          // Borealis study palette
           vec3 deepNavy = vec3(0.094, 0.161, 0.412);     // #182969
           vec3 nightTop = vec3(0.066, 0.122, 0.335);
           vec3 skyCore  = vec3(0.671, 0.769, 0.957);     // #abc4f4
@@ -861,14 +861,14 @@
     }
     resizeRipples();
     window.addEventListener("resize", resizeRipples);
-    function spawnRipple() {
-      if (!motion.matches) ripples.push({ r: 46, alpha: 0.9 });
+    function spawnRipple(source = constAnimateBtn) {
+      if (!motion.matches) ripples.push({ r: 46, alpha: 0.9, source });
       Sound.chime(520, 0.32, 0.045);
     }
     const controls = document.querySelectorAll("#const-stage button");
     controls.forEach(el => el.addEventListener("click", () => {
       controls.forEach(button => button.setAttribute("aria-pressed", String(button === el)));
-      if (el !== constAnimateBtn) spawnRipple();
+      if (el !== constAnimateBtn) spawnRipple(el);
     }));
     if (constAnimateBtn) constAnimateBtn.addEventListener("click", () => { spawnRipple(); setTimeout(spawnRipple, 220); });
 
@@ -876,10 +876,10 @@
       const cw = constRippleCanvas.width, ch = constRippleCanvas.height;
       rctx.clearRect(0, 0, cw, ch);
       if (!ripples.length) return;
-      const box = document.getElementById("const-orb").getBoundingClientRect();
       const stage = constRippleCanvas.getBoundingClientRect();
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
+        const box = rp.source.getBoundingClientRect();
         rp.r += 5.5;
         rp.alpha *= 0.965;
         if (rp.alpha < 0.02) { ripples.splice(i, 1); continue; }
@@ -966,8 +966,8 @@
 
   opoState.forEach((st) => {
     const toSvgPt = (e) => {
-      const r = st.svg.getBoundingClientRect();
-      return { x: ((e.clientX - r.left) / r.width) * 220, y: ((e.clientY - r.top) / r.height) * 180 };
+      const point = new DOMPoint(e.clientX,e.clientY);
+      return point.matrixTransform(st.svg.getScreenCTM().inverse());
     };
     st.svg.addEventListener("pointerdown", (e) => {
       st.dragging = true;
@@ -1009,13 +1009,13 @@
   }
   if (btnOpoSeparate) {
     btnOpoSeparate.addEventListener("click", () => {
-      opoState.forEach((st) => { st.tx = 160; st.ty = 114; });
+      opoState.forEach((st) => { st.tx = 168; st.ty = 130; });
       Sound.chime(360, 0.22, 0.035);
     });
   }
 
   // --------------------------------------------------------------------------
-  // 8. ACT V — Bioluminescent 3x5 Icons Bento (Exact v3/f_004.png Grid!)       
+  // 8. ACT V — Bioluminescent 3x5 Icons Bento
   // --------------------------------------------------------------------------
   const ICONS_15 = [
     {

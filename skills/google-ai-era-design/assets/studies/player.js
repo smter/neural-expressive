@@ -9,8 +9,8 @@
   names.forEach((label, i) => get('chapter').add(new Option(label, i)));
 
   function syncVideo() {
-    if (!url || !video.readyState || video.seeking) return;
-    const target = Math.min((f+0.5)/rate, video.duration-0.001);
+    if (!url || !video.readyState || video.seeking || !Number.isFinite(video.duration)) return;
+    const target = Math.max(0, Math.min((f+0.5)/rate, video.duration-0.001));
     if (Math.abs(video.currentTime-target)>0.001) video.currentTime = target;
   }
   function render(frame) {

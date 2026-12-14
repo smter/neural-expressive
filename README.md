@@ -1,8 +1,16 @@
-# Neural Expressive — Google AI Era Design Skill & Interactive Prototype
+# Neural Expressive
 
-An agent skill (`skills/google-ai-era-design`) and interactive HTML/WebGL2 prototype reproducing Google’s AI Era visual language—energy glow, hue-shifted color ramps, `1+1=3` additive intersections, WebGL2 Borealis auras, conversational cadence UI, bioluminescent single-hue SVG icons, and fluid wordmark marks.
+An independent design skill and six-act prototype studying [Google in the AI Era](https://design.google/library/google-ai-era-visual-identity). The central question is when a user needs to see a change of state. The examples explore a short trace, a dark field of sparks, voice, task progress, selection, color and icon motion.
 
-## Install the Skill
+## Explore locally
+
+- Open [the interactive prototype](index.html) from a local checkout. Focus the prompt or press the plus to hold the spark field. Replay the Gmail sequence, drag a selection, compare tint with hue shift, activate the ring, replay the Chat smile and inspect the final mark. Responses, audio activity and progress are simulated. The demo can use online fonts and falls back to local faces.
+- Open [Motion studies](skills/google-ai-era-design/assets/studies/index.html) for the offline film comparison. Choose any of 16 chapters and 133 cues. Type a frame, use ← →, or loop at ¼×, ½× or 1×. The study opens on F938. The canvas is a procedural reconstruction. It does not require the film.
+- For side-by-side review, choose **Compare local film** and select the full v32 MP4, 1920 × 1080, 60 fps, frames 0–3000. This uses a local object URL. Pause after a seek to let the decoder catch up. Seeking uses the midpoint of the requested frame and depends on the browser and encode. The repository contains no source footage.
+
+No package installation, bundling or development server is required to open either page. Use a recent browser with Canvas 2D, `Path2D`, `roundRect` and conic gradients. The optional WebGL study has a CSS fallback.
+
+## Use the skill
 
 ```bash
 npx skills add smter/neural-expressive
@@ -15,19 +23,29 @@ git clone https://github.com/smter/neural-expressive.git
 ln -s "$(pwd)/neural-expressive/skills/google-ai-era-design" ~/.agents/skills/google-ai-era-design
 ```
 
-## Skill Architecture
+For a branch under review, copy or link the entire `skills/google-ai-era-design` directory from that checkout. The skill's player, renderers and reference images are self-contained. See [SKILL.md](skills/google-ai-era-design/SKILL.md) for the workflow. Try a prompt like this one.
 
-Designed with progressive disclosure for low context load:
+> Add a voice note to the existing editor. Keep its typography and brand. Use a local rim on activation, hand off to a live waveform, show a transcript on stop, and include denial, cancel and reduced-motion states.
 
-- [`skills/google-ai-era-design/SKILL.md`](skills/google-ai-era-design/SKILL.md) — Core leading vocabulary, pixel-sampled hue-shifted token table, motion/surface invariants, branch router, and checkable completion criteria.
-- [`skills/google-ai-era-design/references/energy-and-cadence.md`](skills/google-ai-era-design/references/energy-and-cadence.md) — Glowing conic prompt bar, 3D diamond dot-matrix field, voice waveform capsule, deep teal 4-lobe morph, and Gemini Live optical focus/recede.
-- [`skills/google-ai-era-design/references/shaders-and-bento.md`](skills/google-ai-era-design/references/shaders-and-bento.md) — WebGL2 Borealis GLSL shader, AI Mode morph pill, interactive Circle-to-Search lasso, and dark kinetic control constellation.
-- [`skills/google-ai-era-design/references/color-and-optics.md`](skills/google-ai-era-design/references/color-and-optics.md) — Hue-shifted vs. linear gradient pills, continuous spectral ring with 12 orbiting droplets, and draggable `1+1=3` SVG `<clipPath>` intersections.
-- [`skills/google-ai-era-design/references/icons-and-identity.md`](skills/google-ai-era-design/references/icons-and-identity.md) — Bioluminescent 3×5 icons bento, macro ignition cards, sub-pixel dynamic Wordmark X-Ray, and cursor-reactive Fluid Gradient G.
+## Evidence and implementation
+
+| Question | Guide |
+| --- | --- |
+| Which shots support a decision? | [Frame ranges, measurements and the six-act audit](skills/google-ai-era-design/references/film.md) |
+| What changes on focus, speech or completion? | [Prompt, dark texture and conversation](skills/google-ai-era-design/references/energy-and-cadence.md) |
+| How do effects adapt to a button, watch, image or selection? | [Product surfaces and optional shader](skills/google-ai-era-design/references/shaders-and-bento.md) |
+| How do two colors meet, a ring close or one edge lose focus? | [Color, contact and focus](skills/google-ai-era-design/references/color-and-optics.md) |
+| What makes a tool recognizable at rest and in motion? | [Icons and identity](skills/google-ai-era-design/references/icons-and-identity.md) |
+
+[energy.js](skills/google-ai-era-design/assets/energy.js) provides small Canvas renderers shared by the two pages. [score.js](skills/google-ai-era-design/assets/studies/score.js) contains the chapter and cue boundaries. [scenes.js](skills/google-ai-era-design/assets/studies/scenes.js) draws deterministic studies at a given frame. The interactive product demo uses its own event timing. The studies simplify photos, devices, type and marks. The Borealis modes, historical type comparisons, sound cues and draggable color lab are additional experiments. This project is unaffiliated with Google.
+
+## Check a change
+
+Run `node --test tests/motion.test.cjs` with Node 22 or newer. The tests use built-in modules and require no installation. For visual checks compare F389/390/407, F938/985, F1317/1328/1349, F1785/1794, F2332/2365/2399/2466, F2541/2542 and F2939/2940. Also try rapid replay and reset, keyboard controls, a narrow viewport, reduced motion and WebGL disabled. See [the review checklist](tests/README.md).
 
 ## Visual Showcase
 
-| Opening Energy Prompt | WebGL2 Borealis Dome |
+| Focused prompt and spark field | WebGL2 Borealis Dome |
 | --- | --- |
 | ![Hero Prompt](skills/google-ai-era-design/assets/01-hero-prompt.png) | ![Borealis Dome](skills/google-ai-era-design/assets/03-borealis-dome.png) |
 
@@ -39,10 +57,6 @@ Designed with progressive disclosure for low context load:
 | --- | --- |
 | ![Hue Shift](skills/google-ai-era-design/assets/06-hue-shift-pills.png) | ![1+1=3 Lab](skills/google-ai-era-design/assets/07-one-plus-one-equals-three.png) |
 
-| Bioluminescent 3×5 Icons Bento | Wordmark X-Ray & Fluid Gradient G |
+| Bioluminescent 3×5 Icons Bento | Resting G |
 | --- | --- |
 | ![Icons Bento](skills/google-ai-era-design/assets/08-icons-bento.png) | ![Fluid Gradient G](skills/google-ai-era-design/assets/10-fluid-gradient-g.png) |
-
-## Live Prototype
-
-Open [`index.html`](index.html) directly in any modern browser (no build step or local server required).
