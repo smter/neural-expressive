@@ -39,29 +39,39 @@ const Surfaces = (() => {
       // Travel clockwise up the left cap, across the top and back under the text.
       turn:sample(f, [[774,0.375], [782,0.48], [791,0.70], [798,0.88], [804,1], [810,1.18], [823,1.39], [835,1.49]]),
       light:smooth(f, 774, 779) * (1 - smooth(f, 824, 834)),
-      width:mix(306, 476, smooth(f, 766, 778)),
+      width:sample(f,[[763,312],[768,312],[770,382],[774,476],[780,476]]),
+      zoom:sample(f,[[769,1],[774,1.034],[780,1.137],[789,1.19],[803,1.223],[824,1.235]]),
     };
   }
   function generating(c, f) {
-    const {width:w, fill, turn, light} = generationPose(f);
+    const {width:w, fill, turn, light, zoom} = generationPose(f);
     const h = 140;
     c.save();
-    const path = panel(c, 0, 0, w, h, h/2, '#16161b');
+    c.scale(zoom,zoom);
+    const path = panel(c, 0, 0, w, h, h/2, f < 770 ? '#231d19' : '#16161b');
     c.save(); c.clip(path);
     const peak = (fill - 0.5) * w;
-    c.fillStyle = stops(c.createLinearGradient(peak - 0.93*w, 0, peak + 0.4*w, 0),
-      ['#14367800','#213f8b99','#345fee','#4a9ffd','#357bff00']);
-    c.fillRect(-w/2, -h/2, w, h);
-    pool(c, peak, 0, 246, 170, '#5bf6f7', 0.9 * smooth(f, 779, 783));
+    const front = sample(f,[[769,-0.35],[771,0.13],[776,0.56],[781,1],[785,1.34]]);
+    const back = sample(f,[[781,-0.42],[786,0.06],[790,0.54],[794,1.07],[799,1.39]]);
+    const gradient = c.createLinearGradient(-w/2,0,w/2,0);
+    for (let i=0; i<=32; i++) {
+      const x = i/32;
+      const a = smooth(x,back-0.42,back+0.4)*(1-smooth(x,front-0.32,front+0.42));
+      gradient.addColorStop(x, `rgba(59,111,235,${a})`);
+    }
+    c.fillStyle = gradient; c.fillRect(-w/2, -h/2, w, h);
+    pool(c, peak, 0, 360, 247, '#52eef8', sample(f,[[769,0],[775,0.18],[781,0.72],[783,1],[790,0]]));
     c.restore();
     // Project a soft exposure onto an unbroken contour. Keep the glyphs out of the filter.
+    c.save(); c.strokeStyle = '#75aaff'; c.lineWidth = 2; blur(c,0.95);
+    c.globalAlpha *= light * 0.29; c.stroke(path); c.restore();
     const [x, y] = rimPoint(w, h, turn);
     // Offset the gradient outwards so the opposite straight edge stays dark.
     const nx = x - Math.max((h-w)/2, Math.min((w-h)/2, x));
     const g = stops(c.createRadialGradient(x+nx, 2*y, 70, x+nx, 2*y, 204), ['#98baff','#518dfadc','#5387ff00']);
     c.save(); c.strokeStyle = g;
     const base = c.globalAlpha * light;
-    for (const [line, radius, alpha] of [[33,17,0.86],[14,7,0.94],[4,2,0.83]]) {
+    for (const [line, radius, alpha] of [[27,14,0.74],[11,6,0.84],[3,2,0.67]]) {
       blur(c, radius); c.lineWidth = line; c.globalAlpha = base * alpha; c.stroke(path);
     }
     // Soft, closely spaced glints share the same travelling footprint.
@@ -72,16 +82,16 @@ const Surfaces = (() => {
       c.beginPath(); spark(c, px, py, 4.5); c.fill();
     }
     c.restore();
-    const t = smooth(f, 767, 775);
-    label(c, f < 770 ? 'Generate' : 'Generating', -55*t, 2, 44, '#fafbff');
+    const t = smooth(f, 769, 773);
+    label(c, f < 770 ? 'Generate' : 'Generating', -58*t, 2, 45, f < 770 ? '#ffeab9' : '#fafbff');
     const shift = smooth(f, 791, 796) + smooth(f, 807, 812) + smooth(f, 823, 828);
     const colors = ['#3169b9','#dc843b','#ea5345','#378ef4','#2a9f7b','#336bdd'];
     for (let i = -3; i < 3; i++) {
       const u = i + shift;
       const scale = t * clamp(Math.min(1+u, 3-u));
-      if (scale <= 0) continue;
-      c.save(); c.translate(99 + u*32, 1); c.scale(scale, scale);
-      panel(c, 0, 0, 36, 36, 18, '#f2f6ff');
+      if (scale < 0.21) continue;
+      c.save(); c.translate(101 + u*32, 1); c.scale(scale, scale);
+      panel(c, 0, 0, 34, 34, 17, '#f2f6ff');
       const shade = colors[i+3];
       if (i === 0) label(c, 'M', 0, 2, 21, shade, 'center', 700);
       else if (i === 2) { panel(c, 0, 0, 22, 22, 4, shade); label(c, '31', 0, 1, 13); }
