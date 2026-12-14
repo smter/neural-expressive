@@ -1177,6 +1177,25 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .cts-ov-head span { color: #3186ff; }
 @media (prefers-reduced-motion: reduce) { .cts-finder-glow { animation: none; } .cts-sheet, .cts-finder { transition: none; } }
 
+/* The photo remains behind Live so the image and controls have one anchor. */
+.live-toggle { margin-top: 12px; background: none; border: 0; padding: 14px 15px; color: #d3f8f1; font: 16px var(--page-font); }
+.live-toggle:hover { text-decoration: underline; }
+.live-example { position: absolute; inset: 0; background: linear-gradient(#28174305 35%,#130613ce 72%,#200e1c); animation: enterLive 1.05s both; }
+@keyframes enterLive { from { background-color: #e6effb; } to { background-color: transparent; } }
+.live-example.no-video { background: linear-gradient(#fff,#e5edff); }
+.live-example::before { content: ''; position: absolute; inset: 52% -16% -18%; background: radial-gradient(ellipse 53% 39% at 50% 67%, #e3403c, #d7284366 63%, transparent); animation: liveVoice 2.6s ease-in-out infinite alternate; }
+@keyframes liveVoice { from { transform: translate(-4%,5%); } to { transform: translate(4%,-1%) scale(1.21); } }
+.live-example.muted::before { animation: none; opacity: .23; }
+.live-example::after { content: ''; position: absolute; bottom: 3%; left: 30%; width: 40%; height: 4px; background: #100f12; border-radius: 9px; }
+.live-toolbar { position: absolute; display: flex; gap: 2%; width: 66%; left: 17%; bottom: 13%; }
+.live-toolbar button { display: grid; justify-items: center; flex: 1; min-width: 0; background: none; border: none; padding: 0; gap: 10px; color: #fff; font-size: clamp(11px,1vw,14px); }
+.live-toolbar svg { width: 100%; padding: 20% 29%; stroke: currentColor; stroke-width: 1.8; fill: none; color: #12131a; background: linear-gradient(#fff 35%, #ffe5eb); border-radius: 100px; }
+.live-toolbar [aria-pressed=false] .slash { display: none; }
+.live-toolbar button:hover svg, .live-toolbar [data-live=text][aria-pressed=true] svg { background: #c1e7ff; }
+.live-example.no-video button { color: #202636; }
+.live-example.no-video [data-live=video] svg { background: #e3e6ee; }
+#live-caption { position: absolute; top: 38%; left: 8%; right: 8%; text-align: center; background: #001220c0; color: white; padding: 1em; border-radius: 16px; }
+
 /* Showcase B: Dark-Mode Floating AI Constellation (v0 f_012 - f_014) */
 .constellation-panel {
   background: #020307;

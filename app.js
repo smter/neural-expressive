@@ -1081,7 +1081,32 @@
     stopLasso();
   }
 
+  // This is a local state preview. No camera or microphone is requested.
+  const liveToggle = document.getElementById("live-toggle");
+  const liveExample = document.getElementById("live-example");
+  const liveCaption = document.getElementById("live-caption");
+  function setLive(active) {
+    if (active) clearSelection();
+    liveExample.hidden = !active;
+    liveToggle.setAttribute("aria-pressed",String(active));
+    liveToggle.textContent = active ? "Back to photo" : "Preview Live";
+    ctsDraw.parentElement.inert = active;
+  }
+  liveToggle.addEventListener("click", () => setLive(liveExample.hidden));
+  liveExample.addEventListener("keydown", e => {
+    if (e.key === "Escape") { setLive(false); liveToggle.focus({preventScroll:true}); }
+  });
+  for (const control of liveExample.querySelectorAll("[data-live]")) {
+    control.addEventListener("click", () => {
+      const active = control.getAttribute("aria-pressed") !== "true";
+      control.setAttribute("aria-pressed",String(active));
+      if (control.dataset.live === "text") liveCaption.hidden = !active;
+      if (control.dataset.live === "mute") liveExample.classList.toggle("muted",active);
+      if (control.dataset.live === "video") liveExample.classList.toggle("no-video",!active);
+    });
+  }
   function runAutoCircleToSearch() {
+    setLive(false);
     clearSelection();
     const started = performance.now();
     function tick(ts) {
@@ -1123,7 +1148,7 @@
   new IntersectionObserver(([entry], observer) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();
-    if (ctsDrawing || lassoFrame || ctsFinder.classList.contains("locked")) return;
+    if (!liveExample.hidden || ctsDrawing || lassoFrame || ctsFinder.classList.contains("locked")) return;
     if (motion.matches) {
       ctsTrail = Interaction.lasso(1909,ctsDraw.width,ctsDraw.height);
       renderCtsTrail();
@@ -1654,6 +1679,7 @@
     hold(3100, () => visitAct("search-story"));
     hold(3100, () => visitAct("voice-story"));
     hold(4100, () => { visitAct("circle-story"); runAutoCircleToSearch(); });
+    hold(2600, () => setLive(true));
     hold(8500, () => { visitAct("mail-story"); playMail(); });
     hold(2600, () => visitAct("act-colors"));
     hold(2600, () => visitAct("chroma"));
