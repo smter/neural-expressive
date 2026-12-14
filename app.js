@@ -101,6 +101,29 @@
     return refresh;
   }
 
+  // The v42 opening is a still under review. Leave the v32 playback clock alone.
+  const preview = document.getElementById("dot-preview");
+  const still = document.getElementById("dot-still");
+  const light = document.getElementById("dot-light");
+  function showDots() {
+    if (preview.open) return;
+    DotSurface.render(still, light.getAttribute("aria-pressed") === "true");
+    preview.showModal();
+  }
+  document.getElementById("dot-open").addEventListener("click", showDots);
+  document.getElementById("dot-close").addEventListener("click", () => preview.close());
+  light.addEventListener("click", () => {
+    const lit = light.getAttribute("aria-pressed") !== "true";
+    light.setAttribute("aria-pressed", String(lit));
+    DotSurface.render(still, lit);
+  });
+  function openDotLink() {
+    if (location.hash === "#preloader") showDots();
+    else if (preview.open) preview.close();
+  }
+  window.addEventListener("hashchange", openDotLink);
+  openDotLink();
+
   // 3. Prompt perimeter, typing field and sample responses
   const heroSection = document.getElementById("act-hero");
   const dotCanvas = document.getElementById("hero-dotfield");

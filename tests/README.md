@@ -1,6 +1,12 @@
 # Visual regression checklist
 
-Run `node --test tests/motion.test.cjs` first. Then open the files directly from the checkout. Keep captures and optional reference footage outside tracked files. Record the browser, display scale, motion preference and any differences.
+Run `node --test tests/*.test.cjs` first. Then open the files directly from the checkout. Keep captures and optional reference footage outside tracked files. Record the browser, display scale, motion preference and any differences.
+
+## Limitless v42 opening still
+
+- Open `index.html#preloader` with and without WebGL2. The entire 16:9 surface stays in frame. Toggle **Lighting** twice. Only dot size and brightness change. Close with Escape, reopen from the first act and verify that the controls still work.
+- At 1920 × 1080, sample 160 × 160 windows at (880, 580), (1490, 430) and (1720, 660). F138 contains about 144, 167 and 202 visible peaks. Median nearest-neighbor distances are 12.73, 12.04 and 9.90 px. Compare bends and gaps in addition to these numbers. The third patch has the highest density and the second is brightest.
+- For a raster check, use 0.6 green + 0.4 blue on the 0–255 scale. Count 3 × 3 local maxima exceeding the mean of the four samples three pixels away on the axes by more than 15. Resolve ties consistently. The automated geometry check uses unlit point centers before rasterization.
 
 ## Procedural studies
 

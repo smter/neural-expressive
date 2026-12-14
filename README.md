@@ -5,10 +5,11 @@ An independent design skill and six-act prototype studying [Google in the AI Era
 ## Explore locally
 
 - Open [the interactive prototype](index.html) from a local checkout. Focus the prompt or press the plus to hold the spark field. Replay the Gmail sequence, drag a selection, compare tint with hue shift, activate the ring, replay the Chat smile and inspect the final mark. Responses, audio activity and progress are simulated. The demo can use online fonts and falls back to local faces.
+- Open [the preloader still](index.html#preloader) or choose **Preloader · Dot terrain** on the first act. This isolates the dot surface from *Limitless* v42 at F138 (4.600 s, 30 fps). Toggle **Lighting** to see the same geometry with equal dot weights. Press Escape or **Close** to return. This separate study has no playback or source image.
 - Open [Motion studies](skills/google-ai-era-design/assets/studies/index.html) for the offline film comparison. Choose any of 16 chapters and 133 cues. Type a frame, use ← →, or loop at ¼×, ½× or 1×. The study opens on F938. The canvas is a procedural reconstruction. It does not require the film.
 - For side-by-side review, choose **Compare local film** and select the full v32 MP4, 1920 × 1080, 60 fps, frames 0–3000. This uses a local object URL. Pause after a seek to let the decoder catch up. Seeking uses the midpoint of the requested frame and depends on the browser and encode. The repository contains no source footage.
 
-No package installation, bundling or development server is required to open either page. Use a recent browser with Canvas 2D, `Path2D`, `roundRect` and conic gradients. The optional WebGL study has a CSS fallback.
+No package installation, bundling or development server is required to open either page. Use a recent browser with Canvas 2D, `Path2D`, `roundRect` and conic gradients. Borealis falls back to CSS and the dot study has a Canvas 2D renderer.
 
 ## Use the skill
 
@@ -41,7 +42,7 @@ For a branch under review, copy or link the entire `skills/google-ai-era-design`
 
 ## Check a change
 
-Run `node --test tests/motion.test.cjs` with Node 22 or newer. The tests use built-in modules and require no installation. For visual checks compare F389/390/407, F938/985, F1317/1328/1349, F1785/1794, F2332/2365/2399/2466, F2541/2542 and F2939/2940. Also try rapid replay and reset, keyboard controls, a narrow viewport, reduced motion and WebGL disabled. See [the review checklist](tests/README.md).
+Run `node --test tests/*.test.cjs` with Node 22 or newer. The tests use built-in modules and require no installation. For visual checks compare F389/390/407, F938/985, F1317/1328/1349, F1785/1794, F2332/2365/2399/2466, F2541/2542 and F2939/2940. Also try rapid replay and reset, keyboard controls, a narrow viewport, reduced motion and WebGL disabled. See [the review checklist](tests/README.md).
 
 ## Visual Showcase
 
