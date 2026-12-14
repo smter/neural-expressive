@@ -13,6 +13,7 @@ const LightDemos = (() => {
     pulse: [1350, 1414, 1389, Surfaces.pulse],
     dock: [1415, 1470, 1439, (ctx, f) => Surfaces.dock(ctx, f, false)],
     task: [1471, 1503, 1484, Surfaces.task],
+    watch: [1504, 1536, 1519, Surfaces.watch],
   };
 
   function mount(motion) {

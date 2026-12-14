@@ -221,11 +221,7 @@ const Studies = (() => {
         c.save(); c.translate(960,540); Surfaces.task(c,f); c.restore(); return;
       }
       if (f<1537) {
-        const watch = f>=1504;
-        box(960,540,watch?564:914,watch?564:408,watch?300:74,'#144e48');
-        box(960,540,watch?546:898,watch?546:390,watch?300:68,'#0a2625');
-        text(watch?'Packing list':'Plan a trip to Alaska',960,494,43,white);
-        box(960,643,340,71,40,'#12544c'); text(watch?'View list':'Continue',960,643,26,'#acfff1'); return;
+        c.save(); c.translate(960,540); Surfaces.watch(c,f); c.restore(); return;
       }
       const progress = Math.round(sample(f,[[1540,15],[1590,28],[1650,54]]));
       if (f>=1615) for (const x of [369,1551]) {

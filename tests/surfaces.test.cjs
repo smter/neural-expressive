@@ -84,3 +84,12 @@ test('a task highlight recedes to the centre while the indicator advances right'
     assert.ok(b.left < b.right && b.right <= 377);
   }
 });
+
+test('the watch and the flight suggestion settle on different paths', () => {
+  for (let f=1504; f<1536; f++) {
+    const a = S.watchPose(f), b = S.watchPose(f+1);
+    assert.ok(b.zoom < a.zoom && b.offset < a.offset);
+    assert.ok(b.light <= a.light);
+  }
+  assert.ok(Math.abs(S.watchPose(1536).offset) < 2);
+});

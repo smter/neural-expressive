@@ -663,6 +663,9 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .light-assist { flex-wrap: wrap; }
 .light-task { width: 45%; align-self: center; }
 @media (max-width: 680px) { .light-task { width: 100%; } }
+.light-alerts { padding: 4% 0; background: #050b0d; }
+.light-watch { width: 35%; }
+@media (max-width: 680px) { .light-watch { width: 89%; } }
 /* Light layout end */
 
 .borealis-frame {
