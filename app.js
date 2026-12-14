@@ -836,71 +836,39 @@
   const vpBurst = document.getElementById("vp-burst");
   if (vpBurst) vpBurst.addEventListener("click", () => { voiceActive = true; vpToggle.setAttribute("aria-pressed", "true"); voiceStart = performance.now(); voiceBurst = 1.2; Sound.chime(680, 0.24, 0.045); });
 
-  // Teal Expressive Morph Blob (v0 f_028)
+  // The compact demo advances only on request. All progress values are local examples.
   const tealCanvas = document.getElementById("teal-morph-canvas");
   const tpPctEl = document.getElementById("tp-pct");
-  const progressSteps = [15, 28, 54, 100];
-  let progressIndex = 0;
-  let tealBoostVel = 0;
-  if (tealCanvas) {
-    const tctx = tealCanvas.getContext("2d");
-    function drawTealMorph(ts) {
-      const t = ts * 0.0014;
-      tealBoostVel *= 0.94;
-      const cw = tealCanvas.width, ch = tealCanvas.height;
-      tctx.clearRect(0, 0, cw, ch);
-      tctx.save();
-      tctx.translate(cw / 2, ch / 2);
-      tctx.rotate(t * 0.55);
-
-      // Outer cyan bloom
-      const glow = tctx.createRadialGradient(0, 0, 12, 0, 0, 92);
-      glow.addColorStop(0, "rgba(42, 245, 236, 0.55)");
-      glow.addColorStop(0.65, "rgba(18, 217, 208, 0.18)");
-      glow.addColorStop(1, "rgba(18, 217, 208, 0)");
-      tctx.fillStyle = glow;
-      tctx.fillRect(-110, -110, 220, 220);
-
-      // Morph smoothly between soft rounded square (v0 f_027) and plump 4-lobe clover (v0 f_028)
-      const morphAmt = 0.5 + 0.5 * Math.sin(t * 1.05);
-      const lobeAmp = [-1, -6, 11, 0][progressIndex] + (motion.matches ? 0 : morphAmt * 2 + tealBoostVel);
-      const baseR = 58;
-
-      tctx.beginPath();
-      const pts = 120;
-      for (let i = 0; i <= pts; i++) {
-        const a = (i / pts) * Math.PI * 2;
-        const r = baseR + Math.cos(4 * a) * lobeAmp + Math.cos(8 * a) * (progressIndex === 0 ? 6 : lobeAmp * 0.14);
-        const x = Math.cos(a) * r;
-        const y = Math.sin(a) * r;
-        if (i === 0) tctx.moveTo(x, y); else tctx.lineTo(x, y);
-      }
-      tctx.closePath();
-
-      const fillG = tctx.createRadialGradient(-14, -14, 8, 0, 0, 74);
-      fillG.addColorStop(0, "#7afff7");
-      fillG.addColorStop(0.45, "#19dfd6");
-      fillG.addColorStop(1, "#0aa59f");
-      tctx.fillStyle = fillG;
-      tctx.shadowColor = "rgba(18, 217, 208, 0.72)";
-      tctx.shadowBlur = 24;
-      tctx.fill();
-      tctx.lineWidth = 2.5;
-      tctx.strokeStyle = "rgba(196, 255, 252, 0.62)";
-      tctx.stroke();
-      tctx.restore();
-    }
-    onStage(tealCanvas, drawTealMorph);
-  }
   const tpBoostBtn = document.getElementById("tp-boost-btn");
-  if (tpBoostBtn) {
-    tpBoostBtn.addEventListener("click", () => {
-      progressIndex = (progressIndex + 1) % progressSteps.length;
-      tpPctEl.textContent = `${progressSteps[progressIndex]}% complete`;
-      tealBoostVel = 2.4;
-      Sound.chime(610, 0.25, 0.04);
-    });
+  const steps = [1541,1590,1650];
+  let step = 0, since = null;
+  const refreshPlan = onStage(tealCanvas, now => {
+    const ctx = tealCanvas.getContext("2d");
+    ctx.clearRect(0,0,480,480);
+    ctx.save(); ctx.translate(240,240);
+    if (step === steps.length) {
+      ctx.strokeStyle = "#86ffe0"; ctx.lineWidth = 14; ctx.lineCap = ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(-87,0); ctx.lineTo(-18,64); ctx.lineTo(90,-66); ctx.stroke();
+      ctx.restore(); return false;
+    }
+    since ??= now;
+    const target = steps[step];
+    const frame = motion.matches ? target : Math.min(target,(steps[step-1] ?? 1537)+(now-since)*0.06);
+    if (frame >= 1602) ctx.scale(1.4,1.4);
+    Surfaces.plan(ctx,frame); ctx.restore();
+    return frame < target;
+  });
+  function setProgress(index) {
+    step = index; since = null;
+    const done = step === steps.length;
+    tpPctEl.textContent = `${done ? 100 : Surfaces.planPose(steps[step]).percent}% complete`;
+    tpBoostBtn.textContent = done ? "Plan again" : "Continue planning";
+    refreshPlan();
   }
+  tpBoostBtn.addEventListener("click", () => {
+    setProgress((step+1) % (steps.length+1));
+    Sound.chime(610,0.25,0.04);
+  });
 
   // Gemini Live in Gmail phase transitions + Cadence Tab Controller
   const gmailStage = document.getElementById("gmail-live-stage");
@@ -926,7 +894,7 @@
     voiceActive = state === "listening";
     vpToggle.setAttribute("aria-pressed", String(voiceActive));
     if (voiceActive) { voiceBurst = 0.9; voiceStart = performance.now(); }
-    if (state === "thinking") tealBoostVel = 2;
+    if (state === "thinking") setProgress(1);
     setBorealis({listening:"horizon", thinking:"crescent", responding:"dome", receding:"horizon"}[state]);
     gmailStage.dataset.phase = {listening:"greeting", thinking:"review", responding:"responding", receding:"receding"}[state];
     if (state === "thinking") document.getElementById("gl-status").textContent = "Reviewing your request";

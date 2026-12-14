@@ -666,6 +666,15 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .light-alerts { padding: 4% 0; background: #050b0d; }
 .light-watch { width: 35%; }
 @media (max-width: 680px) { .light-watch { width: 89%; } }
+.light-scene .light-plan {
+  width: 36%; padding-block: 4% 1%; color: #e8faf7; background: linear-gradient(#071512, #112e26 65%, #0a201b);
+  font: 400 clamp(22px, 2.6vw, 38px)/1.12 var(--page-font); letter-spacing: -.03em;
+}
+.light-plan .plan-pct { display: block; color: #b3c7bf; font-size: .61em; margin: 5% auto 2%; letter-spacing: -.01em; }
+.light-plan canvas { width: 78%; margin: 0 auto; }
+@media (max-width: 680px) {
+  .light-scene .light-plan { width: 89%; padding-block: 10% 1%; margin-bottom: 2%; }
+}
 /* Light layout end */
 
 .borealis-frame {

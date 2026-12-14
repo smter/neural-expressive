@@ -530,5 +530,66 @@ const Surfaces = (() => {
     panel(c,269,1-offset*0.08,12,33,6,'#d4ece9'); c.restore();
   }
 
-  return {generating, watch, watchPose, task, taskPose, micPose, dock, dockPose, pulse, pulsePose, focus, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
+  // Radius and orientation are independent. Angles track the four corners
+  // without wrapping at the cut or the change from a square to four lobes.
+  function planPose(f) {
+    const small = f >= 1602;
+    const radius = sample(f, [[1537,162],[1540,155],[1543,152],[1545,162],[1552,168],
+      [1560,163],[1572,157],[1584,152],[1595,149],[1597,143],[1599,132],[1601,126],
+      [1602,94],[1603,92],[1607,97],[1614,96],[1626,94],[1667,88]]);
+    const angle = sample(f, [[1543,-224],[1544,-121],[1546,5],[1548,130],[1551,170],
+      [1560,117],[1566,135],[1578,150],[1595,180],[1596,188],[1597,219],[1599,332],
+      [1600,458],[1601,509],[1603,678],[1606,858],[1609,1007],[1614,1057],[1622,1013],
+      [1635,1041],[1667,1080]]) * Math.PI / 180;
+    const four = sample(f, [[1543,0],[1544,6],[1546,12],[1551,16.6],[1560,13.4],
+      [1577,15.2],[1595,15],[1598,8.8],[1602,2.32],[1605,9.5],[1609,13.5],[1614,12.3],
+      [1623,14.6],[1667,13.3]]);
+    const oval = sample(f, [[1548,0],[1553,3.2],[1574,0],[1595,0],[1599,7.8],[1601,10.1],[1607,1.7],[1612,0]]);
+    const petals = sample(f,[[1537,7.5],[1543,6.7],[1545,2.8],[1549,0]]);
+    const percent = Math.floor(sample(f,[[1537,14],[1549,17.5],[1560,20.5],[1580,25.8],[1601,31.5],[1602,43.4],[1614,46.6],[1667,57.6]]));
+    return {angle, radius, four, petals, oval, percent, small};
+  }
+  function plan(c, f) {
+    const {angle, radius, four, petals, oval, small} = planPose(f);
+    const phase = (f-1537)*0.092;
+    const flower = sample(f,[[1537,-64],[1542,-31],[1543,51],[1544,338],[1545,498],[1546,650],[1548,950]])*Math.PI/180;
+    const radiusAt = a => radius + petals*Math.cos(10*a-flower) + oval*Math.cos(2*a-angle/2+Math.PI*(small?1:0))
+      + four*(Math.cos(4*a-angle)+(small?-0.135:0.102)*Math.cos(8*a-2*angle));
+    const path = new Path2D();
+    for (let i=0;i<240;i++) {
+      const a = i*tau/240, r = radiusAt(a);
+      path.lineTo(r*Math.cos(a),r*Math.sin(a));
+    }
+    path.closePath();
+    c.save();
+    // The secondary light lags the rotating shape. Displace the lattice with
+    // a curl, retaining a dark gap on the opposite edge.
+    const wake = sample(f,[[1537,-54],[1546,-25],[1556,-16],[1563,-36],[1573,-65],
+      [1581,-46],[1594,-18],[1602,71],[1612,125],[1635,181],[1656,145],[1667,155]])*Math.PI/180;
+    const edgeLight = sample(f,[[1537,-99],[1556,-93],[1570,-62],[1583,-43],[1598,-20],
+      [1603,90],[1618,123],[1640,156],[1667,183]])*Math.PI/180;
+    const ex = Math.cos(edgeLight), ey = Math.sin(edgeLight);
+    const dx = Math.cos(wake), dy = Math.sin(wake);
+    pool(c,dx*radius,dy*radius,0.56*radius,0.5*radius,'#63fff0',0.14);
+    c.save(); blur(c,5);
+    c.lineWidth = 9; c.strokeStyle = '#09dcc24d'; c.stroke(path); c.restore();
+    const g = stops(c.createRadialGradient(0,0,0,0,0,radius*1.14),['#1ff4d3','#1ce8c8','#17dabb','#0bb79d']);
+    c.save(); blur(c,1.65); c.fillStyle = g; c.fill(path); c.restore();
+    const rim = stops(c.createLinearGradient(-ex*radius,-ey*radius,ex*radius,ey*radius),['#52dcca00','#37fff183','#7afff2']);
+    inside(c,path,rim,11,0.96);
+    c.save(); c.clip(path);
+    pool(c,dx*radius*0.73,dy*radius*0.73,radius*0.78,radius*0.7,'#7bffee',0.42);
+    c.restore();
+    const extent = radius*2.74;
+    diamonds(c,0,0,extent,extent,radius*0.036,phase,'#aafff4',(x,y) => {
+      const a = Math.atan2(y,x);
+      const trail = Math.sin(a*5 - 2.6*phase)*0.056;
+      const d = Math.abs((Math.hypot(x,y)-radiusAt(a))/radius-trail);
+      const energy = Math.max(0,Math.cos(a-wake))**6+0.40*Math.max(0,Math.cos(a-wake-2.7))**12;
+      return clamp(1-d/0.235)*energy*0.88;
+    });
+    c.restore();
+  }
+
+  return {generating, plan, planPose, watch, watchPose, task, taskPose, micPose, dock, dockPose, pulse, pulsePose, focus, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
 })();

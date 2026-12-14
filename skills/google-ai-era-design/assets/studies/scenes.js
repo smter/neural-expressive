@@ -223,19 +223,18 @@ const Studies = (() => {
       if (f<1537) {
         c.save(); c.translate(960,540); Surfaces.watch(c,f); c.restore(); return;
       }
-      const progress = Math.round(sample(f,[[1540,15],[1590,28],[1650,54]]));
-      if (f>=1615) for (const x of [369,1551]) {
-        box(x,540,504,945,65,'#0a322f');
+      const pose = Surfaces.planPose(f);
+      const y = sample(f, [[1537,740],[1545,726],[1555,716],[1580,711],[1601,709],[1602,477],[1616,486],[1667,487]]);
+      const scale = pose.small ? 0.68 : 1;
+      if (pose.small) for (const x of [393,1527]) {
+        box(x,540,504,1050,65,'#0a322f');
         for (let i=0;i<5;i++) box(x,310+i*115,383,83,40,'#14564d');
       }
-      text('Planning your itinerary',960,244,39,white); text(`${progress}% complete`,960,312,29,'#a5ddda');
-      c.save(); c.translate(960,601); c.rotate((f-1537)*0.02); c.beginPath();
-      for (let i=0;i<=180;i++) {
-        const a=i*turn/180;
-        const r=151+19*Math.cos(8*a)*(1-unit(f,1537,1555))+Math.cos(4*a)*mix(-13,26,unit(f,1580,1632));
-        c.lineTo(Math.cos(a)*r,Math.sin(a)*r);
-      }
-      c.fillStyle=gradient(0,-166,0,166,'#51fadd','#00af9f'); c.fill(); c.restore();
+      box(956,540,pose.small?445:744,1080,32,'#112d25');
+      text('Crafting your',956,y-506*scale,57*scale,white);
+      text('itinerary…',956,y-443*scale,57*scale,white);
+      text(`${pose.percent}% complete`,956,y-332*scale,40*scale,'#bbd1c9');
+      c.save(); c.translate(956,y); Surfaces.plan(c,f); c.restore();
     }
     function voice() {
       if (f<1727) {

@@ -14,7 +14,19 @@ const LightDemos = (() => {
     dock: [1415, 1470, 1439, (ctx, f) => Surfaces.dock(ctx, f, false)],
     task: [1471, 1503, 1484, Surfaces.task],
     watch: [1504, 1536, 1519, Surfaces.watch],
+    plan: [1537, 1667, 1561, drawPlan],
   };
+
+  // Retain the scale of the subject when the film cuts to a distant phone.
+  function drawPlan(ctx, frame) {
+    const pose = Surfaces.planPose(frame);
+    const scale = pose.small ? 1.4 : 1;
+    ctx.scale(scale,scale);
+    Surfaces.plan(ctx, frame);
+    const pct = ctx.canvas.parentElement.querySelector('.plan-pct');
+    const text = `${pose.percent}% complete`;
+    if (pct.textContent !== text) pct.textContent = text;
+  }
 
   function mount(motion) {
     const items = new Map();

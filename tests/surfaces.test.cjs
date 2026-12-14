@@ -93,3 +93,14 @@ test('the watch and the flight suggestion settle on different paths', () => {
   }
   assert.ok(Math.abs(S.watchPose(1536).offset) < 2);
 });
+
+test('the itinerary rolls into a rounded square, recoils and resolves into four lobes', () => {
+  const pose = S.planPose;
+  assert.ok(pose(1537).petals > 7 && pose(1537).four === 0);
+  assert.ok(pose(1551).four > 16 && pose(1551).petals === 0);
+  assert.ok(pose(1560).angle < pose(1551).angle && pose(1595).angle > pose(1560).angle);
+  assert.ok(pose(1601).oval > 9 && pose(1667).four > 13);
+  assert.equal(pose(1601).percent, 31);
+  assert.equal(pose(1602).percent, 43);
+  for (let f=1537; f<1667; f++) assert.ok(pose(f+1).percent >= pose(f).percent);
+});
