@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <dialog class="dot-preview" id="dot-preview" aria-labelledby="dot-title">
+  <dialog class="dot-preview" id="dot-preview" aria-label="Opening film">
     <canvas id="dot-surface" width="1920" height="1080" role="img" aria-label="A four-color spark comes into focus, jumps, turns and falls into a white glow. Light splits along the bottom and rises in blue bands on both sides of a rippling field of tiny marks. A blue arc settles in the center, with points of light along its lower edge."></canvas>
     <div class="dot-controls">
       <span id="dot-title">Preloader <small>V42</small></span>
@@ -41,7 +41,7 @@
         <button id="dot-edge" type="button" aria-pressed="true" title="Show or hide the light along the bottom and sides">Edges</button>
         <button id="dot-glow" type="button" aria-pressed="true" title="Show or hide the central blue arc and its moving points">Glow</button>
       </div>
-      <button id="dot-close" type="button" aria-label="Close preloader preview">
+      <button id="dot-close" type="button" aria-label="Close film">
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 4l12 12M4 16L16 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
     </div>
@@ -52,7 +52,7 @@
       <svg class="sig" viewBox="0 0 32 32" aria-hidden="true"><path fill="#b5d1ff" d="M1 27V8a6 6 0 016-6h1v19a6 6 0 01-6 6Z"/><path fill="#e2ebff" d="M10 2h1a7 7 0 017 7v19h-1a7 7 0 01-7-7Z"/><path fill="#95e7c3" d="M20 27V8a6 6 0 016-6h1v19a6 6 0 01-6 6Z"/></svg>
       <span>Neural Expressive</span>
     </a>
-    <nav class="chapter-pills" aria-label="Six acts">
+    <nav class="chapter-pills" id="chapter-pills" aria-label="Chapters">
       <a class="chap-pill" href="#act-hero">Energy</a>
       <a class="chap-pill" href="#act-borealis">Borealis</a>
       <a class="chap-pill" href="#act-products">Products</a>
@@ -68,12 +68,16 @@
           <path class="mute" d="m16 10 5 5m-5 0 5-5"/>
         </svg>
       </button>
-      <button id="btn-reel" type="button" title="Auto Reel" aria-label="Auto Reel" aria-pressed="false">
+      <button id="btn-reel" type="button" title="Play the tour" aria-label="Play the tour" aria-pressed="false">
         <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
           <path class="play" d="M6 3.6 16 10 6 16.4Z"/><rect class="stop" x="5" y="5" width="10" height="10" rx="1"/>
         </svg>
       </button>
-      <a href="#shots" lang="zh-CN">16 组镜头 <span aria-hidden="true">↘</span></a>
+      <button id="chapter-menu" type="button" aria-label="Chapters" aria-expanded="false" aria-controls="chapter-pills">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M2 9h20M2 15h20"/>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -82,62 +86,63 @@
     <!-- ACT I: OPENING SIZZLE — LUMINOUS PROMPT BAR & SPECTRAL HORIZON      -->
     <!-- =================================================================== -->
     <section class="act act-hero" id="act-hero">
-      <div class="act-view" lang="zh-CN">
-        <div class="hero-stage" lang="en">
-          <canvas class="hero-dotfield" id="hero-dotfield" aria-hidden="true"></canvas>
-          <div class="prompt-theater" id="prompt-theater" data-state="idle">
-            <div class="prompt-pill-shell">
-              <form class="prompt-pill" id="hero-prompt-form" autocomplete="off">
-                <button type="button" class="prompt-plus" id="prompt-plus" aria-label="Toggle spark field" title="Toggle spark field" aria-pressed="false">
-                  <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                </button>
-                <input type="text" maxlength="240" id="hero-prompt-input" class="prompt-input" placeholder="Ask anything" aria-label="Ask anything" />
-                <div class="prompt-generating-view" id="prompt-generating-view" role="status">
-                  <span class="gen-label">Generating</span>
-                  <span class="gen-orb-stack">
-                    <span class="gen-mini-orb gmo-1"></span>
-                    <span class="gen-mini-orb gmo-2"></span>
-                    <span class="gen-mini-orb gmo-3"></span>
-                  </span>
-                </div>
-                <div class="prompt-right-tools">
-                  <button type="button" class="prompt-icon-btn" id="hero-mic-btn" title="Voice energy pulse" aria-label="Simulate a flight question">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
-                  </button>
-                  <button type="submit" class="prompt-submit-btn" id="hero-submit-btn" title="Ignite energy" aria-label="Submit prompt">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-                  </button>
-                </div>
-              </form>
-            </div>
-
-            <!-- Synthesized Response Drawer -->
-            <div class="hero-response-card" id="hero-response-card" inert aria-live="polite">
-              <div class="resp-head">
-                <span class="resp-spark">✦</span>
-                <span class="resp-tag" id="resp-tag">Gemini · Synthesized</span>
-                <button type="button" class="resp-close" id="resp-close" aria-label="Dismiss response">×</button>
+      <div class="hero-stage" lang="en">
+        <canvas class="hero-dotfield" id="hero-dotfield" aria-hidden="true"></canvas>
+        <div class="prompt-theater" id="prompt-theater" data-state="idle">
+          <div class="prompt-pill-shell">
+            <form class="prompt-pill" id="hero-prompt-form" autocomplete="off">
+              <button type="button" class="prompt-plus" id="prompt-plus" aria-label="Keep the lights on" title="Keep the lights on" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <input type="text" maxlength="240" id="hero-prompt-input" class="prompt-input" aria-describedby="prompt-note" placeholder="Ask anything" aria-label="Ask anything" />
+              <div class="prompt-generating-view" id="prompt-generating-view" role="status">
+                <span class="gen-label">Generating</span>
+                <span class="gen-orb-stack">
+                  <span class="gen-mini-orb gmo-1"></span>
+                  <span class="gen-mini-orb gmo-2"></span>
+                  <span class="gen-mini-orb gmo-3"></span>
+                </span>
               </div>
-              <p class="resp-body" id="resp-body"></p>
-              <div class="resp-sources" id="resp-sources"></div>
+              <div class="prompt-right-tools">
+                <button type="button" class="prompt-icon-btn" id="hero-mic-btn" title="Try a voice question" aria-label="Simulate a flight question">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+                </button>
+                <button type="submit" class="prompt-submit-btn" id="hero-submit-btn" title="Send" aria-label="Submit prompt">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Synthesized Response Drawer -->
+          <div class="hero-response-card" id="hero-response-card" inert aria-live="polite">
+            <div class="resp-head">
+              <span class="resp-spark">✦</span>
+              <span class="resp-tag" id="resp-tag">Gemini · Synthesized</span>
+              <button type="button" class="resp-close" id="resp-close" aria-label="Dismiss response">×</button>
             </div>
+            <p class="resp-body" id="resp-body"></p>
+            <div class="resp-sources" id="resp-sources"></div>
           </div>
         </div>
-        <div class="act-notes">
-          <h1>让光画出输入框。</h1>
-          <p>点进输入框，观察暗色点阵如何亮起。也可以从下方选一个示例提问，看看回答出现时光线如何收回。所有回答均为本地模拟。</p>
-        </div>
+      </div>
+      <div class="hero-copy">
+        <h1>Google in the AI Era</h1>
+        <p>Light traces a question, follows a voice, then fades as the answer comes into view.</p>
+        <button id="dot-open" type="button" aria-haspopup="dialog" aria-controls="dot-preview">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M10 7.8 16 12l-6 4.2Z" fill="currentColor" stroke="none"/>
+          </svg>
+          Watch the opening
+        </button>
       </div>
       <div class="container hero-extras">
-        <div class="prompt-chips" role="group" aria-label="Preset sizzle prompts">
-          <button type="button" class="p-chip" data-prompt="Help me imagine Alaska">✦ Help me imagine Alaska</button>
-          <button type="button" class="p-chip" data-prompt="What date is my flight to Fairbanks?">✦ What date is my flight to Fairbanks?</button>
-          <button type="button" class="p-chip" data-prompt="Craft my Northern Lights itinerary">✦ Craft my Northern Lights itinerary</button>
+        <div class="prompt-chips" role="group" aria-label="Example questions">
+          <button type="button" class="p-chip" data-prompt="Help me imagine Alaska">Help me imagine Alaska</button>
+          <button type="button" class="p-chip" data-prompt="What date is my flight to Fairbanks?">What date is my flight to Fairbanks?</button>
+          <button type="button" class="p-chip" data-prompt="Craft my Northern Lights itinerary">Craft my Northern Lights itinerary</button>
         </div>
-        <div class="hero-links">
-          <button id="dot-open" class="scroll-cue" type="button" aria-haspopup="dialog" aria-controls="dot-preview">Preloader · 6s</button>
-          <a class="scroll-cue" href="skills/google-ai-era-design/assets/studies/index.html#F0">Frame player ↗</a>
-        </div>
+        <p id="prompt-note">Try a question. Replies are simulated on this device.</p>
       </div>
     </section>
 
@@ -145,19 +150,11 @@
     <!-- ACT II: BOREALIS ENERGY & CONVERSATIONAL CADENCE                    -->
     <!-- =================================================================== -->
     <section class="act act-borealis" id="act-borealis">
-      <div class="act-view" lang="zh-CN">
-        <div class="act-notes">
-          <h2>声音接过光的位置。</h2>
-          <p>从话筒到声波，再到任务进度，注意反馈的位置如何跟着操作移动。展开下方实验，切换聆听、思考和回答状态。</p>
-        </div>
-      </div>
-      <details class="act-lab">
-        <summary lang="zh-CN">语音、极光与任务进度</summary>
       <div class="container">
         <div class="section-head">
-          <span class="section-index">02 · DESIGNING FOR INTELLIGENCE</span>
-          <h3 class="section-title">Luminous gradients give intelligence a calm visual pulse.</h3>
-          <p class="section-desc">The aurora is an experiment. Switch between listening, thinking, responding and receding to see how its shape follows the conversation.</p>
+          <span class="section-index">Borealis</span>
+          <h2 class="section-title">A conversation in light</h2>
+          <p class="section-desc">A soft glow gathers as you speak. It holds while a thought takes shape and recedes when the words arrive.</p>
         </div>
 
         <!-- Full-bleed Borealis WebGL2 Stage (v1_sheet.png) -->
@@ -165,8 +162,8 @@
           <canvas id="borealis-canvas" class="borealis-canvas"></canvas>
           <div class="borealis-hud">
             <div class="borealis-hud-left">
-              <span class="hud-pill">BOREALIS · STUDY</span>
-              <span class="hud-caption" id="borealis-mode-label">Horizon Pulse · Calm Presence</span>
+              <span class="hud-pill">Borealis</span>
+              <span class="hud-caption" id="borealis-mode-label">A quiet horizon</span>
             </div>
             <div class="borealis-controls" role="group" aria-label="Borealis geometry modes">
               <button class="seg-btn active" data-bmode="horizon" aria-pressed="true">Horizon</button>
@@ -181,21 +178,21 @@
         <div class="cadence-block">
           <div class="cadence-header">
             <div>
-              <h3 class="sub-title">The Cadence of Conversation</h3>
-              <p class="sub-desc">Switch between the four states of AI presence — each rendered live with real-time wave, liquid morph, and optical focus physics.</p>
+              <h3 class="sub-title">The rhythm of a conversation</h3>
+              <p class="sub-desc">Follow a question from the first word to the moment an answer takes its place.</p>
             </div>
             <div class="cadence-tabs" role="group" aria-label="Conversational states">
-              <button class="cad-tab active" data-cadence="listening" aria-pressed="true"><span class="ct-dot"></span>01 Listening</button>
-              <button class="cad-tab" data-cadence="thinking" aria-pressed="false"><span class="ct-dot"></span>02 Thinking</button>
-              <button class="cad-tab" data-cadence="responding" aria-pressed="false"><span class="ct-dot"></span>03 Responding</button>
-              <button class="cad-tab" data-cadence="receding" aria-pressed="false"><span class="ct-dot"></span>04 Receding</button>
+              <button class="cad-tab active" data-cadence="listening" aria-pressed="true"><span class="ct-dot"></span>Listening</button>
+              <button class="cad-tab" data-cadence="thinking" aria-pressed="false"><span class="ct-dot"></span>Thinking</button>
+              <button class="cad-tab" data-cadence="responding" aria-pressed="false"><span class="ct-dot"></span>Responding</button>
+              <button class="cad-tab" data-cadence="receding" aria-pressed="false"><span class="ct-dot"></span>Receding</button>
             </div>
           </div>
 
           <div class="cadence-grid">
             <!-- Card 1: Voice Waveform Capsule (v0 f_031) -->
             <article class="cad-card cad-card-light active-cad" data-cad-card="listening">
-              <div class="cad-card-label">VOICE · GATHERING PRESENCE</div>
+              <div class="cad-card-label">Voice</div>
               <div class="voice-stage">
                 <div class="voice-pill" id="voice-pill">
                   <button type="button" class="vp-stop" id="vp-toggle" aria-pressed="true" title="Toggle voice wave energy" aria-label="Toggle voice listening">
@@ -206,13 +203,13 @@
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                   </button>
                 </div>
-                <p class="cad-hint">Click the blue arrow to inject a voice burst</p>
+                <p class="cad-hint">Tap the arrow to send a pulse.</p>
               </div>
             </article>
 
             <!-- Card 2: Deep Teal Expressive Morph Phone (v0 f_028) -->
             <article class="cad-card cad-card-teal" data-cad-card="thinking">
-              <div class="cad-card-label cad-label-dark">REASONING · EXPRESSIVE MORPH</div>
+              <div class="cad-card-label cad-label-dark">Planning</div>
               <div class="teal-phone-stage">
                 <div class="teal-phone" id="teal-phone">
                   <div class="tp-status">
@@ -225,14 +222,14 @@
                   <div class="tp-morph-wrap" id="tp-morph-wrap">
                     <canvas id="teal-morph-canvas" width="220" height="220"></canvas>
                   </div>
-                  <button type="button" class="tp-add-btn" id="tp-boost-btn">Next progress sample</button>
+                  <button type="button" class="tp-add-btn" id="tp-boost-btn">Continue planning</button>
                 </div>
               </div>
             </article>
 
             <!-- Card 3: Gemini Live in Gmail Responding & Receding (v0 f_037 - f_042) -->
             <article class="cad-card cad-card-gmail" data-cad-card="responding">
-              <div class="cad-card-label">LIVE · SYNTHESIS &amp; RECEDE</div>
+              <div class="cad-card-label">Gmail</div>
               <div class="gmail-live-stage" id="gmail-live-stage" data-phase="greeting">
                 <div class="gl-phone">
                   <div class="gl-aura" aria-hidden="true"></div>
@@ -274,26 +271,17 @@
           </div>
         </div>
       </div>
-      </details>
     </section>
 
     <!-- =================================================================== -->
     <!-- ACT III: ENERGY ACROSS PRODUCTS — LIGHT BENTO & DARK CONSTELLATION  -->
     <!-- =================================================================== -->
     <section class="act act-products" id="act-products">
-      <div class="act-view" lang="zh-CN">
-        <div class="act-notes">
-          <h2>让同一道光适应不同控件。</h2>
-          <p>从手表到大卡片，光沿着每个控件自己的下边界行进。试着在下方圈选一块画面，看看笔迹如何变成选区。</p>
-        </div>
-      </div>
-      <details class="act-lab">
-        <summary lang="zh-CN">搜索、圈选与控件阵列</summary>
       <div class="container">
         <div class="section-head section-head-light">
-          <span class="section-index">03 · ENERGY ACROSS PRODUCTS</span>
-          <h3 class="section-title">The subtle glow of energy scales from Search to Gemini.</h3>
-          <p class="section-desc">The highlight moves between actions. Open the composer, switch a mode or circle a detail to see which element carries the signal.</p>
+          <span class="section-index">Products</span>
+          <h2 class="section-title">One light, many shapes</h2>
+          <p class="section-desc">A quiet edge on a button. A trace around a place you want to find. The light follows the shape of the task.</p>
         </div>
 
         <!-- 6-Tile Light Bento from v2_sheet.png -->
@@ -317,7 +305,7 @@
                   <button type="button" class="amc-send" id="amc-send" title="Send">→</button>
                 </div>
               </div>
-              <span class="tile-micro-hint">Hover glow · Click to morph</span>
+              <span class="tile-micro-hint">Open AI Mode</span>
             </div>
 
             <!-- Tile 2: Luminous Action Arrow Pill (v2 mid-left) -->
@@ -461,7 +449,7 @@
                     <span class="cf cf-tl"></span><span class="cf cf-tr"></span>
                     <span class="cf cf-bl"></span><span class="cf cf-br"></span>
                   </div>
-                  <button type="button" class="cts-demo-btn" id="cts-auto-btn">Draw circle or Auto-Scan</button>
+                  <button type="button" class="cts-demo-btn" id="cts-auto-btn">Try Circle to Search</button>
                 </div>
                 <div class="cts-sheet" id="cts-sheet">
                   <div class="cts-handle"></div>
@@ -480,11 +468,11 @@
         <div class="constellation-panel" id="constellation-panel">
           <div class="const-head">
             <div>
-              <span class="section-index">MATERIAL EXPRESSIVE · DARK CANVAS</span>
-              <h3 class="const-title">Kinetic Energy Controls</h3>
+              <span class="section-index">Motion</span>
+              <h3 class="const-title">A touch sets things in motion</h3>
             </div>
             <div class="const-slider-wrap">
-              <span class="cs-label">Energy Intensity</span>
+              <span class="cs-label">Intensity</span>
               <div class="m3-pill-slider" id="m3-pill-slider" role="slider" aria-label="Energy intensity" aria-valuemin="18" aria-valuemax="92" aria-valuenow="72" tabindex="0">
                 <div class="m3-slider-fill" id="m3-slider-fill"></div>
                 <div class="m3-slider-divider" id="m3-slider-divider"></div>
@@ -527,26 +515,17 @@
           </div>
         </div>
       </div>
-      </details>
     </section>
 
     <!-- =================================================================== -->
     <!-- ACT IV: ENERGIZING COLORS — HUE-SHIFTING & 1 + 1 = 3 LAB            -->
     <!-- =================================================================== -->
     <section class="act act-colors" id="act-colors">
-      <div class="act-view" lang="zh-CN">
-        <div class="act-notes">
-          <h2>颜色在交汇处发生变化。</h2>
-          <p>先看弧线如何合成圆环，彩点再依次出现。展开叠色实验，拖动两种颜色，观察它们相交的区域。</p>
-        </div>
-      </div>
-      <details class="act-lab">
-        <summary lang="zh-CN">色相偏移与颜色交汇</summary>
       <div class="container">
         <div class="section-head">
-          <span class="section-index">04 · ENERGIZING COLORS</span>
-          <h3 class="section-title">What changes when a color gets brighter?</h3>
-          <p class="section-desc">Compare a change in hue with a tint of the same base color. Drag two shapes together to create a third color at their intersection.</p>
+          <span class="section-index">Color</span>
+          <h2 class="section-title">Brighter by a change of hue</h2>
+          <p class="section-desc">Blue leans toward periwinkle. Red warms into pink. As the colors brighten, a small shift in hue keeps them vivid.</p>
         </div>
 
         <!-- 4A: Spectral Ring & Orbiting Droplets (v0 f_008) + 4 Vertical Hue-Shifted Pills (img0) -->
@@ -558,7 +537,7 @@
                 <button type="button" class="pm-btn active" data-cmode="hueshift" aria-pressed="true">Hue shift</button>
                 <button type="button" class="pm-btn" data-cmode="linear" aria-pressed="false">Tint</button>
               </div>
-              <span class="pills-token-readout" id="pills-token-readout">Select a pill to inspect its sample gradient</span>
+              <span class="pills-token-readout" id="pills-token-readout">Choose a color to see how it changes.</span>
             </div>
 
             <div class="four-pills" id="four-pills" data-cmode="hueshift">
@@ -591,11 +570,11 @@
 
           <!-- Spectral Chromatic Wheel (v0 f_008) -->
           <div class="spectral-wheel-card">
-            <div class="sw-label">RING & SATELLITES · F390–454</div>
+            <div class="sw-label">A ring of color</div>
             <div class="spectral-wheel-stage" id="spectral-wheel-stage">
               <canvas id="spectral-ring-canvas" role="button" tabindex="0" aria-label="Replay the ring forming satellites" width="320" height="320"></canvas>
             </div>
-            <p class="sw-caption">Activate the ring to replay the 17-frame delay before the first satellite</p>
+            <p class="sw-caption">Tap the ring to see the colors drift apart.</p>
           </div>
         </div>
 
@@ -603,12 +582,12 @@
         <div class="one-plus-one-lab" id="one-plus-one-lab">
           <div class="opo-head">
             <div>
-              <span class="section-index">COLOR INTERSECTION · INTERACTIVE LAB</span>
-              <h3 class="opo-title">The “1 + 1 = 3” Chromatic Principle</h3>
-              <p class="opo-desc">Drag any glowing sphere across its companion tile. Where two translucent forms intersect, they defy physical subtraction and ignite into an unexpected third luminous hue.</p>
+              <span class="section-index">Overlapping colors</span>
+              <h3 class="opo-title">When one plus one makes three</h3>
+              <p class="opo-desc">Slide a circle over its neighbor. A third color appears where they meet.</p>
             </div>
             <div class="opo-actions">
-              <button type="button" class="opo-btn opo-btn-primary" id="opo-collide">Collide &amp; Ignite</button>
+              <button type="button" class="opo-btn opo-btn-primary" id="opo-collide">Bring together</button>
               <button type="button" class="opo-btn" id="opo-separate">Separate</button>
             </div>
           </div>
@@ -681,32 +660,23 @@
           </div>
         </div>
       </div>
-      </details>
     </section>
 
     <!-- =================================================================== -->
     <!-- ACT V: BIOLUMINESCENT ICONS BENTO (EXACT v3_sheet.png LAYOUT)       -->
     <!-- =================================================================== -->
     <section class="act act-icons" id="act-icons">
-      <div class="act-view" lang="zh-CN">
-        <div class="act-notes">
-          <h2>一个局部动作，认出一个工具。</h2>
-          <p>先看一笔微笑如何画完，再看不同图标如何在同一位置接力。切换到单色，看看只靠轮廓还能认出哪些工具。</p>
-        </div>
-      </div>
-      <details class="act-lab">
-        <summary lang="zh-CN">图标笔画与单色轮廓</summary>
       <div class="container">
         <div class="section-head section-head-light">
-          <span class="section-index">05 · MODERNIZING OUR MOST ICONIC ASSETS</span>
-          <h3 class="section-title">Icons ignite from within, highlighting familiar details through motion.</h3>
-          <p class="section-desc">Inspect one icon at a time. Switch to monochrome, then check which tools you can still identify by shape alone.</p>
+          <span class="section-index">Icons</span>
+          <h2 class="section-title">Familiar at a glance</h2>
+          <p class="section-desc">The smile in Chat. The folded corner in Docs. A single gesture brings each familiar shape to life.</p>
         </div>
 
         <div class="icons-toolbar">
-          <button type="button" class="ic-tool-btn ic-tool-primary" id="btn-icon-wave">✦ Trigger Bioluminescent Wave</button>
-          <button type="button" class="ic-tool-btn" id="btn-silhouette" aria-pressed="false">◐ Silhouette Test (Monochrome)</button>
-          <span class="ic-inspector-badge" id="ic-inspector-badge">Hover or click any icon in the 3×5 grid</span>
+          <button type="button" class="ic-tool-btn ic-tool-primary" id="btn-icon-wave">Play the icons</button>
+          <button type="button" class="ic-tool-btn" id="btn-silhouette" aria-pressed="false">Monochrome</button>
+          <span class="ic-inspector-badge" id="ic-inspector-badge">Choose an icon for a closer look.</span>
         </div>
 
         <!-- 3-column Icons Bento from v3/f_004.png -->
@@ -728,7 +698,7 @@
                 <line class="md-line md-l1" x1="54" y1="104" x2="112" y2="104" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
                 <line class="md-line md-l2" x1="54" y1="126" x2="94" y2="126" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
               </svg>
-              <span class="ib-corner-tag">Docs · Dog-Ear Ignition</span>
+              <span class="ib-corner-tag">Docs · A folded corner</span>
             </div>
           </div>
 
@@ -748,7 +718,7 @@
                 <circle class="mk-glass" cx="90" cy="76" r="52" fill="url(#mk-bulb)"/>
                 <rect class="mk-filament" x="75" y="104" width="30" height="22" rx="11" fill="#ffffff"/>
               </svg>
-              <span class="ib-corner-tag">Keep · Rose Filament Bloom</span>
+              <span class="ib-corner-tag">Keep · A flash of pink</span>
             </div>
             <div class="ib-card ib-macro-gmail" id="macro-gmail" title="Click to ignite Gmail ribbon fold">
               <svg class="macro-gmail-svg" viewBox="0 0 220 180" width="220" height="180" preserveAspectRatio="xMidYMid slice">
@@ -759,31 +729,22 @@
                 <rect x="34" y="42" width="60" height="150" rx="30" fill="url(#mg-left)"/>
                 <path class="mg-ribbon" d="M64 42l140 105" stroke="url(#mg-diag)" stroke-width="62" stroke-linecap="round"/>
               </svg>
-              <span class="ib-corner-tag">Gmail · 1+1=3 Fold</span>
+              <span class="ib-corner-tag">Gmail · An envelope unfolds</span>
             </div>
           </div>
         </div>
       </div>
-      </details>
     </section>
 
     <!-- =================================================================== -->
     <!-- ACT VI: EVOLVING THE ANCHOR — WORDMARK TIMELINE & GRADIENT G FINALE -->
     <!-- =================================================================== -->
     <section class="act act-wordmark" id="act-wordmark">
-      <div class="act-view" lang="zh-CN">
-        <div class="act-notes">
-          <h2>光收回去，轮廓留下来。</h2>
-          <p>最后的彩色轮廓逐渐缩小，在画面中心停住。展开字标实验，可以用替代字体比较比例，也可以重看片尾。</p>
-        </div>
-      </div>
-      <details class="act-lab">
-        <summary lang="zh-CN">字标演变与片尾回放</summary>
       <div class="container">
         <div class="section-head section-head-light">
-          <span class="section-index">06 · EVOLVING THE ANCHOR OF OUR IDENTITY</span>
-          <h3 class="section-title">From letterforms to a resting mark.</h3>
-          <p class="section-desc">This type study uses substitute fonts to explore changing proportions. Replay the finale to follow the icon cuts and the return to a still mark.</p>
+          <span class="section-index">Wordmark</span>
+          <h2 class="section-title">The shapes we recognize</h2>
+          <p class="section-desc">Look at the curve of a G or the space inside an o. Small changes to these letters give a familiar name a new presence.</p>
         </div>
 
         <!-- Interactive Wordmark Evolution Stage (v4_sheet.png) -->
@@ -791,11 +752,11 @@
           <div class="wm-stage-top">
             <div class="wm-era-meta">
               <span class="wm-year-badge" id="wm-year-badge">2026</span>
-              <span class="wm-era-name" id="wm-era-name">AI era · Type study</span>
+              <span class="wm-era-name" id="wm-era-name">AI era</span>
             </div>
             <div class="wm-stage-actions">
-              <button type="button" class="wm-btn" id="wm-play-btn">▶ Auto Evolve</button>
-              <button type="button" class="wm-btn" id="wm-xray-btn" aria-pressed="false">⌖ Glyph Craft X-Ray</button>
+              <button type="button" class="wm-btn" id="wm-play-btn">Play the timeline</button>
+              <button type="button" class="wm-btn" id="wm-xray-btn" aria-pressed="false">Show guides</button>
             </div>
           </div>
 
@@ -818,34 +779,24 @@
         <!-- Grand Finale: Icon cuts and resting G (F2573–2840) -->
         <div class="finale-stage" id="finale-stage">
           <div class="finale-inner">
-            <span class="section-index">A DELIBERATE EVOLUTION · FINALE</span>
             <div class="finale-morph-box" id="finale-morph-box" title="Move across the mark to shift color or click to replay the finale">
               <canvas id="finale-g-canvas" width="420" height="420"></canvas>
             </div>
             <h3 class="finale-quote">The color settles. The silhouette stays.</h3>
             <div class="finale-actions">
-              <button type="button" class="wm-btn wm-btn-dark" id="finale-replay-btn">✦ Replay Sizzle Icon Finale</button>
-              <a href="#act-hero" class="wm-btn">↑ Return to Opening Sizzle</a>
+              <button type="button" class="wm-btn wm-btn-dark" id="finale-replay-btn">Replay the finale</button>
+              <a href="#act-hero" class="wm-btn">Back to the top ↑</a>
             </div>
           </div>
         </div>
       </div>
-      </details>
-    </section>
-
-    <section id="shots" lang="zh-CN" aria-labelledby="shots-title">
-      <div class="index-heading">
-        <h2 id="shots-title">从原片回到六幕</h2>
-        <p>按原片顺序浏览 16 组镜头，点选任意一组，回到对应的关键帧。页面使用代码绘制示意画面，帧号取自 Sizzle v32，首帧为 F0。</p>
-      </div>
-      <div class="shot-links"></div>
     </section>
   </main>
 
   <footer class="proto-footer">
     <div class="container footer-inner">
-      <span>Interactive visual prototype inspired by <strong>Google Design — Google in the AI Era</strong></span>
-      <span>WebGL2 Borealis · Hue-Shifted Tokens · SVG Intersections · Motion Studies</span>
+      <span>An independent interpretation of <a href="https://design.google/library/google-ai-era-visual-identity">Google Design’s <em>Google in the AI Era</em> ↗</a></span>
+      <span>Illustrative lettering and simulated interactions.</span>
     </div>
   </footer>
 
@@ -857,7 +808,6 @@
   <script src="afterglow.js"></script>
   <script src="spark-flight.js"></script>
   <script src="preloader.js"></script>
-  <script src="storyboard.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

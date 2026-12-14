@@ -50,13 +50,35 @@
   }
 
   // --------------------------------------------------------------------------
-  // 2. Six acts, in reading order, followed by the chronological index.
+  // 2. Section navigation
   // --------------------------------------------------------------------------
-  const showPrompt = mountStoryboard();
-  const chapters = Array.from(document.querySelectorAll(".chap-pill, .nav-actions a"));
+  const chapters = Array.from(document.querySelectorAll(".chapter-pills a"));
   const sections = chapters.map(link => document.querySelector(link.hash));
+  const menu = document.getElementById("chapter-menu");
+  const header = document.getElementById("top-nav");
+  function openMenu(open) {
+    menu.setAttribute("aria-expanded", String(open));
+    header.classList.toggle("menu-open", open);
+  }
+  menu.addEventListener("click", () => {
+    const opening = !header.classList.contains("menu-open");
+    openMenu(opening);
+    if (opening) chapters[0].focus({preventScroll: true});
+  });
+  document.addEventListener("click", event => {
+    if (header.classList.contains("menu-open") && !menu.contains(event.target)) openMenu(false);
+  });
+  header.addEventListener("focusout", event => {
+    if (!header.contains(event.relatedTarget)) openMenu(false);
+  });
+  header.addEventListener("keydown", event => {
+    if (event.key === "Escape" && header.classList.contains("menu-open")) {
+      openMenu(false);
+      menu.focus();
+    }
+  });
   function updateNavOnScroll() {
-    const current = sections.findLastIndex(section => section.getBoundingClientRect().top <= innerHeight * 0.32);
+    const current = sections.findLastIndex(section => section.getBoundingClientRect().top <= Math.max(header.offsetHeight + 1, innerHeight * 0.32));
     chapters.forEach((link, index) => {
       if (index === current) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
@@ -124,7 +146,12 @@
     if (!preview.open || !running || document.hidden) return;
     const elapsed = now - (previousTick ?? now);
     previousTick = now;
-    position = first + (position - first + elapsed * fps * Number(dotSpeed.value) / 1000) % (last - first + 1);
+    const next = position + elapsed * fps * Number(dotSpeed.value) / 1000;
+    if (preview.classList.contains("film") && next >= last + 1) {
+      preview.close();
+      return;
+    }
+    position = first + (next - first) % (last - first + 1);
     paintDots();
     dotRaf = requestAnimationFrame(tickDots);
   }
@@ -144,21 +171,34 @@
     position = Math.max(first, Math.min(last, Math.round(frame)));
     paintDots();
   }
-  function showDots() {
+  // The public film plays once. The existing direct preview link keeps its
+  // transport controls for deterministic rendering checks outside the tour.
+  function showDots(withControls = false) {
     if (preview.open) return;
     const surface = document.getElementById("dot-surface");
     drawPreview ??= Preloader.createRenderer(surface);
+    preview.classList.toggle("film", !withControls);
+    if (!withControls) {
+      dotMode.value = "full";
+      first = 0;
+      dotSeek.min = 0;
+      dotSpeed.value = "1";
+      for (const toggle of [dotShape, light, edge, glow]) toggle.setAttribute("aria-pressed", "true");
+    }
     position = motion.matches ? anchor : first;
     preview.showModal();
     paintDots();
     setDotPlayback(!motion.matches);
   }
-  document.getElementById("dot-open").addEventListener("click", showDots);
+  document.getElementById("dot-open").addEventListener("click", () => showDots());
   document.getElementById("dot-close").addEventListener("click", () => preview.close());
   document.getElementById("dot-anchor").addEventListener("click", () => seekDots(anchor));
   dotPlay.addEventListener("click", () => {
     if (running) seekDots(position);
-    else setDotPlayback(true);
+    else {
+      if (preview.classList.contains("film") && motion.matches && position === anchor) seekDots(0);
+      setDotPlayback(true);
+    }
   });
   dotMode.addEventListener("change", () => {
     first = dotMode.value === "impact" ? impact : 0;
@@ -176,7 +216,7 @@
     });
   }
   preview.addEventListener("keydown", event => {
-    if (event.target === dotSpeed || event.target === dotMode || event.metaKey || event.altKey || event.ctrlKey) return;
+    if (preview.classList.contains("film") || event.target === dotSpeed || event.target === dotMode || event.metaKey || event.altKey || event.ctrlKey) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       seekDots(dotSeek.valueAsNumber + (event.key === "ArrowRight" ? 1 : -1));
@@ -188,7 +228,7 @@
     if (motion.matches && preview.open) seekDots(anchor);
   });
   function openDotLink() {
-    if (location.hash === "#preloader") showDots();
+    if (location.hash === "#preloader") showDots(true);
     else if (preview.open) preview.close();
   }
   window.addEventListener("hashchange", openDotLink);
@@ -257,7 +297,6 @@
   let heroGenTimer = null;
   function runHeroPrompt(queryText) {
     if (!promptTheater || !respCard) return;
-    showPrompt();
     const q = (queryText || "").trim() || "Help me imagine Alaska";
     if (promptInput) promptInput.value = q;
     clearTimeout(heroGenTimer);
@@ -331,10 +370,10 @@
   let borealisAuto = false;
 
   const BOREALIS_LABELS = {
-    horizon: "Horizon Pulse · Calm Presence",
-    crescent: "Orbital Crescent · Gathering Attention",
-    dome: "Luminous Dome · Active Synthesis",
-    auto: "Choreographed Cycle · Continuous Borealis",
+    horizon: "A quiet horizon",
+    crescent: "Light gathers along a curve",
+    dome: "A rising glow",
+    auto: "Light in motion",
   };
 
   function setBorealis(mode) {
@@ -1291,7 +1330,7 @@
     { year: "1999", name: "Catull Serif · Beveled Google!", cls: "wm-era-2", letters: [["G","#1d58d8"],["o","#d82418"],["o","#e9b90c"],["g","#1d58d8"],["l","#209e24"],["e","#d82418"],["!","#1d58d8"]] },
     { year: "2010", name: "Flat Catull · Lightened Classic Serif", cls: "wm-era-3", letters: [["G","#1963e8"],["o","#db3226"],["o","#f4b400"],["g","#1963e8"],["l","#0f9d58"],["e","#db3226"]] },
     { year: "2015", name: "Product Sans · Geometric Flat Mark", cls: "wm-era-4", letters: [["G","#4285f4"],["o","#ea4335"],["o","#fbbc05"],["g","#4285f4"],["l","#34a853"],["e","#ea4335"]] },
-    { year: "2026", name: "AI era · Type study", cls: "wm-era-5", letters: [["G","#2f84fd"],["o","#fb3f3b"],["o","#fcbc00"],["g","#2f84fd"],["l","#01af57"],["e","#fb3f3b"]] },
+    { year: "2026", name: "AI era", cls: "wm-era-5", letters: [["G","#2f84fd"],["o","#fb3f3b"],["o","#fcbc00"],["g","#2f84fd"],["l","#01af57"],["e","#fb3f3b"]] },
   ];
 
   const wmDisplay = document.getElementById("wm-display");
@@ -1484,29 +1523,27 @@
     drawFinale(2840);
     if (btnReel) {
       btnReel.setAttribute("aria-pressed", "false");
-      btnReel.title = "Auto Reel";
+      btnReel.title = "Play the tour";
     }
   }
 
-  function visitLab(id) {
-    const lab = document.querySelector(`#${id} .act-lab`);
-    lab.open = true;
-    lab.scrollIntoView();
+  function visitAct(id) {
+    document.getElementById(id).scrollIntoView();
   }
 
   function startReel() {
     reelActive = true;
     if (btnReel) {
       btnReel.setAttribute("aria-pressed", "true");
-      btnReel.title = "Stop Reel";
+      btnReel.title = "Stop the tour";
     }
     const steps = [
       { t: 0, fn: () => { runHeroPrompt("Help me imagine Alaska"); heroSection.scrollIntoView(); } },
-      { t: 3600, fn: () => { visitLab("act-borealis"); setCadenceState("responding"); } },
-      { t: 7200, fn: () => { visitLab("act-products"); runAutoCircleToSearch(); if (tileAiMode) tileAiMode.dataset.expanded = "true"; } },
-      { t: 11200, fn: () => { visitLab("act-colors"); opoState.forEach((st) => { st.tx = 92; st.ty = 82; }); } },
-      { t: 14800, fn: () => { visitLab("act-icons"); runBioluminescentWave(); } },
-      { t: 18400, fn: () => { visitLab("act-wordmark"); playWordmarkEvolution(); reelTimers.push(setTimeout(replayFinaleSequence, 1700)); } },
+      { t: 3600, fn: () => { visitAct("act-borealis"); setCadenceState("responding"); } },
+      { t: 7200, fn: () => { visitAct("act-products"); runAutoCircleToSearch(); if (tileAiMode) tileAiMode.dataset.expanded = "true"; } },
+      { t: 11200, fn: () => { visitAct("act-colors"); opoState.forEach((st) => { st.tx = 92; st.ty = 82; }); } },
+      { t: 14800, fn: () => { visitAct("act-icons"); runBioluminescentWave(); } },
+      { t: 18400, fn: () => { visitAct("act-wordmark"); playWordmarkEvolution(); reelTimers.push(setTimeout(replayFinaleSequence, 1700)); } },
       { t: 24800, fn: () => stopReel() },
     ];
     steps.forEach((s) => reelTimers.push(setTimeout(s.fn, s.t)));
