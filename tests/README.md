@@ -50,3 +50,10 @@ Run `node --test tests/*.test.cjs` first. Then open the files directly from the 
 4. Switch to Tint and inspect the blue pill. The readout should end at `#99c2ff`. Return to Hue shift, then inspect again. Replay the ring twice. Drag a sphere and verify the clipped duplicate follows. Separate all four pairs and check that contact colors disappear.
 5. Toggle monochrome, trigger the icon wave and use Enter on the Chat card. Start the type timeline and manually select a step. Check X-Ray labels after resizing. Replay the finale and move the pointer away. The G must settle.
 6. Start and stop Auto Reel before a delayed step. Repeat with WebGL disabled and reduced motion enabled. Check 320, 390, 768, 1024 and 1440 CSS px widths, visible keyboard focus and the console. The demo's on-demand studies may jump to a resting pose in reduced motion. The separate film player only runs on explicit play.
+
+## Conversation in light
+
+- In `index.html#light-in-motion`, pause and resume each group with the keyboard. On re-entry, the entrance can play again. Check that a drafted question survives. Confirm that a hidden tab and an offscreen scene stop drawing. Change reduced motion while playing and verify that only stills remain.
+- Observe two complete rim or focus cycles. The word “Generating” holds, the keyboard stays up and packing rows remain legible. In the editable mobile form, try example insertion, typing, submitting, cancellation, and composition during a voice preview. A late preview must never replace a newer draft.
+- Allow the itinerary to reach 100%, stop on the check, then replay. The study renderer ends its evidence at F1667. The product demo continues independently. Confirm that animation cannot move the controls or hide their focus indicator.
+- Inspect every frame of the requested intervals in [Motion in products](../skills/google-ai-era-design/references/motion-in-products.md) using the authorized v32 source. Track the crop through pans, compare equal scales, and separate the artwork check from live HTML and accessibility checks. Keep local film and comparison captures outside version control.

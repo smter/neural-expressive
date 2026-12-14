@@ -12,7 +12,7 @@ const ctx = document.querySelector('canvas').getContext('2d');
 Energy.trace(ctx, 360, 90, 600, 76, 150); // center, outer dimensions, v32 frame
 ```
 
-For a live loop, `Energy.ribbon(ctx, x, y, width, height, head, span, opacity)` measures both `head` and `span` in fractions of one lap. Zero is the bottom tangent of the right bend. Try a head of 0.70 and a span of 0.51, then advance the head continuously. On focus, continue from its current position. On send, let the blue lead round the far bend before fading. Paint the entire contour once per exposure to avoid doubling the glow where colors meet.
+For a live loop, `Energy.ribbon(ctx, x, y, width, height, head, span, opacity)` measures both `head` and `span` in fractions of one lap. Zero is the bottom tangent of the right bend. The demo opens with the head at 0.658 and a span of 0.51. Start idle motion from that same pose and ease into its traveling speed. On focus, continue from its current position. On send, let the blue lead round the far bend before fading. Paint the entire contour once per exposure to avoid doubling the glow where colors meet.
 
 ## Spark fabric · F836–994
 
@@ -44,7 +44,9 @@ Show a stop action immediately on recording. Retire the mic and grow bars from a
 
 ## Task progress · F1415–1667
 
-Use a consistent teal accent on entry, task card, watch and progress. Over a quiet deep green surface, morph an eight-lobed outline into a soft square and then four broad lobes. Sample `r = R + a8*cos(8θ) + a4*cos(4θ)` around a circle. Taper `a8` to zero, use a small negative `a4` for corners, then raise it toward `0.17R` for lobes. Rotate the shape separately from its readable label. The film's 15%, 28% and 54% are edited examples. An unknown-duration operation needs an indeterminate label.
+Keep the teal accent across the input, task card, watch and progress. The highlight moves from above the field to its inner edge. It gathers under the card and follows the suggestion on the watch. Keep those trajectories separate from scrolling text.
+
+For the itinerary, sample the silhouette in polar coordinates. The example fades a ten-lobed term into a fourth harmonic with a smaller eighth harmonic to soften the corners. Add a brief oval stretch through the turn. Animate the angle of the fourfold term independently from the moving light and its distorted spark field. Keep the text upright. F1601–1602 is a cut. The jump in the percentage is an edit. See [Motion in products](motion-in-products.md) for looping, completion and alternatives to a drawing surface.
 
 ## Conversation and cancellation · F2047–2524
 

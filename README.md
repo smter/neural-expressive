@@ -6,6 +6,7 @@ An independent design skill and six-act prototype studying [Google in the AI Era
 
 - Open [the interactive prototype](index.html) from a local checkout. The opening fills the viewport once and its blue light becomes the upper edge of the live prompt. Choose **Skip** or press Escape to enter immediately. **Replay opening** plays it again. Chapter links and reduced motion bypass autoplay. [Go straight to the prompt](index.html#act-hero).
 - Type “Help me imagine Alaska” and pause mid-sentence. Press Enter to send, then edit or press Escape to stop. The microphone adds an editable sample question. The separate three-bar button previews a conversation and restores your draft. The plus holds the lights on. Voice and replies work locally without microphone access.
+- Follow [A conversation in light](index.html#light-in-motion) from a mobile question to a finished itinerary. Pause each group beside its heading or activate an illustration to replay it. In the mobile composer, type a question or try a simulated voice example. Escape cancels the preview. The accompanying phone, notification and watch are illustrations. The demo completes the itinerary after the film cuts away.
 - Replay the Gmail sequence, drag a selection, compare tint with hue shift, activate the ring, replay the Chat smile and inspect the final mark. Responses, audio activity and progress are simulated. The demo can use online fonts and falls back to local faces.
 - For playback controls, open [the separate preloader study](index.html#preloader). **Full 6s** loops F0–179 of the *Limitless* v42 study at 30 source frames per second. Watch the yellow tip come into focus before the blue tip. The mark dips, turns in the air and dissolves into light as it lands. At ¼×, follow the blue tip through the turn and step across F131–134 to inspect the transfer to the field. The study plays independently of the first act.
 - Choose **Impact** to loop the isolated field and its lights over F131–179. The left fold moves outward first while the right shoulder rises almost vertically. **Diamond** switches the small, inward-curving marks from *Sizzle* v32 (F938–985) to circles on the same v42 trajectories. Turn **Edges** and **Glow** off to see the field alone. **Lighting** controls the relative brightness and size of the marks.
@@ -37,6 +38,7 @@ For a branch under review, copy or link the entire `skills/google-ai-era-design`
 
 | Question | Guide |
 | --- | --- |
+| How should a working control enter, loop, finish or recover? | [Motion in products and renderer choices](skills/google-ai-era-design/references/motion-in-products.md) |
 | How does a moving mark transfer its light to a surface? | [Observation methods and reusable lessons from the six-second opening](docs/limitless-motion.md) |
 | How do focus, typing and cancellation share the same light? | [Interaction timing and implementation notes](docs/prompt-interaction.md) |
 | Which shots support a decision? | [Frame ranges, measurements and the six-act audit](skills/google-ai-era-design/references/film.md) |

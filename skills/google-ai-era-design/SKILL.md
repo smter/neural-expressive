@@ -18,6 +18,7 @@ Make the current action visible. Start with the task and its quiet, completed st
 
 | Need | Read | Frames to inspect |
 | --- | --- | --- |
+| Adapting a component to real actions, looping, stopping, renderer choice | [Motion in products](references/motion-in-products.md) | Generating, phone, clock, list, mic, watch and itinerary, F763–1667 |
 | Shot order, measurements, an audit or a close match | [Film evidence](references/film.md) | All 16 chapters, including cuts and holds |
 | Prompt, spark field, voice, progress, Gmail, interruptions | [Energy and cadence](references/energy-and-cadence.md) | 54, 150, 938, 985, 1540, 1794, 2232–2466 |
 | Content reveal, shared blue rim, small controls, selection, aurora | [Product surfaces](references/shaders-and-bento.md) | 577, 775, 1026, 1259, 1757, 1895, 1915 |

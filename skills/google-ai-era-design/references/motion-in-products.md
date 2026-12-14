@@ -1,0 +1,48 @@
+# From the film to a working product
+
+Start with the resting screen. Ask what changed, where to look and what action remains available. A useful cue answers one of those questions even when playback is disabled. Preserve the host's typography, contrast, naming and input semantics. Transfer the movement to the existing control and use the product's accent color.
+
+## Read the light in context
+
+The frame numbers below refer to the 60 fps v32 film. Each row gives a visual observation and a possible design decision. The film cuts away from many interactions before they end. The demo's loops and completion are interpretations.
+
+| Frames | What to look for | How to adapt it |
+| --- | --- | --- |
+| 763–824 | A blue fill crosses first. A softer light travels along the contour. Badges change on a third rhythm. | Keep the label still. On a long wait let just the rim continue from its existing position. Exit on response, error or cancel. |
+| 891–929 | The phone pulls back as the greeting, keyboard and composer rise by different amounts. Dense marks emerge close to the input. | In a real keyboard transition, follow the visible field bounds. Hold the user's caret and scroll position steady while the light moves underneath. |
+| 1119–1153 | Create lights up from below and then along the upper-left curve. | Clip a second exposure to the control's own corner radius. Avoid moving the hit target. |
+| 1154–1186 | On the clock the voice light stays near six o'clock as the hands remain legible. | Put a small live signal below the content. Gate it on actual recording or explicitly label the simulation. |
+| 1187–1215 | The packing list glows from the lower right, spreads, then recedes. Labels arrive in sequence. | Let the light change after the rows settle. Replaying the row reveal would make existing items look new. |
+| 1284–1349 | The left edge stays defined while the right edge grows soft. | Change the local blur independently of the stretch. Keep text, hit testing and the focus ring on a sharp layer. |
+| 1350–1414 | A band of dots stretches into short bars at different times. | Separate the traveling emphasis from the spacing of the marks. Drive a live meter with signal strength. |
+| 1415–1470 | A ridge above the phone field moves inward. The mic has its own soft boundary. | Use a stable editable control. Keep one independent action and accessible name per icon. A waveform alone does not identify its function. |
+| 1471–1503 | A task highlight gathers at the lower-right corner while an indicator travels horizontally. | Keep the indicator tied to work. Place cancel and details on the interactive layer. |
+| 1504–1536 | The watch message and suggestion slide on different paths. Small highlights hug the suggestion's lower edge. | Measure both baselines. Keep a clear gap at every sample. Stop scrolling as soon as the suggestion is readable. |
+| 1537–1667 | A soft shape rotates and recoils. The spark field behind it lags and curls. The camera cuts while the displayed percentage advances. | Keep a separate phase for the trailing marks. Stop on the actual result. The demo's continuation from 57% to a check mark is an example. |
+
+## Choose a lifetime
+
+- **Entry**. At the handoff, sample the current position, direction, brightness, blur and spread. Carry them into the first moving frame. An initial still with a different leading point creates a jump even with a perfect easing curve.
+- **Editing**. Acknowledge the most recent change close to the caret. Leave earlier text neutral. Avoid replaying entrance geometry on focus, IME composition or every keystroke. Respect selection, horizontal scrolling and forced colors.
+- **Waiting**. Loop the smallest cue that communicates ongoing activity. Wrap a contour by arc length. A repeating bloom can use `(1 - cos(2πt/T)) / 2` to meet its starting value with zero velocity. A position on a moving path should retain its velocity at the join. Do not run a one-shot reveal in reverse.
+- **Finished**. Let an answer, check or other persistent status take over. Freeze the light and stop scheduling frames. Show a percentage only when the application has a measured value. Announce significant changes once.
+- **Interrupted**. Stop motion immediately, invalidate the old request and preserve the draft. Show recovery where the work started. Returning to an illustration can replay the entrance. Returning to a real screen restores the task as it is.
+
+For example, on an audio export button a short inward glow can acknowledge the click. Show “Preparing export” until the encoder supplies progress. Then let the measured value own the indicator. On success replace the moving edge with “Open folder”. On failure keep the mix settings and show “Retry”. Reduced motion can use the same labels with an immediate change of state.
+
+## Choose the lightest suitable technique
+
+| Visual need | Starting point | Verification |
+| --- | --- | --- |
+| One soft mic halo, an inset wash, or a color ramp across text | A CSS gradient on a pseudo-element behind a real control, or the platform's layer equivalent | Switch it off and verify that all actions and labels still work. |
+| An outline travelling evenly around a pill or custom icon | An SVG path with a moving stroke segment and a separate glow, or a native vector path | Check the speed at both joins, including the first and last displayed frame. |
+| A surface with individually varying mark size, spacing, hue and displacement | A batched Canvas 2D layer, a native drawing surface, or a shader when measurements justify it | Compare the darkest gap, largest marks and crest direction as well as the bounding box. |
+| A full-viewport field | Start with a static gradient and a reduced-resolution procedural pass | Check input responsiveness, resize, layer memory, background activity and a lost rendering context on target devices. |
+
+Keep decorative layers out of hit testing. Pause offscreen and in hidden tabs. Use elapsed time, freeze during a pause and resume without catching up. The example samples ongoing light at up to 30 Hz after the entrance. Choose a rate from measurements on the target device. Browser callback intervals alone do not measure energy use, GPU load or input latency.
+
+## Verification for close studies
+
+Use an authorized local source. Determine the actual frame rate and time origin before sampling. Compare every frame in each chosen interval at source resolution. Record crop center, scale, frame number and any camera cuts. Inspect start, crest, largest errors, handoff and rest side by side. Use an absolute channel difference on equal crops to locate changes. A dark background can hide mismatches, so also inspect a foreground mask and the position of text and highlights. A numeric difference alone cannot establish a match. Keep comparison footage separate from public demos.
+
+For a procedural reference, load [energy.js](../assets/energy.js), [material-glyphs.js](../assets/material-glyphs.js) and [surfaces.js](../assets/surfaces.js) in that order. Translate a saved 2D context to the subject center, draw e.g. `Surfaces.clock(ctx, 1169)`, then restore it. Local Material Symbols use the [included license](../assets/MATERIAL-LICENSE.txt). These drawings contain simulated labels. In production put text, focus, progress and interactive controls in the host UI. Preserve a local comparison when changing fonts or renderer.
