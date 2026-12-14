@@ -1740,20 +1740,50 @@
       btnReel.setAttribute("aria-pressed", "true");
       btnReel.title = "Stop the tour";
     }
-    const steps = [
-      { t: 0, fn: () => { runHeroPrompt("Help me imagine Alaska"); heroSection.scrollIntoView(); } },
-      { t: 3600, fn: () => { visitAct("act-borealis"); setCadenceState("responding"); } },
-      { t: 7200, fn: () => { visitAct("act-products"); runAutoCircleToSearch(); if (tileAiMode) tileAiMode.dataset.expanded = "true"; } },
-      { t: 11200, fn: () => { visitAct("act-colors"); opoState.forEach((st) => { st.tx = 92; st.ty = 82; }); } },
-      { t: 14800, fn: () => { visitAct("act-icons"); runBioluminescentWave(); } },
-      { t: 18400, fn: () => { visitAct("act-wordmark"); playWordmarkEvolution(); reelTimers.push(setTimeout(replayFinaleSequence, 1700)); } },
-      { t: 24800, fn: () => stopReel() },
-    ];
-    steps.forEach((s) => reelTimers.push(setTimeout(s.fn, s.t)));
+    // Walk the same reading order as the page. On narrow screens the
+    // examples stack, so advance again before skipping to the next heading.
+    let at = 0;
+    function hold(ms, visit) {
+      reelTimers.push(setTimeout(visit, at));
+      at += ms;
+    }
+    hold(3600, () => {
+      heroSection.scrollIntoView();
+      if (!promptInput.value && promptTheater.dataset.state === "idle") runHeroPrompt("Help me imagine Alaska");
+    });
+    hold(2600, () => visitAct("act-borealis"));
+    const available = innerHeight - header.offsetHeight;
+    for (const scene of document.querySelectorAll(".light-scene")) {
+      const intro = scene.previousElementSibling;
+      const last = scene.lastElementChild;
+      const needsScroll = last.getBoundingClientRect().bottom - intro.getBoundingClientRect().top > available + 20;
+      const includesPlan = last.dataset.light === "plan";
+      hold(includesPlan && !needsScroll ? 5600 : 3400, () => intro.scrollIntoView());
+      if (needsScroll) {
+        hold(includesPlan ? 5300 : 2500, () => last.scrollIntoView({block:"end"}));
+      }
+    }
+    hold(3600, () => { visitAct("borealis-frame"); setCadenceState("responding"); });
+    hold(4000, () => { visitAct("act-products"); runAutoCircleToSearch(); if (tileAiMode) tileAiMode.dataset.expanded = "true"; });
+    hold(3600, () => { visitAct("act-colors"); opoState.forEach(st => { st.tx = 92; st.ty = 82; }); });
+    hold(3600, () => { visitAct("act-icons"); runBioluminescentWave(); });
+    hold(1700, () => { visitAct("act-wordmark"); playWordmarkEvolution(); });
+    hold(4700, replayFinaleSequence);
+    hold(0, stopReel);
   }
 
   if (btnReel) {
     btnReel.addEventListener("click", () => { if (reelActive) stopReel(); else startReel(); });
+    function takeControl(event) {
+      if (!reelActive) return;
+      if (btnReel.contains(event.target) && (event.type === "pointerdown" ||
+          (event.type === "keydown" && (event.key === "Enter" || event.key === " ")))) return;
+      stopReel();
+    }
+    document.addEventListener("pointerdown",takeControl,true);
+    document.addEventListener("keydown",takeControl,true);
+    document.addEventListener("wheel",takeControl,{passive:true});
+    document.addEventListener("visibilitychange", () => { if (document.hidden && reelActive) stopReel(); });
   }
 
   if (!location.hash && !motion.matches && window.scrollY === 0) showDots();
