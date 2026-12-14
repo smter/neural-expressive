@@ -5,7 +5,8 @@ An independent design skill and six-act prototype studying [Google in the AI Era
 ## Explore locally
 
 - Open [the interactive prototype](index.html) from a local checkout. The opening fills the viewport once and its blue light becomes the upper edge of the live prompt. Choose **Skip** or press Escape to enter immediately. **Replay opening** plays it again. Chapter links and reduced motion bypass autoplay. [Go straight to the prompt](index.html#act-hero).
-- Focus the prompt or press the plus to hold the spark field. Replay the Gmail sequence, drag a selection, compare tint with hue shift, activate the ring, replay the Chat smile and inspect the final mark. Responses, audio activity and progress are simulated. The demo can use online fonts and falls back to local faces.
+- Type “Help me imagine Alaska” and pause mid-sentence. Press Enter to send, then edit or press Escape to stop. With the field empty, try the microphone for an editable voice example. The plus holds the lights on. Voice and replies work locally without microphone access.
+- Replay the Gmail sequence, drag a selection, compare tint with hue shift, activate the ring, replay the Chat smile and inspect the final mark. Responses, audio activity and progress are simulated. The demo can use online fonts and falls back to local faces.
 - For playback controls, open [the separate preloader study](index.html#preloader). **Full 6s** loops F0–179 of the *Limitless* v42 study at 30 source frames per second. Watch the yellow tip come into focus before the blue tip. The mark dips, turns in the air and dissolves into light as it lands. At ¼×, follow the blue tip through the turn and step across F131–134 to inspect the transfer to the field. The study plays independently of the first act.
 - Choose **Impact** to loop the isolated field and its lights over F131–179. The left fold moves outward first while the right shoulder rises almost vertically. **Diamond** switches the small, inward-curving marks from *Sizzle* v32 (F938–985) to circles on the same v42 trajectories. Turn **Edges** and **Glow** off to see the field alone. **Lighting** controls the relative brightness and size of the marks.
 - Drag the slider or press ← and → to pause and step. **F138** recalls the reference pose at 4.600 s. Switch ranges while paused at F131–132 to compare the field with and without the falling light. During playback a range change starts its loop from the beginning. Reduced motion starts paused at F138. Escape or the close button returns to the demo.
@@ -37,6 +38,7 @@ For a branch under review, copy or link the entire `skills/google-ai-era-design`
 | Question | Guide |
 | --- | --- |
 | How does a moving mark transfer its light to a surface? | [Observation methods and reusable lessons from the six-second opening](docs/limitless-motion.md) |
+| How do focus, typing and cancellation share the same light? | [Interaction timing and implementation notes](docs/prompt-interaction.md) |
 | Which shots support a decision? | [Frame ranges, measurements and the six-act audit](skills/google-ai-era-design/references/film.md) |
 | What changes on focus, speech or completion? | [Prompt, dark texture and conversation](skills/google-ai-era-design/references/energy-and-cadence.md) |
 | How do effects adapt to a button, watch, image or selection? | [Product surfaces and optional shader](skills/google-ai-era-design/references/shaders-and-bento.md) |

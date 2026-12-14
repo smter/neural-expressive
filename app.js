@@ -294,18 +294,33 @@
   const feedback = PromptMotion.create();
   let pinned = false, composing = false, promptVoiceStart = 0, promptTimer;
 
+  // Change the backing store in the same frame as its repaint. Clearing it
+  // in ResizeObserver would erase the trace while the phone width expands.
+  function promptContext(canvas) {
+    const scale = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale);
+    const ctx = canvas.getContext("2d");
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    }
+    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+    return ctx;
+  }
+
   function drawPromptWave(now) {
-    const ctx = waveCanvas.getContext("2d");
+    const ctx = promptContext(waveCanvas);
     const w = waveCanvas.clientWidth, h = waveCanvas.clientHeight;
     const seconds = motion.matches ? 1 : (now - promptVoiceStart) / 1000;
-    ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = "#e0e9ff";
     ctx.beginPath();
     for (let x = w - 2; x > 1; x -= 6) {
       const age = seconds - (1 - x / w) * 0.85;
       const envelope = Energy.unit(age, 0, 0.22) * (1 - Energy.unit(age, 1, 1.45));
       const amplitude = Math.abs(Math.sin(9 * age) * Math.cos(34 * age) + 0.24 * Math.sin(13 * age));
-      const bar = 3 + (h - 3) * envelope * Math.min(1, amplitude);
+      const taper = Math.exp(-4.2 * (2 * x / w - 1) ** 2);
+      const bar = 3 + (h - 3) * taper * envelope * Math.min(1, amplitude);
       ctx.roundRect(x - 1.5, (h - bar) / 2, 3, bar, 1.5);
     }
     ctx.fill();
@@ -314,31 +329,21 @@
   function paintHero(now) {
     if (!heroSection.classList.contains("energized")) return false;
     const pose = feedback.sample(now, motion.matches);
-    const ctx = dotCanvas.getContext("2d");
+    const ctx = promptContext(dotCanvas);
     const w = dotCanvas.clientWidth, h = dotCanvas.clientHeight;
-    ctx.clearRect(0, 0, w, h);
     ctx.save();
     ctx.globalAlpha = Math.min(1, 0.72 + pose.lift);
     Energy.field(ctx, w, h, pose.phase, pose.hue, Math.max(12, Math.min(w / 78, h / 31)));
     ctx.restore();
-    const trace = traceCanvas.getContext("2d");
+    const trace = promptContext(traceCanvas);
     const tw = traceCanvas.clientWidth, th = traceCanvas.clientHeight;
-    trace.clearRect(0, 0, tw, th);
     Energy.trace(trace, tw / 2, th / 2, promptForm.offsetWidth + 1, promptForm.offsetHeight + 1, pose.frame, pose.alpha);
     const voice = promptTheater.dataset.state === "voice";
     if (voice) drawPromptWave(now);
     return pose.active || voice;
   }
   const refreshHero = onStage(dotCanvas, paintHero);
-  const surfaces = new ResizeObserver(entries => {
-    const scale = Math.min(2, window.devicePixelRatio || 1);
-    for (const {target: canvas} of entries) {
-      canvas.width = Math.round(canvas.clientWidth * scale);
-      canvas.height = Math.round(canvas.clientHeight * scale);
-      canvas.getContext("2d").setTransform(scale, 0, 0, scale, 0, 0);
-    }
-    refreshHero();
-  });
+  const surfaces = new ResizeObserver(refreshHero);
   for (const canvas of [dotCanvas, traceCanvas, waveCanvas]) surfaces.observe(canvas);
 
   function updatePrompt(cue) {
@@ -409,6 +414,7 @@
       respTag.textContent = data.tag;
       respBody.textContent = data.text;
       respSources.textContent = data.source || "";
+      respCard.firstElementChild.scrollTop = 0;
       respCard.inert = false;
       respCard.classList.add("visible");
       status.textContent = data.text;

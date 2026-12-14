@@ -8,6 +8,13 @@ Run `node --test tests/*.test.cjs` first. Then open the files directly from the 
 - Follow the blue rim into the upper edge of the prompt. Check the plus, hint and heading in that order. The form should hold its position until focused. Type as soon as the film clears, without waiting for the title. Check that replay preserves the draft and that **Skip** and Escape release scroll and restore keyboard access.
 - Switch away during playback and return. Enable reduced motion during playback and reload. The live form should be immediately available. Try `index.html#act-hero` and a lower chapter link with motion enabled. Neither should autoplay.
 
+## Prompt interaction
+
+- Go to `index.html#act-hero`. Focus, start typing before the rim fades and pause. The text should stay sharp. The field should settle, resume with the next edit and warm up when text is removed. Confirm that reduced motion paints stills.
+- At 320 and 390 CSS px, tap the microphone. Stop once, then wait for a full voice example. Check that the plus remains fully visible and the form stays horizontally centered through both cycles. The example should be editable and unsent. No microphone prompt should appear.
+- Try spaces alone, rapid edits and a 240-character draft. Compose Chinese text, use Enter to confirm a candidate and Escape to cancel composition. Neither should submit a partial question. Press Enter after committing the text to send.
+- Send a question, then try Stop, Escape and typing before the answer arrives. Wait two seconds after each interruption. No cancelled answer should reappear. Try a second preset while the first is pending. Dismiss the answer. The field should regain focus and keep the most recent draft.
+
 ## Limitless v42 opening, dot motion, edge light and afterglow
 
 - Open `index.html#preloader` with and without WebGL2. Check that the entire 16:9 surface stays in frame above the controls, including at 320 px wide. Play through F179 → F0 in **Full 6s** and F179 → F131 in **Impact** at each speed. Switch tabs, return and check for a jump. Escape closes the preview. **Replay opening** in the first act plays the public version once.

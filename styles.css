@@ -499,26 +499,29 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 
 .prompt-theater:has(.hero-response-card.visible) .prompt-pill-shell::before,
 .prompt-theater:has(.hero-response-card.visible) .prompt-pill-shell::after { opacity: .36; }
-/* Opening an answer shares the vertical space with the question. */
+/* Animate the actual answer height so a short reply takes the same time
+   to unfold as a longer one, with no jump when the focus returns. */
 .hero-response-card {
   position: relative;
-  text-align: left;
-  padding: 0 clamp(8px, 4.8cqw, 36px);
-  max-height: 0;
+  display: grid;
+  grid-template-rows: 0fr;
   opacity: 0;
-  overflow: hidden;
-  transform: translateY(8px);
-  transition: max-height .44s var(--ease-expressive), margin .44s var(--ease-expressive), opacity .18s, transform .3s;
+  text-align: left;
+  transition: grid-template-rows .46s cubic-bezier(.3,0,.2,1), opacity .16s;
 }
 .hero-response-card.visible {
-  margin-top: 18px;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition-delay: 0s, .13s;
+}
+.resp-content {
+  min-height: 0;
   max-height: clamp(220px, 34svh, 330px);
+  padding: 0 clamp(8px, 4.8cqw, 36px);
   overflow: auto;
   overflow-wrap: anywhere;
-  opacity: 1;
-  transform: none;
-  transition-delay: 0s, 0s, .1s, .1s;
 }
+.resp-content::before { display: block; content: ""; height: 18px; }
 .resp-head { display: flex; align-items: center; gap: 9px; margin-bottom: 4px; }
 .resp-spark { color: #a5c5ff; flex: none; }
 .resp-tag { color: #c5d9ff; font-size: 15px; font-weight: 500; }

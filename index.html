@@ -126,13 +126,15 @@
           <div class="prompt-status" id="prompt-status" role="status"></div>
           <!-- Synthesized Response Drawer -->
           <div class="hero-response-card" id="hero-response-card" inert role="region" aria-labelledby="resp-tag">
-            <div class="resp-head">
-              <svg class="resp-spark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 0Q13.8 10.2 24 12Q13.8 13.8 12 24Q10.2 13.8 0 12Q10.2 10.2 12 0Z"/></svg>
-              <span class="resp-tag" id="resp-tag">Sample answer</span>
-              <button type="button" class="resp-close" id="resp-close" aria-label="Dismiss response"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+            <div class="resp-content">
+              <div class="resp-head">
+                <svg class="resp-spark" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 0Q13.8 10.2 24 12Q13.8 13.8 12 24Q10.2 13.8 0 12Q10.2 10.2 12 0Z"/></svg>
+                <span class="resp-tag" id="resp-tag">Sample answer</span>
+                <button type="button" class="resp-close" id="resp-close" aria-label="Dismiss response"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+              </div>
+              <p class="resp-body" id="resp-body"></p>
+              <div class="resp-sources" id="resp-sources"></div>
             </div>
-            <p class="resp-body" id="resp-body"></p>
-            <div class="resp-sources" id="resp-sources"></div>
           </div>
         </div>
       </div>
