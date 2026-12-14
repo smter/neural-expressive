@@ -168,74 +168,100 @@
         <div class="section-head">
           <span class="section-index">Borealis</span>
           <h2 class="section-title">A conversation in light</h2>
-          <p class="section-desc">A soft glow gathers as you speak. It holds while a thought takes shape and recedes when the words arrive.</p>
+          <p class="section-desc">A question about Alaska starts on a phone. As the trip takes shape, a small pool of light follows the work from one screen to the next.</p>
         </div>
 
-        <div class="light-scene light-questions" id="light-in-motion" role="group" aria-label="Prompts in motion">
-          <button class="light-generating" type="button" aria-label="Replay Generating" data-light="generating">
-            <canvas width="720" height="360" aria-hidden="true"></canvas>
-          </button>
-          <button class="light-phone" type="button" aria-label="Replay the mobile prompt and keyboard" data-light="phone">
-            <canvas width="1080" height="1240" aria-hidden="true"></canvas>
-          </button>
-        </div>
-
-        <div class="light-scene light-scales" role="group" aria-label="One light across different shapes">
-          <button class="light-create" type="button" aria-label="Replay the light on Create" data-light="create">
-            <canvas width="600" height="420" aria-hidden="true"></canvas>
-          </button>
-          <button class="light-clock" type="button" aria-label="Replay the voice signal on the watch face" data-light="clock">
-            <canvas width="620" height="620" aria-hidden="true"></canvas>
-          </button>
-          <button class="light-packing" type="button" aria-label="Replay the packing list" data-light="packing">
-            <canvas width="700" height="936" aria-hidden="true"></canvas>
-          </button>
-        </div>
-
-        <div class="light-scene light-focus-stage" role="group" aria-label="A shift in focus">
-          <button class="light-focus" type="button" aria-label="Replay the change in focus" data-light="focus">
-            <canvas width="1350" height="800" aria-hidden="true"></canvas>
-          </button>
-          <button class="light-pulse" type="button" aria-label="Replay dots stretching into voice bars" data-light="pulse">
-            <canvas width="490" height="1080" aria-hidden="true"></canvas>
-          </button>
-        </div>
-
-        <div class="light-scene light-assist" role="group" aria-label="A task on the go">
-          <div class="light-dock" data-light="dock">
-            <canvas width="1200" height="880" aria-hidden="true"></canvas>
-            <form class="dock-form" id="dock-form" aria-label="Mobile prompt demo">
-              <button type="button" id="dock-example" aria-label="Insert an example question">
-                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 12h20M12 2v20"/></svg>
-              </button>
-              <input type="text" placeholder="Ask Gemini" aria-label="Ask Gemini" maxlength="400" autocomplete="off" />
-              <button type="button" id="dock-mic" aria-pressed="false" aria-label="Preview voice input">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                  <rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>
-                </svg>
-              </button>
-              <button type="submit" aria-label="Submit local example">
-                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 8v8m7-14v20m7-13v6"/></svg>
-              </button>
-            </form>
-            <p class="dock-answer" role="status"></p>
+        <div class="light-story" id="light-in-motion">
+          <div class="story-intro">
+            <h3>From a question to a plan</h3>
+            <p>As you type, tiny diamonds gather around the words. Send the question and that light draws in, circling the work in progress.</p>
           </div>
-          <button class="light-task" type="button" aria-label="Replay the trip planning notification" data-light="task">
-            <canvas width="1030" height="710" aria-hidden="true"></canvas>
-          </button>
+          <div class="light-scene light-questions" role="group" aria-label="Prompts in motion">
+            <button class="light-generating" type="button" aria-label="Replay Generating" data-light="generating">
+              <canvas width="720" height="360" aria-hidden="true"></canvas>
+            </button>
+            <button class="light-phone" type="button" aria-label="Replay the mobile prompt and keyboard" data-light="phone">
+              <canvas width="1080" height="1240" aria-hidden="true"></canvas>
+            </button>
+          </div>
+
+          <div class="story-intro">
+            <h3>Light takes the shape of its home</h3>
+            <p>The glow curls around Create, gathers beneath the hands of a clock, then spreads across the bottom of a packing list. The space above stays clear for reading.</p>
+          </div>
+          <div class="light-scene light-scales" role="group" aria-label="One light across different shapes">
+            <button class="light-create" type="button" aria-label="Replay the light on Create" data-light="create">
+              <canvas width="600" height="420" aria-hidden="true"></canvas>
+            </button>
+            <button class="light-clock" type="button" aria-label="Replay the voice signal on the watch face" data-light="clock">
+              <canvas width="620" height="620" aria-hidden="true"></canvas>
+            </button>
+            <button class="light-packing" type="button" aria-label="Replay the packing list" data-light="packing">
+              <canvas width="700" height="936" aria-hidden="true"></canvas>
+            </button>
+          </div>
+
+          <div class="story-intro">
+            <h3>A shift in focus</h3>
+            <p>One end of the shape holds still while the other softens. The same curve turns a row of dots into the pulse of a voice.</p>
+          </div>
+          <div class="light-scene light-focus-stage" role="group" aria-label="A shift in focus">
+            <button class="light-focus" type="button" aria-label="Replay the change in focus" data-light="focus">
+              <canvas width="1350" height="800" aria-hidden="true"></canvas>
+            </button>
+            <button class="light-pulse" type="button" aria-label="Replay dots stretching into voice bars" data-light="pulse">
+              <canvas width="490" height="1080" aria-hidden="true"></canvas>
+            </button>
+          </div>
+
+          <div class="story-intro">
+            <h3>Ask about the flight</h3>
+            <p>Try the microphone for a simulated question, or type your own. The light moves inside the field, leaving the words and controls in focus.</p>
+          </div>
+          <div class="light-scene light-assist" role="group" aria-label="A task on the go">
+            <div class="light-dock" data-light="dock">
+              <canvas width="1200" height="880" aria-hidden="true"></canvas>
+              <form class="dock-form" id="dock-form" aria-label="Mobile prompt demo">
+                <button type="button" id="dock-example" aria-label="Insert an example question">
+                  <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 12h20M12 2v20"/></svg>
+                </button>
+                <input type="text" placeholder="Ask Gemini" aria-label="Ask Gemini" maxlength="400" autocomplete="off" />
+                <button type="button" id="dock-mic" aria-pressed="false" aria-label="Preview voice input">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                    <rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>
+                  </svg>
+                </button>
+                <button type="submit" aria-label="Submit local example">
+                  <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 8v8m7-14v20m7-13v6"/></svg>
+                </button>
+              </form>
+              <p class="dock-answer" role="status"></p>
+            </div>
+            <button class="light-task" type="button" aria-label="Replay the trip planning notification" data-light="task">
+              <canvas width="1030" height="710" aria-hidden="true"></canvas>
+            </button>
+          </div>
+
+          <div class="story-intro" id="itinerary">
+            <h3>A little progress, at a glance</h3>
+            <p>A suggestion slides into view on the watch. On the phone, a soft square turns as the itinerary comes together. The percentage tells you how far along it is.</p>
+          </div>
+          <div class="light-scene light-alerts" role="group" aria-label="Trip planning across screens">
+            <button class="light-watch" type="button" aria-label="Replay a flight suggestion on the watch" data-light="watch">
+              <canvas width="740" height="740" aria-hidden="true"></canvas>
+            </button>
+            <button class="light-plan" type="button" aria-label="Replay itinerary progress" data-light="plan">
+              <span>Crafting your<br>itinerary…</span>
+              <span class="plan-pct">14% complete</span>
+              <canvas width="480" height="480" aria-hidden="true"></canvas>
+            </button>
+          </div>
         </div>
 
-        <div class="light-scene light-alerts" role="group" aria-label="Trip planning across screens">
-          <button class="light-watch" type="button" aria-label="Replay a flight suggestion on the watch" data-light="watch">
-            <canvas width="740" height="740" aria-hidden="true"></canvas>
-          </button>
-          <button class="light-plan" type="button" aria-label="Replay itinerary progress" data-light="plan">
-            <span>Crafting your<br>itinerary…</span>
-            <span class="plan-pct">14% complete</span>
-            <canvas width="480" height="480" aria-hidden="true"></canvas>
-          </button>
+        <div class="story-intro">
+          <h3>From a spark to a horizon</h3>
+          <p>When the conversation fills the screen, the glow has room to stretch. Switch between the three shapes to see where the light gathers.</p>
         </div>
-
         <!-- Full-bleed Borealis WebGL2 Stage (v1_sheet.png) -->
         <div class="borealis-frame" id="borealis-frame">
           <canvas id="borealis-canvas" class="borealis-canvas"></canvas>
