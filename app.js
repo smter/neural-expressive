@@ -889,19 +889,29 @@
     mailPlay.textContent = playing ? "Pause conversation" : mailFrame > 2047 && mailFrame < 2466 ? "Continue conversation" : "Play conversation";
     if (playing) refreshMail();
   }
+  const questionLine = document.getElementById("gl-user-q");
+  const answerLine = document.querySelector("#gl-ai-a span:last-child");
+  const questionText = questionLine.textContent, answerText = answerLine.textContent;
+  function typeLine(el, text, progress) {
+    const str = text.slice(0,Math.ceil(text.length*progress));
+    if (str !== el.textContent) el.textContent = str;
+  }
   const refreshMail = onStage(gmailStage, ts => {
     if (!mailPlaying) return false;
     mailFrame = motion.matches ? 2466 : mailFrame + Math.min(64,ts-(mailTick || ts))*.06;
     mailTick = ts;
     const [,phase] = phases.findLast(([f]) => f <= mailFrame);
     mailPhase(phase);
-    if (phase === "receding") mailPlayback(false);
+    if (phase === "transcript") typeLine(questionLine,questionText,Energy.unit(mailFrame,2232,2286));
+    if (phase === "responding") typeLine(answerLine,answerText,Energy.unit(mailFrame,2397,2445));
+    if (phase === "receding") { typeLine(answerLine,answerText,1); mailPlayback(false); }
     return mailPlaying;
   });
   function inspectMail(phase) {
     inspectedMail = true;
     mailFrame = 2047;
     mailPlayback(false);
+    typeLine(questionLine,questionText,1); typeLine(answerLine,answerText,1);
     mailPhase(phase);
   }
   function playMail() {
@@ -1589,6 +1599,8 @@
       updatePrompt("settle");
     }
     stopLasso();
+    mailPlayback(false);
+    setCycling(false);
     playing.forEach(id => cancelAnimationFrame(id));
     playing.clear();
     drawFinale(2840);
@@ -1599,7 +1611,13 @@
   }
 
   function visitAct(id) {
-    document.getElementById(id).scrollIntoView();
+    const section = document.getElementById(id);
+    const focus = innerWidth <= 800 && ({
+      "circle-story": section.querySelector(".cts-phone"),
+      "mail-story": section.querySelector(".gl-phone"),
+      "icons-bento": section.querySelector(".mark-focus")
+    })[id];
+    (focus || section).scrollIntoView({block:focus ? "center" : "start"});
   }
 
   function startReel() {
@@ -1631,18 +1649,20 @@
         hold(includesPlan ? 5300 : 2500, () => last.scrollIntoView({block:"end"}));
       }
     }
-    hold(3600, () => visitAct("horizon"));
+    hold(3300, () => visitAct("borealis-frame"));
+    hold(2200, () => visitAct("act-products"));
     hold(3100, () => visitAct("search-story"));
     hold(3100, () => visitAct("voice-story"));
-    hold(4000, () => { visitAct("circle-story"); runAutoCircleToSearch(); });
+    hold(4100, () => { visitAct("circle-story"); runAutoCircleToSearch(); });
     hold(8500, () => { visitAct("mail-story"); playMail(); });
     hold(2600, () => visitAct("act-colors"));
     hold(2600, () => visitAct("chroma"));
     hold(3000, () => { visitAct("one-plus-one-lab"); opoState.forEach(st => { st.tx = 92; st.ty = 82; }); });
     hold(2700, () => { visitAct("act-icons"); replayChat(); });
     hold(4300, () => { visitAct("icons-bento"); if (!cycling) runBioluminescentWave(); });
-    hold(1700, () => { setCycling(false); visitAct("wm-stage-card"); playWordmarkEvolution(); });
-    hold(4700, replayFinaleSequence);
+    hold(1900, () => { setCycling(false); visitAct("act-wordmark"); });
+    hold(5250, () => { visitAct("wm-stage-card"); playWordmarkEvolution(); });
+    hold(5400, () => { visitAct("finale-stage"); replayFinaleSequence(); });
     hold(0, stopReel);
   }
 

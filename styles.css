@@ -886,7 +886,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .gl-phone::before, .gl-phone::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); background: #080c12; border-radius: 99px; z-index: 3; }
 .gl-phone::before { top: 9px; width: 16px; height: 16px; }
 .gl-phone::after { bottom: 8px; width: 34%; height: 4px; }
-.gl-aura { position: absolute; z-index: -1; inset: -10%; transform-origin: 50% 90%; transition: transform 1.2s, filter .9s;
+.gl-aura { position: absolute; z-index: -1; inset: 0; transform-origin: 50% 90%; transition: transform 1.2s, filter .9s;
   background: radial-gradient(ellipse 40% 48% at 45% 56%, #fff, #fff0), radial-gradient(ellipse 100% 60% at 90% 110%, #94a1ff, #b0beff94 54%, transparent), radial-gradient(ellipse 95% 68% at 8% 110%, #87acff, #e1efff00); }
 [data-phase=transcript] .gl-aura { transform: scale(1.45,1.6); filter: saturate(1.5); }
 :is([data-phase=scan],[data-phase=review]) .gl-aura { transform: scale(2); filter: blur(25px); }
@@ -957,9 +957,9 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 }
 
 /* Search and AI Mode share a single input, caret and draft. */
-.spread .pb-aimode { container-type: inline-size; overflow: visible; display: grid; align-items: center; aspect-ratio: 3.6; }
+.spread .pb-aimode { container-type: inline-size; overflow: visible; display: grid; grid-template-columns: minmax(0,1fr); align-items: center; aspect-ratio: 3.6; }
 .search-shell {
-  position: relative; width: 100%; height: max(60px, 14cqw); border: 2px solid #ecedef;
+  position: relative; width: 100%; min-width: 0; height: max(60px, 14cqw); border: 2px solid #ecedef;
   border-radius: 14cqw; display: flex; align-items: center; gap: 3cqw; padding: 0 2cqw 0 4cqw;
   transition: height .46s var(--ease-expressive), border-radius .46s var(--ease-expressive), box-shadow .5s;
 }
@@ -1668,7 +1668,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   .voice-pill, .gl-phone, .teal-phone, .cts-phone, .m3-pill-slider, .finale-morph-box { max-width:100%; }
   #finale-g-canvas, #voice-wave-canvas { max-width:100%; height:auto; }
   .wm-display { font-size:clamp(46px,15.5vw,76px); }
-  .ib-center-grid { padding:16px 6px; gap:4px; }
+
   .constellation-panel { padding:16px; }
   .const-stage { height:auto; padding:12px 4px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 4px; justify-items:center; align-items:center; }
   .const-stage .c-node, .const-stage .c-gen-pill, .const-stage .c-orb { position:static; transform:none; }
@@ -1687,7 +1687,7 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 /* A single question connects the product scenes. */
 .act-borealis { padding-bottom: 0; }
 .horizon { position: relative; isolation: isolate; text-align: center; }
-.horizon .borealis-frame { height: clamp(540px, 82svh, 920px); max-height: none; aspect-ratio: auto; margin: 0; border: none; border-radius: 0; box-shadow: none; }
+.horizon .borealis-frame { scroll-margin-top: var(--nav-height); height: clamp(540px, 82svh, 920px); max-height: none; aspect-ratio: auto; margin: 0; border: none; border-radius: 0; box-shadow: none; }
 .horizon .essay-copy { position: absolute; z-index: 1; width: min(90%, 1080px); top: 13%; left: 50%; transform: translateX(-50%); pointer-events: none; color: #fff; text-shadow: 0 1px 26px #18296960; }
 .horizon .borealis-hud { top: auto; bottom: 6%; justify-content: center; }
 .horizon .borealis-hud-left { display: none; }
@@ -1733,6 +1733,16 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 :is(.spread, .horizon, .sky-story, .mail-story, .chroma, #one-plus-one-lab) { scroll-margin-top: var(--nav-height); }
 @media (max-width: 800px) {
   .essay { width: 88%; }
+  .paper .opo-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .paper .opo-pair { padding: 0; text-align: center; }
+  .paper .opo-meta { text-wrap: balance; }
+  .voice-pill button { min-height: 40px; }
+  .mail-story .cadence-tabs { gap: 7px; }
+  .mail-story .cad-tab { font-size: 14px; padding: 10px 12px; }
+  .marks .ib-center-grid { grid-template-columns: repeat(5,1fr); }
+  .mark-focus { width: 100%; }
+  #ic-inspector-badge { margin-inline: auto; }
+  .gl-phone { border-radius: 34px; }
   .spread, .mail-story .spread, .spectrum .spread { grid-template-columns: 100%; gap: 42px; padding-block: 58px; }
   .mail-story .essay-copy { grid-area: auto; }
   .essay-copy p { max-width: 46ch; }
