@@ -186,25 +186,26 @@ const Studies = (() => {
     }
     function scales() {
       const stack = f>=1216;
-      if (!stack && f < 1154) {
-        c.save(); c.translate(960,540); Surfaces.create(c,f); c.restore(); return;
+      if (!stack) {
+        const paint = f < 1154 ? Surfaces.create : f < 1187 ? Surfaces.clock : Surfaces.packing;
+        c.save(); c.translate(960,540); paint(c,f); c.restore(); return;
       }
-      if (!stack && f < 1187) {
-        c.save(); c.translate(960,540); Surfaces.clock(c,f); c.restore(); return;
-      }
-      const items = stack ? [0,1,2,3,4] : [f<1154 ? 0 : f<1187 ? 1 : 3];
-      for (const i of items) {
-        const w = stack ? 310 : [397,455,480,550][i];
-        const h = stack ? (i === 1 ? w : 110+i*171) : [204,455,430,748][i];
-        const x = stack ? 280+i*339 : 960, y = stack ? 994-h/2 : 540;
+      for (let i = 0; i < 5; i++) {
+        const w = 310, h = i === 1 ? w : 110+i*171;
+        const x = 280+i*339, y = 994-h/2;
         const r = i<2 ? 255 : 66;
         c.save();
-        c.globalAlpha = stack ? unit(f,1215+(4-i)*3,1227+(4-i)*3) : 1;
+        c.globalAlpha = unit(f,1215+(4-i)*3,1227+(4-i)*3);
+        if (i === 0 || i === 1 || i === 3) {
+          const [paint, frame, scale] = i === 0 ? [Surfaces.create,1139,0.64] :
+            i === 1 ? [Surfaces.clock,1169,0.61] : [Surfaces.packing,1209,0.54];
+          c.translate(x,994-[76,151,0,215][i]); c.scale(scale,scale);
+          paint(c,frame); c.restore(); continue;
+        }
         box(x,y,w,h,r,gradient(0,y,0,y+h/2,'#15161d','#25293b','#75abff'));
         box(x,y-5,w-8,h-13,r,gradient(0,y,0,y+h/2,'#15161d','#191e2c','#355da0'));
-        if (i===1) line([[x-70,y-42],[x,y],[x+58,y-59]],6,white);
-        else text(['Create','','Fairbanks','Packing list','Explore'][i],x,y-h*0.22,32,white);
-        if (i>1) for(let j=0;j<5;j++) box(x,y+j*42,w*0.63,10,5,'#5a606e');
+        text(i===2 ? 'Fairbanks' : 'Explore',x,y-h*0.22,32,white);
+        for(let j=0;j<5;j++) box(x,y+j*42,w*0.63,10,5,'#5a606e');
         c.restore();
       }
     }

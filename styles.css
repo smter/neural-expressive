@@ -617,6 +617,8 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 }
 .light-clock { width: 31%; }
 @media (max-width: 680px) { .light-clock { width: min(84%, 320px); } }
+.light-packing { width: 33%; }
+@media (max-width: 680px) { .light-packing { width: min(98%, 366px); } }
 /* Light layout end */
 
 .borealis-frame {

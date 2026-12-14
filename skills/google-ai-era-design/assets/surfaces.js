@@ -275,5 +275,47 @@ const Surfaces = (() => {
     c.restore();
   }
 
-  return {generating, clock, clockPose, create, createPose, phone, phonePose, generationPose};
+  function packingPose(f) {
+    return {
+      zoom:sample(f, [[1187,0.91],[1198,0.98],[1215,1.035]]),
+      // Horizontal centroid of blue excess, relative to the shot centre.
+      x:sample(f, [[1187,158],[1190,120],[1194,78],[1209,66],[1212,82],[1215,158]]),
+      spread:sample(f, [[1187,0.12],[1190,0.64],[1195,0.91],[1209,1],[1215,0.36]]),
+      rows:Array.from({length:8}, (_, i) => smooth(f,1189+i*1.9,1199+i*1.9)),
+    };
+  }
+  const supplies = ['Base Layers','Hiking Boots','Camera','Water Bottle','Snacks','Eye Protection','Sleeping Bag','Batteries'];
+  function packing(c, f) {
+    const {zoom, x, spread, rows} = packingPose(f);
+    c.save(); c.scale(zoom,zoom);
+    const card = panel(c,0,0,564,786,78,'#16161c');
+    c.clip(card);
+    const floor = stops(c.createLinearGradient(0,24,0,396),['#375ba000','#5d8bfa45','#689aff']);
+    inside(c,card,floor,102,spread);
+    const right = stops(c.createRadialGradient(284,362,0,284,362,370),['#81adff','#5482f49c','#3f6dce00']);
+    inside(c,card,right,87,0.9);
+    pool(c,x,415,217+300*spread,87,'#6eabff',0.75);
+    c.save(); c.globalAlpha *= 0.32;
+    diamonds(c,0,343,605,160,9,(f-1187)*0.11,'#a2caff',
+      (u,v) => clamp((v-264)/148)*clamp(1.3-Math.abs(u-x)/410));
+    c.restore();
+    const fg = '#eff5ff';
+    c.save(); c.globalAlpha *= smooth(f,1187,1195);
+    c.strokeStyle = fg; c.lineWidth = 2.6;
+    c.beginPath(); c.arc(-211,-313,19,0.18,4.5); c.quadraticCurveTo(-213,-310,-192,-310); c.stroke();
+    c.beginPath(); spark(c,-202,-330,6); spark(c,-193,-319,4); c.fillStyle = fg; c.fill();
+    for (let j=-1;j<=1;j++) panel(c,215,-316+j*13,4,4,2,fg);
+    label(c,'Packing list',-231,-220,49,fg,'left'); c.restore();
+    supplies.forEach((name,i) => {
+      const y = -121+i*62;
+      c.save(); c.globalAlpha *= rows[i];
+      c.beginPath(); c.arc(-217,y,13,0,tau); c.strokeStyle = fg; c.lineWidth = 2; c.stroke();
+      label(c,name,-182,y+1,32,fg,'left');
+      if (i === 0 || i === 2) label(c,'★',214,y+1,43,fg);
+      c.restore();
+    });
+    c.restore();
+  }
+
+  return {generating, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
 })();

@@ -8,6 +8,7 @@ const LightDemos = (() => {
     phone: [891, 929, 911, Surfaces.phone, true],
     create: [1119, 1153, 1140, Surfaces.create],
     clock: [1154, 1186, 1166, Surfaces.clock],
+    packing: [1187, 1213, 1209, Surfaces.packing],
   };
 
   function mount(motion) {

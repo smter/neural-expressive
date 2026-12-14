@@ -40,3 +40,13 @@ test('clock light stays at the bottom, peaking before the end of the push in', (
   assert.ok(S.clockPose(1169).energy > S.clockPose(1186).energy);
   assert.ok(S.clockPose(1169).zoom < S.clockPose(1186).zoom);
 });
+
+test('the list spreads from lower right and reveals each item in order', () => {
+  const pose = S.packingPose;
+  assert.ok(pose(1187).x > pose(1194).x && pose(1213).x > pose(1209).x);
+  for (let f = 1187; f <= 1215; f++) {
+    const {rows} = pose(f);
+    assert.ok(rows.every((a,i) => !i || a <= rows[i-1]));
+  }
+  assert.ok(pose(1213).rows.every(a => a === 1));
+});
