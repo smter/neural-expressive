@@ -10,6 +10,7 @@ const LightDemos = (() => {
     clock: [1154, 1186, 1166, Surfaces.clock],
     packing: [1187, 1213, 1209, Surfaces.packing],
     focus: [1284, 1349, 1332, Surfaces.focus],
+    pulse: [1350, 1414, 1389, Surfaces.pulse],
   };
 
   function mount(motion) {

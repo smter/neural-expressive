@@ -50,3 +50,14 @@ test('the list spreads from lower right and reveals each item in order', () => {
   }
   assert.ok(pose(1213).rows.every(a => a === 1));
 });
+
+test('voice marks grow without crossing or overlapping their neighbours', () => {
+  for (let f = 1350; f <= 1414; f++) {
+    const marks = S.pulsePose(f);
+    assert.ok(marks.some(m => m.width > m.height * 1.7));
+    for (let i=1; i<marks.length; i++) {
+      const a = marks[i-1], b = marks[i];
+      assert.ok(b.y - a.y > (a.height+b.height)/2);
+    }
+  }
+});

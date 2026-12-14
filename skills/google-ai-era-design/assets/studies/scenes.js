@@ -212,13 +212,7 @@ const Studies = (() => {
     function task() {
       if (f<1350) { capsule(c,960,540,f); return; }
       if (f<1415) {
-        const base = 26+138*unit(f,1350,1414)**2;
-        for(let i=-13;i<=13;i++) {
-          const r=base*(1-i*0.043);
-          const u=unit(f+i*3,1362,1402);
-          box(960,540+i*base*2.85*(1-0.021*i),2*r*(1+u),2*r,r,u>0.5?'#00daf2':teal);
-        }
-        return;
+        c.save(); c.translate(960,540); Surfaces.pulse(c,f); c.restore(); return;
       }
       halo(960,560,612,'#114c43');
       if (f < 1471) {

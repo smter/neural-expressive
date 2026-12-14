@@ -321,5 +321,34 @@ const Surfaces = (() => {
     Energy.capsule(c, 0, 0, f);
   }
 
-  return {generating, focus, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
+  // Track a row as it moves down the artboard. The active band travels in
+  // the opposite direction, stretching successive dots into horizontal bars.
+  const rows = [
+    [1350,422,28,10,0], [1357,426,42,14,1], [1365,417,59,21,2],
+    [1372,388,74,28,3], [1380,358,89,35,4], [1386,313,101,46,5],
+    [1392,380,107,48,5], [1398,359,120,55,6], [1405,380,142,70,7],
+    [1410,398,163,81,8], [1414,429,186,98,9],
+  ];
+  function pulsePose(f) {
+    const value = k => sample(f, rows.map(a => [a[0],a[k]]));
+    const centre = value(1), pitch = value(2), h = value(3), offset = value(4);
+    const marks = [];
+    for (let i=-18; i<=12; i++) {
+      const j = i + offset;
+      const y = centre + pitch * (j - j*j*0.032);
+      if (y < -100 || y > 640 || j > 12) continue;
+      const size = Math.min(h * Math.pow(0.875, j), pitch*(1-0.064*j)*0.76);
+      const amount = clamp(1.45 - Math.abs(j-0.15)*0.69);
+      marks.push({y:(y-270)*2, height:size*2, width:size*2*(1+amount), amount});
+    }
+    return marks;
+  }
+  function pulse(c, f) {
+    for (const {y, width, height, amount} of pulsePose(f)) {
+      const color = `rgb(13 ${mix(198,222,amount)} ${mix(161,250,amount)})`;
+      panel(c,0,y,width,height,height/2,color);
+    }
+  }
+
+  return {generating, pulse, pulsePose, focus, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
 })();

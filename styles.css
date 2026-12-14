@@ -620,7 +620,14 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .light-packing { width: 33%; }
 @media (max-width: 680px) { .light-packing { width: min(98%, 366px); } }
 .light-focus-stage { background: #011013; }
-.light-focus { width: min(100%, 882px); }
+.light-focus-stage { justify-content: center; }
+.light-focus { width: 70%; }
+.light-pulse { width: 19%; }
+@media (max-width: 680px) {
+  .light-focus-stage { flex-direction: row; }
+  .light-focus { width: 77%; }
+  .light-pulse { width: 23%; }
+}
 /* Light layout end */
 
 .borealis-frame {
