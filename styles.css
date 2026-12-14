@@ -1095,8 +1095,8 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .cts-viewport { position: relative; aspect-ratio: 3/4; cursor: crosshair; touch-action: none; overflow: hidden; }
 #cts-aurora-bg, #cts-draw-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cts-top-bar { display: none; pointer-events: none; }
-.cts-viewport:has(.locked) .cts-top-bar { display: grid; position: absolute; inset: 12px 0 auto; place-items: center; z-index: 2; font-size: 19px; color: white; }
-#cts-reset { position: absolute; left: 14px; color: white; border: none; background: #00162266; border-radius: 50%; width: 38px; height: 38px; font-size: 23px; pointer-events: auto; }
+.cts-viewport:has(.locked:not([hidden])) .cts-top-bar { display: grid; position: absolute; inset: 12px 0 auto; place-items: center; z-index: 2; font-size: 19px; color: white; }
+#cts-reset { display: grid; place-items: center; position: absolute; left: 14px; color: white; border: none; background: #00162266; border-radius: 50%; width: 38px; height: 38px; font-size: 23px; pointer-events: auto; }
 .cts-finder {
   position: absolute;
   left: 20%;
@@ -1135,7 +1135,15 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   position: absolute; inset: auto 0 0; background: white; border-radius: 26px 26px 0 0; padding: 9px 22px 22px;
   transform: translateY(0); transition: transform .48s var(--ease-expressive); pointer-events: none;
 }
-.cts-sheet[aria-hidden=true] { transform: translateY(102%); }
+.cts-sheet[aria-hidden=true] { opacity: 0; transform: translateY(102%); }
+.cts-sheet.above { inset: 0 0 auto; border-radius: 0 0 26px 26px; padding-top: 18px; }
+.cts-sheet.above .cts-handle { display: none; }
+.cts-sheet.above[aria-hidden=true] { transform: translateY(-102%); }
+.cts-phone:has(.cts-sheet.above) .cts-top-bar { inset: auto 0 26px; }
+.cts-phone:has(.cts-sheet.above) .cts-top-bar span { visibility: hidden; }
+.photo-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.3em; }
+.photo-picks button { color: #d3f8f1; border: 1px solid #d3f8f14a; padding: 10px 16px; border-radius: 24px; background: transparent; font: 15px var(--page-font); }
+.photo-picks button:is(:hover,[aria-pressed=true]) { background: #d3f8f126; border-color: #a5f4dc; }
 .cts-handle { width: 32px; height: 4px; border-radius: 99px; background: #d6dce6; margin: 0 auto 14px; }
 .cts-ai-ov { font-size: clamp(14px, 1.1vw, 16px); line-height: 1.43; color: #363e50; }
 .sky-story .cts-ai-ov p { margin: 8px 0 0; color: inherit; }

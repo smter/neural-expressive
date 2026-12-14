@@ -126,5 +126,43 @@ const Interaction = (() => {
     c.beginPath(); c.roundRect(-w*.072,-w*.058,w*.144,w*.116,w*.058); c.fill();
     c.restore();
   }
-  return {wave,voiceRim,voicePoint,amplitude,lasso,trail};
+  // A local map of aurora.webp. Vote inside the actual lasso so empty
+  // corners of a diagonal or concave selection cannot determine its subject.
+  function photoSelection(points,w,h) {
+    let l=1, t=1, r=0, b=0;
+    const polygon = points.map(p => {
+      const x = Energy.clamp(p.x/w), y = Energy.clamp(p.y/h);
+      l = Math.min(l,x); t = Math.min(t,y); r = Math.max(r,x); b = Math.max(b,y);
+      return {x,y};
+    });
+    function detail(x,y) {
+      if (y>.765 && Math.abs(x-.486)<(y<.815 ? .032 : .066)) return 'hiker';
+      if ((y>.11 && x>.97-.13*y) || (y>.18 && x>.82-.22*(y-.18) && x<.85+.16*y)) return 'trees';
+      if (y>.61) return 'lake';
+      return x < .54 + y*.17 ? 'aurora' : 'sky';
+    }
+    const votes = new Map();
+    for (let row=0;row<18;row++) {
+      const y=mix(t,b,(row+.5)/18), xs=[];
+      let a=polygon.at(-1);
+      for (const p of polygon) {
+        if ((a.y>y)!==(p.y>y)) xs.push(mix(a.x,p.x,(y-a.y)/(p.y-a.y)));
+        a=p;
+      }
+      xs.sort((a,b)=>a-b);
+      for (let k=0;k<xs.length;k+=2) {
+        for (let i=0;i<18;i++) {
+          const x=mix(l,r,(i+.5)/18);
+          if (x<xs[k] || x>=xs[k+1]) continue;
+          const key=detail(x,y);
+          votes.set(key,(votes.get(key)||0)+(key==='hiker'?3:1));
+        }
+      }
+    }
+    const subject = [...votes].sort((a,b)=>b[1]-a[1])[0]?.[0] || detail((l+r)/2,(t+b)/2);
+    const width=Math.min(.96,Math.max(.12,r-l)), height=Math.min(.96,Math.max(.12,b-t));
+    return {subject,width,height,left:Math.max(.02,Math.min(.98-width,(l+r-width)/2)),
+      top:Math.max(.02,Math.min(.98-height,(t+b-height)/2))};
+  }
+  return {photoSelection,wave,voiceRim,voicePoint,amplitude,lasso,trail};
 })();

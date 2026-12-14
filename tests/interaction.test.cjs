@@ -45,3 +45,12 @@ test('voice light closes the measured perimeter at constant speed on narrow and 
     assert.deepEqual([x,y], [...I.voicePoint(w,h,r,0)]);
   }
 });
+
+test('the film lasso, taps and hand-drawn regions pick distinct photo details', () => {
+  const pick = points => I.photoSelection(points,720,960).subject;
+  assert.equal(pick(I.lasso(1915,720,960)), 'aurora');
+  for (const [x,y,key] of [[350,828,'hiker'],[625,455,'trees'],[180,701,'lake'],[473,132,'sky']]) {
+    assert.equal(pick([{x,y}]),key);
+    assert.equal(pick([{x:x-48,y},{x,y:y-52},{x:x+48,y},{x,y:y+52}]),key);
+  }
+});

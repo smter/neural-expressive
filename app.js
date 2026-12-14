@@ -1066,10 +1066,11 @@
   const ctsAutoBtn = document.getElementById("cts-auto-btn");
 
   let ctsTrail = [];
-  let ctsDrawing = false, lassoFrame = 0;
+  let ctsDrawing = false, lassoFrame = 0, activePointer = null;
   function stopLasso() {
     cancelAnimationFrame(lassoFrame);
-
+    lassoFrame = 0;
+    activePointer = null;
     ctsDrawing = false;
     ctsTrail = [];
     renderCtsTrail();
@@ -1083,6 +1084,8 @@
   function clearSelection() {
     stopLasso();
     ctsFinder.classList.remove("locked");
+    delete ctsSheet.dataset.subject;
+    for (const pick of photoPicks) pick.setAttribute("aria-pressed","false");
     ctsSheet.setAttribute("aria-hidden","true");
     ctsAutoBtn.textContent = "Play the gesture";
   }
@@ -1090,24 +1093,33 @@
     clearSelection(); ctsAutoBtn.focus({preventScroll:true});
   });
   document.getElementById("circle-story").addEventListener("keydown", e => {
-    if (e.key === "Escape") clearSelection();
+    if (e.key === "Escape" && liveExample.hidden) clearSelection();
   });
 
+  const photoPicks = document.querySelectorAll("[data-detail]");
+  const photoNotes = {
+    aurora: "The green curtains in the sky are the aurora borealis, also known as the northern lights.",
+    hiker: "A hiker stands at the water’s edge. Follow the narrow beam from their headlamp up into the sky.",
+    trees: "Spruce trees frame the right edge. Their silhouettes give the curtain of light a sense of scale.",
+    lake: "A layer of mist floats above the lake, just below the green light on the horizon.",
+    sky: "Faint stars show through the dark blue sky. Try circling the green band to their left.",
+  };
+  for (const pick of photoPicks) pick.addEventListener("click", () => {
+    setLive(false); clearSelection();
+    const [x,y,rx,ry] = {aurora:[.32,.32,.24,.21],trees:[.86,.44,.115,.23],hiker:[.485,.87,.092,.112]}[pick.dataset.detail];
+    ctsTrail = Array.from({length:48},(_,i) => ({
+      x:(x+rx*Math.cos(i*Math.PI/24))*ctsDraw.width,y:(y+ry*Math.sin(i*Math.PI/24))*ctsDraw.height,
+    }));
+    lockCtsBoxFromTrail();
+  });
   function lockCtsBoxFromTrail() {
-    if (ctsTrail.length < 2) return stopLasso();
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (const p of ctsTrail) {
-      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
-      if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
-    }
-    const wPct = Math.max(12, Math.min(96, (maxX-minX) / ctsDraw.width * 100));
-    const hPct = Math.max(12, Math.min(96, (maxY-minY) / ctsDraw.height * 100));
-    const leftPct = Math.max(2, Math.min(98-wPct, minX / ctsDraw.width * 100));
-    const topPct = Math.max(2, Math.min(98-hPct, minY / ctsDraw.height * 100));
-    ctsFinder.style.left = `${leftPct}%`;
-    ctsFinder.style.top = `${topPct}%`;
-    ctsFinder.style.width = `${wPct}%`;
-    ctsFinder.style.height = `${hPct}%`;
+    if (!ctsTrail.length) return;
+    const box = Interaction.photoSelection(ctsTrail,ctsDraw.width,ctsDraw.height);
+    for (const prop of ["left","top","width","height"]) ctsFinder.style[prop] = `${box[prop]*100}%`;
+    ctsSheet.dataset.subject = box.subject;
+    ctsSheet.classList.toggle("above",box.top+box.height/2>.56);
+    ctsSheet.querySelector("p").textContent = photoNotes[box.subject];
+    for (const pick of photoPicks) pick.setAttribute("aria-pressed",String(pick.dataset.detail===box.subject));
     ctsFinder.classList.add("locked");
     ctsSheet.setAttribute("aria-hidden","false");
     ctsAutoBtn.textContent = "Replay the gesture";
@@ -1119,7 +1131,12 @@
   const liveExample = document.getElementById("live-example");
   const liveCaption = document.getElementById("live-caption");
   function setLive(active) {
-    if (active) clearSelection();
+    if (active) {
+      stopLasso();
+      liveCaption.textContent = photoNotes[ctsSheet.dataset.subject] || "What makes the sky turn green?";
+    }
+    ctsSheet.hidden = active;
+    ctsFinder.hidden = active;
     liveExample.hidden = !active;
     liveToggle.setAttribute("aria-pressed",String(active));
     liveToggle.textContent = active ? "Back to photo" : "Preview Live";
@@ -1158,22 +1175,25 @@
       return { x: ((e.clientX - r.left) / r.width) * ctsDraw.width, y: ((e.clientY - r.top) / r.height) * ctsDraw.height };
     };
     ctsDraw.addEventListener("pointerdown", (e) => {
-      if (!e.isPrimary || e.button !== 0) return;
+      if (!e.isPrimary || e.button !== 0 || ctsDrawing) return;
       clearSelection();
+      activePointer = e.pointerId;
       ctsDrawing = true;
       ctsTrail = [toCanvasPt(e)];
 
       ctsDraw.setPointerCapture(e.pointerId);
     });
     ctsDraw.addEventListener("pointermove", (e) => {
-      if (!ctsDrawing || !e.isPrimary) return;
+      if (activePointer !== e.pointerId) return;
       ctsTrail.push(toCanvasPt(e));
       renderCtsTrail();
     });
-    ctsDraw.addEventListener("pointercancel", stopLasso);
+    for (const type of ["pointercancel","lostpointercapture"]) ctsDraw.addEventListener(type, e => {
+      if (activePointer === e.pointerId) stopLasso();
+    });
     ctsDraw.addEventListener("pointerup", e => {
-      if (!ctsDrawing || !e.isPrimary) return;
-      ctsDrawing = false;
+      if (activePointer !== e.pointerId) return;
+      ctsTrail.push(toCanvasPt(e));
       lockCtsBoxFromTrail();
     });
   }
