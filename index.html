@@ -11,9 +11,12 @@
 </head>
 <body>
   <dialog class="dot-preview" id="dot-preview" aria-labelledby="dot-title">
-    <canvas id="dot-surface" width="1920" height="1080" role="img" aria-label="Light splits along the bottom and rises in blue bands on both sides of a rippling field of tiny marks. A blue arc settles in the center, with points of light along its lower edge."></canvas>
+    <canvas id="dot-surface" width="1920" height="1080" role="img" aria-label="A four-color spark comes into focus, jumps, turns and falls into a white glow. Light splits along the bottom and rises in blue bands on both sides of a rippling field of tiny marks. A blue arc settles in the center, with points of light along its lower edge."></canvas>
     <div class="dot-controls">
-      <span id="dot-title">Dot terrain <small>V42</small></span>
+      <span id="dot-title">Preloader <small>V42</small></span>
+      <select id="dot-mode" aria-label="Playback range">
+        <option value="full">Full 6s</option><option value="impact">Impact</option>
+      </select>
       <button id="dot-play" type="button" aria-label="Play" autofocus>
         <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true">
           <path class="dot-play-icon" d="M5 3.5a1 1 0 0 1 1.5-.87l11 6.5a1 1 0 0 1 0 1.74l-11 6.5A1 1 0 0 1 5 16.5Z"/>
@@ -38,7 +41,7 @@
         <button id="dot-edge" type="button" aria-pressed="true" title="Show or hide the light along the bottom and sides">Edges</button>
         <button id="dot-glow" type="button" aria-pressed="true" title="Show or hide the central blue arc and its moving points">Glow</button>
       </div>
-      <button id="dot-close" type="button" aria-label="Close dot preview">
+      <button id="dot-close" type="button" aria-label="Close preloader preview">
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 4l12 12M4 16L16 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
     </div>
@@ -158,7 +161,7 @@
           <p class="hero-subtitle">Focus the prompt to reveal the spark field. Try a sample question to see how the light recedes when the answer arrives.</p>
         </div>
         <div class="hero-links">
-          <button id="dot-open" class="scroll-cue" type="button" aria-haspopup="dialog" aria-controls="dot-preview">Preloader · Dot terrain</button>
+          <button id="dot-open" class="scroll-cue" type="button" aria-haspopup="dialog" aria-controls="dot-preview">Preloader · 6s</button>
           <a class="scroll-cue study-link" href="skills/google-ai-era-design/assets/studies/index.html#F938">Motion studies · 16 chapters ↗</a>
           <a href="#act-borealis" class="scroll-cue" aria-label="Scroll to Borealis Energy">
           <span>Explore the demo</span>
@@ -829,6 +832,8 @@
   <script src="dot-surface.js"></script>
   <script src="edge-light.js"></script>
   <script src="afterglow.js"></script>
+  <script src="spark-flight.js"></script>
+  <script src="preloader.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

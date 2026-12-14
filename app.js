@@ -111,18 +111,22 @@
   const light = document.getElementById("dot-light");
   const edge = document.getElementById("dot-edge");
   const glow = document.getElementById("dot-glow");
-  const {first, anchor, fps} = DotSurface;
-  const {last} = Afterglow;
+  const dotMode = document.getElementById("dot-mode");
+  const {impact, anchor, fps, last} = Preloader;
+  let first = 0;
   dotSeek.min = first;
   dotSeek.max = last;
-  let drawDots, drawEdge, drawGlow, position = first, running = false, previousTick = null, dotRaf = 0;
+  let drawPreview, position = first, running = false, previousTick = null, dotRaf = 0;
 
   function paintDots() {
     const shape = dotShape.getAttribute("aria-pressed") === "true" ? "diamond" : "circle";
     const instant = Math.min(position, last);
-    drawDots(instant, light.getAttribute("aria-pressed") === "true", shape);
-    if (edge.getAttribute("aria-pressed") === "true") drawEdge(instant);
-    if (glow.getAttribute("aria-pressed") === "true") drawGlow(instant);
+    drawPreview(instant, {
+      mode: dotMode.value, shape,
+      lit: light.getAttribute("aria-pressed") === "true",
+      showEdges: edge.getAttribute("aria-pressed") === "true",
+      showGlow: glow.getAttribute("aria-pressed") === "true",
+    });
     const frame = Math.round(instant);
     dotSeek.value = frame;
     dotFrame.textContent = `F${frame}`;
@@ -154,9 +158,7 @@
   function showDots() {
     if (preview.open) return;
     const surface = document.getElementById("dot-surface");
-    drawDots ??= DotSurface.createRenderer(surface);
-    drawEdge ??= EdgeLight.createRenderer(surface);
-    drawGlow ??= Afterglow.createRenderer(surface);
+    drawPreview ??= Preloader.createRenderer(surface);
     position = motion.matches ? anchor : first;
     preview.showModal();
     paintDots();
@@ -169,6 +171,14 @@
     if (running) seekDots(position);
     else setDotPlayback(true);
   });
+  dotMode.addEventListener("change", () => {
+    first = dotMode.value === "impact" ? impact : 0;
+    dotSeek.min = first;
+    // Keep a paused contact pose for a direct comparison of the two modes.
+    if (running || position < first) position = first;
+    paintDots();
+    syncDots();
+  });
   dotSeek.addEventListener("input", () => seekDots(dotSeek.valueAsNumber));
   for (const toggle of [dotShape, light, edge, glow]) {
     toggle.addEventListener("click", () => {
@@ -177,7 +187,7 @@
     });
   }
   preview.addEventListener("keydown", event => {
-    if (event.target === dotSpeed || event.metaKey || event.altKey || event.ctrlKey) return;
+    if (event.target === dotSpeed || event.target === dotMode || event.metaKey || event.altKey || event.ctrlKey) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       seekDots(dotSeek.valueAsNumber + (event.key === "ArrowRight" ? 1 : -1));

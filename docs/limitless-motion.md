@@ -35,3 +35,17 @@ To diagnose a similar problem, pause one or two frames before the main flash. Ch
 A silent viewing made the hold feel long and the dark beat around 4.43 s look like a missing frame. Inspect F132–134 at full width. The lower light keeps moving during the one frame when the core and the blue arc are both absent. That continuity is a reason to keep the beat in the study. A product loader can shorten the earlier hold when it is ready to continue.
 
 The first descent was too white even after the center tracked correctly. Compare the area where **all three** channels exceed 225 in a native-size crop around the mark. At F125 it covered 384 pixels against 8 in the supplied source. Delaying the rise in exposure reduced it to 11. Accumulate the light before limiting the channels so the warmer and cooler sides remain distinguishable. Recheck several neighboring frames. This count is sensitive to compression and should only guide visual review.
+
+## Reproduce the review
+
+The [review checklist](../tests/README.md) gives the crops and thresholds. A native-size browser render on this pass gave the following checks against the supplied frames. Report values in film pixels, keeping the origin at the top left.
+
+| Vertical measurement | Original | Code |
+| --- | --- | --- |
+| F98, outline center at the dip | 625 | 625 |
+| F112, outline center at the apex | 130.5 | 131 |
+| F130, weighted white core | 672.5 | 674.2 |
+| F131, weighted white core | 840.8 | 841.2 |
+| F132, weighted white core | 917.8 | 916.2 |
+
+In both the film and the reconstruction, the largest whole-frame change is at F134. To repeat that test, shrink each image to 480 × 270 and count pixels with an absolute change above 12 in any RGB channel from the preceding image. A burst of changes alone does not imply a skipped frame. Compare the same interval of the reference and check whether the floor is still lit when the core disappears. The reconstruction has smoother color boundaries on the descent and a more regular field. These measurements describe timing and position only.
