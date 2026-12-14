@@ -19,7 +19,7 @@ const Energy = (() => {
   }
   function spark(c, x, y, r) {
     c.moveTo(x, y - r);
-    const k = r * 0.22;
+    const k = r * 0.247;
     c.quadraticCurveTo(x + k, y - k, x + r, y);
     c.quadraticCurveTo(x + k, y + k, x, y + r);
     c.quadraticCurveTo(x - k, y + k, x - r, y);
@@ -40,9 +40,9 @@ const Energy = (() => {
         const y = v * h + pitch * 0.8 * Math.sin(8 * u + 2 * v - phase);
         const ridge = Math.cos(19 * u - 6 * v + 2.5 * bend - phase);
         const cross = Math.sin(16 * v + 5 * u + 2 * Math.cos(11 * u + phase));
-        const depth = clamp(0.48 + 0.33 * ridge + 0.23 * cross + 0.1 * Math.cos(29 * u + 12 * v - phase));
+        const depth = clamp(0.54 + 0.28 * ridge + 0.20 * cross + 0.1 * Math.cos(29 * u + 12 * v - phase));
         if (depth < 0.085) continue;
-        spark(bands[Math.round(15 * depth)], x, y, pitch * (0.026 + 0.374 * depth));
+        spark(bands[Math.round(15 * depth)], x, y, pitch * (0.033 + mix(0.408, 0.357, clamp(hue)) * depth ** 0.82));
       }
     }
     c.save();
@@ -53,7 +53,7 @@ const Energy = (() => {
     c.fillStyle = g;
     const opacity = c.globalAlpha;
     bands.forEach((path, i) => {
-      c.globalAlpha = opacity * (0.13 + 0.87 * i / 15);
+      c.globalAlpha = opacity * (0.12 + 0.82 * i / 15);
       c.fill(path);
     });
     c.restore();
@@ -72,10 +72,10 @@ const Energy = (() => {
       const a = (s - line) / radius;
       return [x - sign * (line / 2 + radius * Math.sin(a)), y + sign * radius * Math.cos(a)];
     }
-    const colors = ['#fb305600', '#fa3857', '#ffb51b', '#cfe735', '#09cf78', '#1b9edf', '#4285ff', '#b7e6ff'];
+    const colors = ['#fb305600', '#fa3857', '#ffb51b', '#cfe735', '#09cf78', '#1b9edf', '#4285ff', '#237bea00'];
     c.save();
     c.lineCap = 'round';
-    for (const [width, alpha, blur] of [[0.17, 0.52, 0.13], [0.052, 0.78, 0.035], [0.014, 1, 0]]) {
+    for (const [width, alpha, blur] of [[0.23, 0.55, 0.165], [0.052, 0.78, 0.035], [0.014, 1, 0]]) {
       c.lineWidth = Math.max(1, h * width);
       c.globalAlpha *= opacity * alpha;
       if (blur) c.filter = `blur(${h * blur * Math.abs(c.getTransform().a)}px)`;
@@ -102,40 +102,49 @@ const Energy = (() => {
   function capsule(c, x, y, f) {
     const {width, height, spread} = focusPose(f);
     const r = height / 2, end = x + width / 2 - r;
-    const t = unit(f, 1284, 1349);
+    const left = x - width / 2;
+    const top = y - r;
     c.save();
-    // Independently shade the right cap. Blur on the entire shape would lose the left contour.
-    c.beginPath();
-    c.roundRect(x - width / 2, y - r, width, height, r);
-    const fill = c.createLinearGradient(x - width / 2, y, x + width / 2, y);
-    fill.addColorStop(0, '#00b5a2');
-    fill.addColorStop(0.74 * t, '#00b5a2');
-    fill.addColorStop(0.08 + 0.86 * t, '#00cde5');
-    fill.addColorStop(1, '#00b5a2');
-    c.fillStyle = fill;
-    c.fill();
+    c.beginPath(); c.roundRect(left, top, width, height, r);
+    c.fillStyle = '#00b5a2'; c.fill();
+    // The light travels up from the left, then rounds the top into the right cap.
+    const u = unit(f, 1284, 1333);
+    const peak = left + width * u;
+    c.save(); c.clip();
+    const light = c.createRadialGradient(peak, top, 0, peak, top, r * 1.65);
+    c.fillStyle = stops(light, ['#00d2e9','#00cde4a6','#00b5a200']);
+    c.fillRect(left, top, width, height); c.restore();
     if (f > 1317) {
-      const cap = c.createRadialGradient(end, y, 0, end, y, r + spread);
-      const edge = k => (r + spread * k) / (r + spread);
-      cap.addColorStop(0, '#00b5a2');
-      cap.addColorStop(edge(-1), '#00cae6');
-      cap.addColorStop(edge(-0.5), '#00acc9');
-      cap.addColorStop(edge(0), '#00697c');
-      cap.addColorStop(edge(0.5), '#00212b');
-      cap.addColorStop(1, '#000d11');
-      c.fillStyle = cap;
-      c.fillRect(end, y - r - spread, r + spread, height + 2 * spread);
+      // The radius of a semicircular cap is constant along the straight section.
+      // Extend its vertical profile toward the left with a smooth opacity ramp.
+      const band = r + spread;
+      const colors = ['#00b5a2','#00cae6','#00acc9','#00697c','#00212b','#000d11'];
+      function profile(g) {
+        g.addColorStop(0, colors[0]);
+        for (let i = 1; i <= 5; i++) g.addColorStop((r + spread*(i-3)/2)/band, colors[i]);
+        return g;
+      }
+      c.fillStyle = profile(c.createRadialGradient(end,y,0,end,y,band));
+      c.fillRect(end, y-band, band, 2*band);
+      for (const side of [-1,1]) {
+        c.fillStyle = profile(c.createLinearGradient(0,y,0,y+side*band));
+        for (let i=0; i<100; i++) {
+          const start = 3*i;
+          c.globalAlpha = (1-i/100)**2;
+          c.fillRect(end-start-3, y, 3, side*band);
+        }
+      }
     }
     c.restore();
   }
   function orbit(c, x, y, frame, size = 1) {
     const d = sample(frame, [[390,403], [392,449], [400,563], [406,612], [430,700], [439,714], [454,580]]);
-    const rotation = (frame - 390) * 0.049;
+    const rotation = sample(frame, [[390,24],[392,70],[400,191],[407,260],[430,360],[454,421]]) * tau / 360;
     c.save();
     c.translate(x, y);
     c.scale(size, size);
-    const colors = ['#3186ff','#a17dff','#fc423f','#ffc905','#01af57','#18c8c7','#3186ff'];
-    c.strokeStyle = stops(c.createConicGradient(rotation + 1.06, 0, 0), colors);
+    const colors = ['#3186ff','#3186ff','#cf6bfa','#fc3148','#fc423f','#ffb20f','#ffe200','#a8e421','#00b65e','#00b65e','#15b4b1','#3186ff','#3186ff'];
+    c.strokeStyle = stops(c.createConicGradient(rotation, 0, 0), colors);
     c.lineWidth = d * 0.211;
     c.beginPath();
     c.arc(0, 0, (d - c.lineWidth) / 2, 0, tau);
@@ -144,12 +153,12 @@ const Energy = (() => {
       const group = Math.floor(i / 3), order = i % 3;
       const birth = 407 + 2 * group + 3 * order;
       if (frame < birth) continue;
-      const u = unit(frame, birth - 1, birth + 9);
-      const a = rotation + 1.06 + group * Math.PI / 2 + order * (0.09 + u * 0.17);
-      const distance = d / 2 + 12 + u * (45 + 8 * order);
+      const u = unit(frame, birth - 3, birth + 6);
+      const a = rotation + group * Math.PI / 2 + order * (0.09 + u * 0.17) - 0.28 * unit(frame, 407, 430);
+      const distance = d / 2 + 35 + u * (25 + 8 * order);
       c.fillStyle = ['#3186ff','#fc423f','#fec802','#01af57'][group];
       c.beginPath();
-      c.arc(distance * Math.cos(a), distance * Math.sin(a), (33 - order * 10) * Math.sqrt(u), 0, tau);
+      c.arc(distance * Math.cos(a), distance * Math.sin(a), (33 - order * 9) * (0.74 + 0.26*u), 0, tau);
       c.fill();
     }
     c.restore();
