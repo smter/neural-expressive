@@ -295,22 +295,25 @@
             <p>You remember the green light, but what was it called? A glint at the edge of Search invites a longer question.</p>
           </div>
             <div class="pb-tile pb-aimode" id="tile-aimode" data-expanded="false">
-              <div class="aimode-ambient" aria-hidden="true"></div>
-              <button type="button" class="aimode-pill" id="aimode-pill">
-                <span class="aimode-glow" aria-hidden="true"></span>
-                <span class="aimode-face">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M16 4l.8 2.2L19 7l-2.2.8L16 10l-.8-2.2L13 7l2.2-.8L16 4z" fill="currentColor" stroke="none"/></svg>
-                  <span>AI Mode</span>
-                </span>
-              </button>
-              <div class="aimode-composer" id="aimode-composer" aria-hidden="true">
-                <input type="text" class="amc-input" id="amc-input" aria-label="Ask AI Mode" placeholder="Ask AI Mode anything…" />
-                <div class="amc-bar">
-                  <button type="button" class="amc-plus" id="amc-collapse" title="Collapse">+</button>
-                  <button type="button" class="amc-send" id="amc-send" title="Send">→</button>
+              <div class="search-shell">
+                <span class="search-plus" aria-hidden="true"></span>
+                <input id="amc-input" class="amc-input" type="text" aria-label="Search" autocomplete="off">
+                <button type="button" class="aimode-pill" id="aimode-pill" aria-expanded="false" aria-controls="aimode-composer">
+                  <span class="aimode-glow" aria-hidden="true"></span>
+                  <span class="aimode-face">
+                    <svg viewBox="0 0 108 116" aria-hidden="true">
+                      <path d="M48 22 A31 33 0 1 0 65 54 M55 75 L96 114" stroke="currentColor" stroke-width="10.5" fill="none"/>
+                      <path d="M77 1 Q81 28 106 31 Q82 35 77 62 Q72 35 48 31 Q72 28 77 1" fill="currentColor"/>
+                    </svg>
+                    AI Mode
+                  </span>
+                </button>
+                <div class="amc-bar" id="aimode-composer" hidden>
+                  <button type="button" class="amc-plus" id="amc-collapse" aria-label="Close AI Mode">×</button>
+                  <button type="button" class="amc-send" id="amc-send" aria-label="Submit example question">↑</button>
                 </div>
               </div>
-              <span class="tile-micro-hint">Open AI Mode</span>
+              <span class="tile-micro-hint" role="status"></span>
             </div>
         </div>
         <div class="spread" id="voice-story">

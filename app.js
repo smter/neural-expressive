@@ -927,31 +927,38 @@
   const amcCollapse = document.getElementById("amc-collapse");
   const amcSend = document.getElementById("amc-send");
   const amcInput = document.getElementById("amc-input");
-  if (tileAiMode && aiModePill) {
-    aiModePill.addEventListener("click", () => {
-      tileAiMode.dataset.expanded = "true";
-      Sound.chime(587.33, 0.26, 0.045);
-      amcInput?.focus({preventScroll:true});
-    });
+  const amcBar = document.getElementById("aimode-composer");
+  const amcStatus = tileAiMode.querySelector(".tile-micro-hint");
+  function setSearchMode(open) {
+    tileAiMode.dataset.expanded = String(open);
+    aiModePill.setAttribute("aria-expanded", String(open));
+    amcBar.hidden = !open;
+    amcInput.placeholder = open ? "Ask anything" : "";
+    amcInput.setAttribute("aria-label", open ? "Ask AI Mode" : "Search");
+    if (open) amcStatus.textContent = "";
+    (open ? amcInput : aiModePill).focus({preventScroll:true});
+    Sound.chime(open ? 587 : 440, 0.2, 0.035);
   }
-  function collapseAiMode() {
-    if (tileAiMode) tileAiMode.dataset.expanded = "false";
-    aiModePill.focus({preventScroll:true});
-    Sound.chime(440, 0.2, 0.035);
-  }
-  amcInput.addEventListener("keydown", event => {
+  aiModePill.addEventListener("click", () => setSearchMode(true));
+  amcCollapse.addEventListener("click", () => setSearchMode(false));
+  tileAiMode.addEventListener("keydown", event => {
     if (event.isComposing) return;
-    if (event.key === "Escape") collapseAiMode();
-    if (event.key === "Enter") amcSend.click();
-  });
-  if (amcCollapse) amcCollapse.addEventListener("click", collapseAiMode);
-  if (amcSend) amcSend.addEventListener("click", () => {
-    if (amcInput && amcInput.value.trim()) {
-      const status = tileAiMode.querySelector(".tile-micro-hint");
-      if (status) status.textContent = "Sample prompt complete";
-      amcInput.value = "";
+    if (event.key === "Escape" && !amcBar.hidden) setSearchMode(false);
+    if (event.target === amcInput && event.key === "Enter") {
+      if (amcBar.hidden) setSearchMode(true);
+      else amcSend.click();
     }
-    collapseAiMode();
+  });
+  amcSend.addEventListener("click", () => {
+    if (!amcInput.value.trim()) return amcInput.focus();
+    amcStatus.textContent = "Question previewed on this device";
+    amcInput.value = "";
+    setSearchMode(false);
+  });
+  onStage(aiModePill, ts => {
+    // The white gap travels with the reflection. The lens itself never rotates.
+    const phase = motion.matches ? 0 : (1 - Math.cos(ts / 1010)) / 2;
+    aiModePill.style.setProperty("--glint", `${-114 * phase}deg`);
   });
 
   // Tile 2: Luminous Arrow Launch
