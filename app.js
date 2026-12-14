@@ -109,15 +109,18 @@
   const dotSpeed = document.getElementById("dot-speed");
   const dotShape = document.getElementById("dot-shape");
   const light = document.getElementById("dot-light");
+  const edge = document.getElementById("dot-edge");
   const {first, last, anchor, fps} = DotSurface;
   dotSeek.min = first;
   dotSeek.max = last;
-  let drawDots, position = first, running = false, previousTick = null, dotRaf = 0;
+  let drawDots, drawEdge, position = first, running = false, previousTick = null, dotRaf = 0;
 
   function paintDots() {
     const shape = dotShape.getAttribute("aria-pressed") === "true" ? "diamond" : "circle";
-    drawDots(Math.min(position, last), light.getAttribute("aria-pressed") === "true", shape);
-    const frame = Math.min(last, Math.round(position));
+    const instant = Math.min(position, last);
+    drawDots(instant, light.getAttribute("aria-pressed") === "true", shape);
+    if (edge.getAttribute("aria-pressed") === "true") drawEdge(instant);
+    const frame = Math.round(instant);
     dotSeek.value = frame;
     dotFrame.textContent = `F${frame}`;
   }
@@ -147,7 +150,9 @@
   }
   function showDots() {
     if (preview.open) return;
-    drawDots ??= DotSurface.createRenderer(document.getElementById("dot-surface"));
+    const surface = document.getElementById("dot-surface");
+    drawDots ??= DotSurface.createRenderer(surface);
+    drawEdge ??= EdgeLight.createRenderer(surface);
     position = motion.matches ? anchor : first;
     preview.showModal();
     paintDots();
@@ -161,7 +166,7 @@
     else setDotPlayback(true);
   });
   dotSeek.addEventListener("input", () => seekDots(dotSeek.valueAsNumber));
-  for (const toggle of [dotShape, light]) {
+  for (const toggle of [dotShape, light, edge]) {
     toggle.addEventListener("click", () => {
       toggle.setAttribute("aria-pressed", String(toggle.getAttribute("aria-pressed") !== "true"));
       paintDots();

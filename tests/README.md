@@ -2,11 +2,13 @@
 
 Run `node --test tests/*.test.cjs` first. Then open the files directly from the checkout. Keep captures and optional reference footage outside tracked files. Record the browser, display scale, motion preference and any differences.
 
-## Limitless v42 dot motion
+## Limitless v42 dot motion and edge light
 
 - Open `index.html#preloader` with and without WebGL2. Check that the entire 16:9 surface stays in frame above the controls, including at 320 px wide. Play through the F165 → F131 loop at each speed. Switch tabs, return and check for a jump. Escape closes the preview and the first act can reopen it.
 - Pause at F138, step one frame with ← or → and check that returning to F138 produces identical pixels. Drag to either end and step beyond it. The slider should stop at that endpoint. With **Lighting** off, the rows still compress and relax. With reduced motion enabled, opening the preview should show F138 until playback is requested.
 - With **Diamond** on, inspect the bright right slope at F138. The tiny marks have four points with subtly concave sides. Toggle to **Circle** and back. The original pixels should return, the playhead should stay at F138 and the light setting should be unchanged. Repeat during playback to check that the wave continues.
+- Step through F132–136 with **Edges** on. Green splits at the base into a warm left shoulder and a cool right shoulder. Red and blue lead the turn into the corners. At F138 blue reaches halfway up both sides. At F144 the lower corners darken while the sides are still lit. By F149 only the faint floor light remains. The central blue afterglow and falling icon are separate studies.
+- Toggle **Edges** off at F138. The field should match the previous diamond pass with no change in shape, playhead or dot lighting. Toggle it back and check that repeated seeks never accumulate extra light.
 - Step through F133–136 with **Lighting** off. Both lower flanks should turn upright as they separate. With lighting on, look for a steep right highlight at F134. The left side sweeps farther outward and catches light along the edge as the wave rises. Check that the crest blends into the upper arc without a corner or abrupt jump at F138.
 - Check the travel of the wave independently of the center glow. At native size, omit the middle strip from x = 688 to x = 1231. Count blue-channel pixels exceeding the mean of the four samples three pixels away on the axes by more than 20. The bottom, middle and top thirds peak near F135, F138 and F141 respectively. By F150 the lower edge is nearly dark.
 - At 1920 × 1080, sample 160 × 160 windows at (880, 580), (1490, 430) and (1720, 660). F138 contains about 144, 167 and 202 visible peaks. Median nearest-neighbor distances are 12.73, 12.04 and 9.90 px. Compare bends and gaps in addition to these numbers. The third patch has the highest density and the second is brightest.
