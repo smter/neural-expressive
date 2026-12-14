@@ -112,8 +112,10 @@
     return refresh;
   }
 
-  // The opening study has its own 30 fps clock, independent of the v32 acts.
+  // One clock drives the opening, its controls, and the reveal of the real form.
   const preview = document.getElementById("dot-preview");
+  const root = document.documentElement;
+  const dotClose = document.getElementById("dot-close");
   const dotPlay = document.getElementById("dot-play");
   const dotSeek = document.getElementById("dot-seek");
   const dotFrame = document.getElementById("dot-frame");
@@ -130,9 +132,16 @@
   let drawPreview, position = first, running = false, previousTick = null, dotRaf = 0;
 
   function paintDots() {
+    const film = preview.classList.contains("film");
+    if (film && (position >= 157 || position === first)) {
+      for (const [key, value] of Object.entries(Opening.reveal(position))) {
+        root.style.setProperty(`--${key}`, value);
+      }
+    }
     const shape = dotShape.getAttribute("aria-pressed") === "true" ? "diamond" : "circle";
     const instant = Math.min(position, last);
     drawPreview(instant, {
+      projection: film && Opening.projection(position, preview.getBoundingClientRect(), promptForm.getBoundingClientRect()),
       mode: dotMode.value, shape,
       lit: light.getAttribute("aria-pressed") === "true",
       showEdges: edge.getAttribute("aria-pressed") === "true",
@@ -147,11 +156,12 @@
     const elapsed = now - (previousTick ?? now);
     previousTick = now;
     const next = position + elapsed * fps * Number(dotSpeed.value) / 1000;
-    if (preview.classList.contains("film") && next >= last + 1) {
-      preview.close();
+    const film = preview.classList.contains("film");
+    if (film && next >= Opening.end) {
+      closeOpening();
       return;
     }
-    position = first + (next - first) % (last - first + 1);
+    position = film ? next : first + (next - first) % (last - first + 1);
     paintDots();
     dotRaf = requestAnimationFrame(tickDots);
   }
@@ -171,6 +181,12 @@
     position = Math.max(first, Math.min(last, Math.round(frame)));
     paintDots();
   }
+  function closeOpening() {
+    setDotPlayback(false);
+    root.classList.remove("opening");
+    for (const key of Object.keys(Opening.reveal(0))) root.style.removeProperty(`--${key}`);
+    preview.close();
+  }
   // The public film plays once. The existing direct preview link keeps its
   // transport controls for deterministic rendering checks outside the tour.
   function showDots(withControls = false) {
@@ -178,7 +194,11 @@
     const surface = document.getElementById("dot-surface");
     drawPreview ??= Preloader.createRenderer(surface);
     preview.classList.toggle("film", !withControls);
+    dotClose.setAttribute("aria-label", withControls ? "Close film" : "Skip opening");
     if (!withControls) {
+      if (reelActive) stopReel();
+      window.scrollTo({top: 0, behavior: "instant"});
+      root.classList.add("opening");
       dotMode.value = "full";
       first = 0;
       dotSeek.min = 0;
@@ -191,10 +211,17 @@
     setDotPlayback(!motion.matches);
   }
   document.getElementById("dot-open").addEventListener("click", () => showDots());
-  document.getElementById("dot-close").addEventListener("click", () => preview.close());
+  dotClose.addEventListener("click", closeOpening);
+  preview.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeOpening();
+  });
+  new ResizeObserver(() => {
+    if (preview.open && !running && preview.classList.contains("film")) paintDots();
+  }).observe(preview);
   document.getElementById("dot-anchor").addEventListener("click", () => seekDots(anchor));
   dotPlay.addEventListener("click", () => {
-    if (running) seekDots(position);
+    if (running) setDotPlayback(false);
     else {
       if (preview.classList.contains("film") && motion.matches && position === anchor) seekDots(0);
       setDotPlayback(true);
@@ -222,17 +249,17 @@
       seekDots(dotSeek.valueAsNumber + (event.key === "ArrowRight" ? 1 : -1));
     }
   });
-  preview.addEventListener("close", () => setDotPlayback(false));
   document.addEventListener("visibilitychange", syncDots);
   motion.addEventListener("change", () => {
-    if (motion.matches && preview.open) seekDots(anchor);
+    if (!motion.matches || !preview.open) return;
+    if (preview.classList.contains("film")) closeOpening();
+    else seekDots(anchor);
   });
   function openDotLink() {
+    if (preview.open) closeOpening();
     if (location.hash === "#preloader") showDots(true);
-    else if (preview.open) preview.close();
   }
   window.addEventListener("hashchange", openDotLink);
-  openDotLink();
 
   // 3. F178 is the resting state. Interaction activates the typing field.
   const heroSection = document.getElementById("act-hero");
@@ -1552,4 +1579,7 @@
   if (btnReel) {
     btnReel.addEventListener("click", () => { if (reelActive) stopReel(); else startReel(); });
   }
+
+  if (!location.hash && !motion.matches && window.scrollY === 0) showDots();
+  else openDotLink();
 })();

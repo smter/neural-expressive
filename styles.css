@@ -196,10 +196,41 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   justify-items: center; padding-bottom: max(14px, env(safe-area-inset-bottom));
 }
 .dot-preview::backdrop { background: #050608; }
-.dot-preview.film[open] { background: #060606; padding-bottom: 0; grid-template-rows: minmax(0, 1fr); }
+/* The fullscreen canvas is opaque until its rim reaches the form. Reveal
+   the real input through the transparent dialog, so closing it changes no pixels. */
+.intro-pending body { visibility: hidden; }
+.dot-preview.film::backdrop { background: transparent; }
+.dot-preview.film[open] {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  background: transparent;
+  overflow: hidden;
+  padding: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.film #dot-surface { object-fit: fill; opacity: var(--film, 1); }
+.opening :is(.top-nav, .hero-copy, .hero-extras, .hero-response-card.visible, .energized .hero-dotfield, .act:not(.act-hero)) {
+  opacity: var(--page, 0);
+}
+.opening .prompt-pill-shell::before, .opening .prompt-pill-shell::after {
+  /* The ridge uncovers the blue seam first and then rounds the warm edge. */
+  mask-image: radial-gradient(ellipse 65% 55% at 36.5% 33.333%, black calc(var(--light, 0) * 120%), transparent calc(var(--light, 0) * 120% + 22%));
+}
+.opening .prompt-plus { opacity: var(--plus, 0); }
+.opening .prompt-input {
+  opacity: var(--text, 0);
+  filter: blur(calc(5px * (1 - var(--text, 0))));
+}
+#dot-close span, .film #dot-close svg { display: none; }
+.film #dot-close span { display: inline; }
+.dot-preview.film #dot-close { width: auto; padding: 0 14px; }
+.dot-preview.film #dot-play { width: 40px; }
+.dot-preview.film :is(#dot-play, #dot-close) { height: 40px; font: 14px var(--page-font); }
 .dot-preview.film .dot-controls {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
+  opacity: var(--controls, 1);
   right: 4%;
   display: flex;
   gap: 10px;
@@ -210,7 +241,8 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   border: none;
 }
 .dot-preview.film .dot-controls > :not(#dot-play, #dot-close) { display: none; }
-.dot-preview.film :is(#dot-play, #dot-close) { background: #0006; color: white; }
+.dot-preview.film :is(#dot-play, #dot-close) { background: #ffffff0c; color: #ddd; }
+.dot-preview.film :is(#dot-play, #dot-close):hover { background: #ffffff22; }
 #dot-surface { width: 100%; height: 100%; object-fit: contain; min-height: 0; min-width: 0; }
 .dot-controls {
   display: grid; grid-template-columns: auto auto auto minmax(60px, 1fr) repeat(4, auto);
