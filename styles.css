@@ -1973,3 +1973,61 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   html { scroll-behavior:auto; }
   *, *::before, *::after { animation:none !important; transition:none !important; }
 }
+
+/* A single question connects the product scenes. */
+.act-borealis { padding-bottom: 0; }
+.horizon { position: relative; isolation: isolate; text-align: center; }
+.horizon .borealis-frame { height: clamp(540px, 82svh, 920px); max-height: none; aspect-ratio: auto; margin: 0; border: none; border-radius: 0; box-shadow: none; }
+.horizon .essay-copy { position: absolute; z-index: 1; width: min(90%, 1080px); top: 13%; left: 50%; transform: translateX(-50%); pointer-events: none; color: #fff; text-shadow: 0 1px 26px #18296960; }
+.horizon .borealis-hud { bottom: 6%; justify-content: center; }
+.horizon .borealis-hud-left { display: none; }
+.act-products, .act-colors { padding: 0; font-family: var(--page-font); }
+.act-products, .spectrum, .paper { background: white; color: #191b20; }
+.essay { width: min(85%, 1210px); margin-inline: auto; }
+.essay-title { padding: clamp(68px, 10vw, 168px) 0 4%; text-align: center; }
+.essay-title h2, .essay-copy h2, .essay-copy h3, .paper .opo-title { text-wrap: balance; margin: 0; letter-spacing: -.052em; font: 400 clamp(36px, 4.1vw, 67px)/1.065 var(--page-font); }
+.essay-title h2 { font-size: clamp(46px, 7.7vw, 115px); margin: auto; max-width: 17ch; line-height: 1.02; }
+.essay-copy h2, .horizon h3 { font-size: clamp(46px, 6vw, 98px); }
+.essay .section-index { color: #525863; }
+.essay-copy p, .paper .opo-desc { font: 400 clamp(17px, 1.52vw, 23px)/1.5 var(--page-font); letter-spacing: -.014em; max-width: 34ch; margin: 1.05em 0 0; text-wrap: pretty; color: #52565d; }
+.horizon p, .chroma p { max-width: 49ch; margin-inline: auto; color: #f0f4ff; }
+.spread { display: grid; grid-template-columns: 34fr 58fr; align-items: center; gap: 8%; padding-block: clamp(76px, 8vw, 138px); }
+.spread > * { min-width: 0; }
+#voice-story { border-top: 1px solid #e2e5e9; margin-bottom: 6vw; }
+.spread .pb-tile { border-radius: 0; box-shadow: none; }
+.sky-story { color: white; background: radial-gradient(100% 125% at 82% 98%, #12675d, #062f3c 52%, #031724); }
+.sky-story p { color: #c3e7e8; }
+.sky-story .pb-circle-tile { background: transparent; }
+.essay-copy .cts-demo-btn { position: static; margin: 1.8em 0 0; transform: none; color: #00241d; font: 500 16px var(--page-font); background: #a5f4dc; border: 0; padding: 15px 24px; }
+.essay-copy .cts-demo-btn:hover { background: white; transform: none; }
+.mail-story { background: #eff4fd; }
+.mail-story .spread { grid-template-columns: 53fr 39fr; }
+.mail-story .essay-copy { grid-area: 1 / 2; }
+.mail-story .cadence-tabs { margin: 2em 0 0; flex-wrap: wrap; justify-content: start; }
+.further { text-align: center; padding-block: 38px; border-bottom: 1px solid #e5e7ed; }
+.further-toggle { font: 500 18px var(--page-font); color: #205db7; background: none; border: 0; padding: 10px; }
+.further-toggle::after { content: '+'; padding-inline-start: .7em; }
+.further-toggle[aria-expanded=true]::after { content: '−'; }
+#more-examples { margin-top: 30px; text-align: left; }
+.spectrum .spread { grid-template-columns: 43fr 49fr; }
+.spectrum .spectral-wheel-card { padding: 0; }
+.spectrum #spectral-ring-canvas { width: min(40vw, 480px); height: auto; aspect-ratio: 1; }
+.spectrum .sw-caption { font-size: 16px; }
+.chroma { padding-block: clamp(64px, 8vw, 122px); text-align: center; }
+.chroma .pills-lab { background: none; border: 0; padding: 5vw 0 0; }
+.chroma .v-pill { height: clamp(190px, 30vw, 450px); width: min(11vw, 150px); }
+.paper .one-plus-one-lab { padding: clamp(70px, 9vw, 136px) 0; }
+.paper .opo-desc { max-width: 52ch; }
+.paper .opo-pair { background: none; box-shadow: none; border: none; }
+.paper .opo-grid { margin-top: 6%; }
+:is(.spread, .horizon, .sky-story, .mail-story, .chroma, #one-plus-one-lab) { scroll-margin-top: var(--nav-height); }
+@media (max-width: 800px) {
+  .essay { width: 88%; }
+  .spread, .mail-story .spread, .spectrum .spread { grid-template-columns: 100%; gap: 42px; padding-block: 58px; }
+  .mail-story .essay-copy { grid-area: auto; }
+  .essay-copy p { max-width: 46ch; }
+  .spectrum #spectral-ring-canvas { width: min(72vw, 370px); }
+  .horizon .borealis-controls { display: flex; flex-wrap: wrap; justify-content: center; }
+  .horizon .borealis-hud { left: 4px; right: 4px; }
+  .horizon .seg-btn { font-size: 12px; padding-inline: 7px; }
+}

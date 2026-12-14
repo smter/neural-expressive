@@ -259,11 +259,12 @@
           </div>
         </div>
 
-        <div class="story-intro">
-          <h3>From a spark to a horizon</h3>
-          <p>When the conversation fills the screen, the glow has room to stretch. Switch between the three shapes to see where the light gathers.</p>
-        </div>
-        <!-- Full-bleed Borealis WebGL2 Stage (v1_sheet.png) -->
+      </div>
+      <div class="horizon" id="horizon">
+          <div class="essay-copy">
+            <h3>From a spark to a horizon</h3>
+            <p>Let the light travel past the edge of a button. Across a whole screen, it starts to look like something you might see in the night sky.</p>
+          </div>
         <div class="borealis-frame" id="borealis-frame">
           <canvas id="borealis-canvas" class="borealis-canvas"></canvas>
           <div class="borealis-hud">
@@ -279,26 +280,44 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Conversational Cadence Interactive Stage (v0 f_028, f_031, f_037-f_042) -->
-        <div class="cadence-block">
-          <div class="cadence-header">
-            <div>
-              <h3 class="sub-title">The rhythm of a conversation</h3>
-              <p class="sub-desc">Follow a question from the first word to the moment an answer takes its place.</p>
-            </div>
-            <div class="cadence-tabs" role="group" aria-label="Conversational states">
-              <button class="cad-tab active" data-cadence="listening" aria-pressed="true"><span class="ct-dot"></span>Listening</button>
-              <button class="cad-tab" data-cadence="thinking" aria-pressed="false"><span class="ct-dot"></span>Thinking</button>
-              <button class="cad-tab" data-cadence="responding" aria-pressed="false"><span class="ct-dot"></span>Responding</button>
-              <button class="cad-tab" data-cadence="receding" aria-pressed="false"><span class="ct-dot"></span>Receding</button>
-            </div>
+    <section class="act act-products" id="act-products">
+      <div class="essay" id="ask-story">
+        <header class="essay-title">
+          <span class="section-index">Search</span>
+          <h2>How do you ask about a sky like this?</h2>
+        </header>
+        <div class="spread" id="search-story">
+          <div class="essay-copy">
+            <h3>Start with a word</h3>
+            <p>You remember the green light, but what was it called? A glint at the edge of Search invites a longer question.</p>
           </div>
-
-          <div class="cadence-grid">
-            <!-- Card 1: Voice Waveform Capsule (v0 f_031) -->
-            <article class="cad-card cad-card-light active-cad" data-cad-card="listening">
-              <div class="cad-card-label">Voice</div>
+            <div class="pb-tile pb-aimode" id="tile-aimode" data-expanded="false">
+              <div class="aimode-ambient" aria-hidden="true"></div>
+              <button type="button" class="aimode-pill" id="aimode-pill">
+                <span class="aimode-glow" aria-hidden="true"></span>
+                <span class="aimode-face">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M16 4l.8 2.2L19 7l-2.2.8L16 10l-.8-2.2L13 7l2.2-.8L16 4z" fill="currentColor" stroke="none"/></svg>
+                  <span>AI Mode</span>
+                </span>
+              </button>
+              <div class="aimode-composer" id="aimode-composer" aria-hidden="true">
+                <input type="text" class="amc-input" id="amc-input" aria-label="Ask AI Mode" placeholder="Ask AI Mode anything…" />
+                <div class="amc-bar">
+                  <button type="button" class="amc-plus" id="amc-collapse" title="Collapse">+</button>
+                  <button type="button" class="amc-send" id="amc-send" title="Send">→</button>
+                </div>
+              </div>
+              <span class="tile-micro-hint">Open AI Mode</span>
+            </div>
+        </div>
+        <div class="spread" id="voice-story">
+          <div class="essay-copy">
+            <h3>Or say it out loud</h3>
+            <p>“What makes the sky turn green?” The same colors follow the rhythm of your voice. In the pauses, the wave settles into dots.</p>
+          </div>
               <div class="voice-stage">
                 <div class="voice-pill" id="voice-pill">
                   <button type="button" class="vp-stop" id="vp-toggle" aria-pressed="true" title="Toggle voice wave energy" aria-label="Toggle voice listening">
@@ -309,33 +328,58 @@
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                   </button>
                 </div>
-                <p class="cad-hint">Tap the arrow to send a pulse.</p>
               </div>
-            </article>
-
-            <!-- Card 2: Deep Teal Expressive Morph Phone (v0 f_028) -->
-            <article class="cad-card cad-card-teal" data-cad-card="thinking">
-              <div class="cad-card-label cad-label-dark">Planning</div>
-              <div class="teal-phone-stage">
-                <div class="teal-phone" id="teal-phone">
-                  <div class="tp-status">
-                    <span>9:30</span>
-                    <span class="tp-cam"></span>
-                    <span class="tp-icons">•••</span>
+        </div>
+      </div>
+      <div class="sky-story" id="circle-story">
+        <div class="essay spread">
+          <div class="essay-copy">
+            <h3>Sometimes it’s easier to point</h3>
+            <p>Circle the green ribbon in the photograph. The trail of light follows your finger, then steps aside to show what you found.</p>
+                  <button type="button" class="cts-demo-btn" id="cts-auto-btn">Try Circle to Search</button>
+          </div>
+            <div class="pb-tile pb-circle-tile" id="tile-circle-search">
+              <div class="cts-phone">
+                <div class="cts-viewport" id="cts-viewport">
+                  <canvas id="cts-aurora-bg" width="320" height="420"></canvas>
+                  <canvas id="cts-draw-layer" width="320" height="420"></canvas>
+                  <div class="cts-top-bar">
+                    <span>✕</span>
+                    <span class="cts-google">Google</span>
+                    <span>⋮</span>
                   </div>
-                  <div class="tp-title">Crafting your<br/>itinerary…</div>
-                  <div class="tp-pct" id="tp-pct">15% complete</div>
-                  <div class="tp-morph-wrap" id="tp-morph-wrap">
-                    <canvas id="teal-morph-canvas" aria-hidden="true" width="480" height="480"></canvas>
+                  <!-- Glowing 4-corner viewfinder box -->
+                  <div class="cts-finder" id="cts-finder">
+                    <span class="cts-finder-glow" aria-hidden="true"></span>
+                    <span class="cf cf-tl"></span><span class="cf cf-tr"></span>
+                    <span class="cf cf-bl"></span><span class="cf cf-br"></span>
                   </div>
-                  <button type="button" class="tp-add-btn" id="tp-boost-btn">Continue planning</button>
+                </div>
+                <div class="cts-sheet" id="cts-sheet">
+                  <div class="cts-handle"></div>
+                  <div class="cts-add-bar"><span>Add to search</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
+                  <div class="cts-ai-ov">
+                    <div class="cts-ov-head"><span>✦</span> AI Overview</div>
+                    <p>This scene captures a vibrant green <strong>aurora borealis</strong> over Birch Lake in Harding-Birch Lakes, Alaska.</p>
+                  </div>
                 </div>
               </div>
-            </article>
-
-            <!-- Card 3: Gemini Live in Gmail Responding & Receding (v0 f_037 - f_042) -->
-            <article class="cad-card cad-card-gmail" data-cad-card="responding">
-              <div class="cad-card-label">Gmail</div>
+            </div>
+        </div>
+      </div>
+      <div class="mail-story" id="mail-story">
+        <div class="essay spread">
+          <div class="essay-copy">
+            <span class="section-index">Gemini in Gmail</span>
+            <h3>When can we go?</h3>
+            <p>Now the question is about your flight to Fairbanks. As the answer arrives, the glow recedes and the booking comes into focus.</p>
+            <div class="cadence-tabs" role="group" aria-label="Conversational states">
+              <button class="cad-tab active" data-cadence="listening" aria-pressed="true"><span class="ct-dot"></span>Listening</button>
+              <button class="cad-tab" data-cadence="thinking" aria-pressed="false"><span class="ct-dot"></span>Thinking</button>
+              <button class="cad-tab" data-cadence="responding" aria-pressed="false"><span class="ct-dot"></span>Responding</button>
+              <button class="cad-tab" data-cadence="receding" aria-pressed="false"><span class="ct-dot"></span>Receding</button>
+            </div>
+          </div>
               <div class="gmail-live-stage" id="gmail-live-stage" data-phase="greeting">
                 <div class="gl-phone">
                   <div class="gl-aura" aria-hidden="true"></div>
@@ -373,55 +417,18 @@
                   </div>
                 </div>
               </div>
-            </article>
-          </div>
         </div>
       </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- ACT III: ENERGY ACROSS PRODUCTS — LIGHT BENTO & DARK CONSTELLATION  -->
-    <!-- =================================================================== -->
-    <section class="act act-products" id="act-products">
-      <div class="container">
-        <div class="section-head section-head-light">
-          <span class="section-index">Products</span>
-          <h2 class="section-title">One light, many shapes</h2>
-          <p class="section-desc">A quiet edge on a button. A trace around a place you want to find. The light follows the shape of the task.</p>
-        </div>
-
-        <!-- 6-Tile Light Bento from v2_sheet.png -->
-        <div class="products-bento" id="products-bento">
-          <!-- Column 1 -->
-          <div class="pb-col pb-col-left">
-            <!-- Tile 1: AI Mode Morphing Pill (v0 f_029 - f_030, v2 top-left) -->
-            <div class="pb-tile pb-aimode" id="tile-aimode" data-expanded="false">
-              <div class="aimode-ambient" aria-hidden="true"></div>
-              <button type="button" class="aimode-pill" id="aimode-pill">
-                <span class="aimode-glow" aria-hidden="true"></span>
-                <span class="aimode-face">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M16 4l.8 2.2L19 7l-2.2.8L16 10l-.8-2.2L13 7l2.2-.8L16 4z" fill="currentColor" stroke="none"/></svg>
-                  <span>AI Mode</span>
-                </span>
-              </button>
-              <div class="aimode-composer" id="aimode-composer" aria-hidden="true">
-                <input type="text" class="amc-input" id="amc-input" aria-label="Ask AI Mode" placeholder="Ask AI Mode anything…" />
-                <div class="amc-bar">
-                  <button type="button" class="amc-plus" id="amc-collapse" title="Collapse">+</button>
-                  <button type="button" class="amc-send" id="amc-send" title="Send">→</button>
-                </div>
-              </div>
-              <span class="tile-micro-hint">Open AI Mode</span>
-            </div>
-
-            <!-- Tile 2: Luminous Action Arrow Pill (v2 mid-left) -->
+      <div class="essay further">
+        <button class="further-toggle" type="button" id="further-toggle" aria-expanded="false" aria-controls="more-examples">More ways to see light at work</button>
+        <div id="more-examples" hidden>
+          <div class="products-bento" id="products-bento">
+            <div class="pb-col">
             <div class="pb-tile pb-send-tile">
               <button type="button" class="luminous-arrow-pill" id="luminous-arrow-pill" aria-label="Launch energy arrow">
                 <svg class="lap-arrow" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
               </button>
             </div>
-
-            <!-- Tile 3: Workspace Energy Trio (v2 bot-left) -->
             <div class="pb-tile pb-workspace-tile" id="tile-workspace">
               <div class="ws-trio">
                 <button type="button" class="ws-app" data-app="gmail" aria-label="Gmail icon pulse">
@@ -460,11 +467,8 @@
                 </button>
               </div>
             </div>
-          </div>
-
-          <!-- Column 2 -->
-          <div class="pb-col pb-col-mid">
-            <!-- Tile 4: Gemini Mobile Screen (v2 center-top) -->
+            </div>
+            <div class="pb-col">
             <div class="pb-tile pb-gemini-phone" id="tile-gemini-phone">
               <div class="gp-shell">
                 <div class="gp-aurora" id="gp-aurora" aria-hidden="true"></div>
@@ -502,8 +506,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Tile 5: AI Mode Search Status Pill (v2 center-bottom) -->
             <div class="pb-tile pb-search-status" id="tile-search-status">
               <div class="ss-head">
                 <span class="ss-menu">✦</span>
@@ -524,11 +526,26 @@
                 </button>
               </div>
             </div>
-          </div>
-
-          <!-- Column 3 -->
-          <div class="pb-col pb-col-right">
-            <!-- Tile 6a: Hugo Sky Halo Prompt (v2 top-right) -->
+            </div>
+            <div class="pb-col">
+            <article class="cad-card cad-card-teal" data-cad-card="thinking">
+              <div class="cad-card-label cad-label-dark">Planning</div>
+              <div class="teal-phone-stage">
+                <div class="teal-phone" id="teal-phone">
+                  <div class="tp-status">
+                    <span>9:30</span>
+                    <span class="tp-cam"></span>
+                    <span class="tp-icons">•••</span>
+                  </div>
+                  <div class="tp-title">Crafting your<br/>itinerary…</div>
+                  <div class="tp-pct" id="tp-pct">15% complete</div>
+                  <div class="tp-morph-wrap" id="tp-morph-wrap">
+                    <canvas id="teal-morph-canvas" aria-hidden="true" width="480" height="480"></canvas>
+                  </div>
+                  <button type="button" class="tp-add-btn" id="tp-boost-btn">Continue planning</button>
+                </div>
+              </div>
+            </article>
             <div class="pb-tile pb-hugo-tile">
               <div class="hugo-halo" aria-hidden="true"></div>
               <div class="hugo-title">Hi Hugo, what’s on your mind?</div>
@@ -537,40 +554,8 @@
                 <span class="hugo-chip">Flash Extended ▾</span>
               </div>
             </div>
-
-            <!-- Tile 6b: Interactive Circle to Search (v2 bot-right & v0 f_033) -->
-            <div class="pb-tile pb-circle-tile" id="tile-circle-search">
-              <div class="cts-phone">
-                <div class="cts-viewport" id="cts-viewport">
-                  <canvas id="cts-aurora-bg" width="320" height="420"></canvas>
-                  <canvas id="cts-draw-layer" width="320" height="420"></canvas>
-                  <div class="cts-top-bar">
-                    <span>✕</span>
-                    <span class="cts-google">Google</span>
-                    <span>⋮</span>
-                  </div>
-                  <!-- Glowing 4-corner viewfinder box -->
-                  <div class="cts-finder" id="cts-finder">
-                    <span class="cts-finder-glow" aria-hidden="true"></span>
-                    <span class="cf cf-tl"></span><span class="cf cf-tr"></span>
-                    <span class="cf cf-bl"></span><span class="cf cf-br"></span>
-                  </div>
-                  <button type="button" class="cts-demo-btn" id="cts-auto-btn">Try Circle to Search</button>
-                </div>
-                <div class="cts-sheet" id="cts-sheet">
-                  <div class="cts-handle"></div>
-                  <div class="cts-add-bar"><span>Add to search</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
-                  <div class="cts-ai-ov">
-                    <div class="cts-ov-head"><span>✦</span> AI Overview</div>
-                    <p>This scene captures a vibrant green <strong>aurora borealis</strong> over Birch Lake in Harding-Birch Lakes, Alaska.</p>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
-        </div>
-
-        <!-- Dark-Mode Floating AI Constellation (v0 f_012 - f_014) -->
         <div class="constellation-panel" id="constellation-panel">
           <div class="const-head">
             <div>
@@ -620,23 +605,31 @@
             </button>
           </div>
         </div>
+        </div>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- ACT IV: ENERGIZING COLORS — HUE-SHIFTING & 1 + 1 = 3 LAB            -->
-    <!-- =================================================================== -->
     <section class="act act-colors" id="act-colors">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-index">Color</span>
-          <h2 class="section-title">Brighter by a change of hue</h2>
-          <p class="section-desc">Blue leans toward periwinkle. Red warms into pink. As the colors brighten, a small shift in hue keeps them vivid.</p>
+      <div class="spectrum">
+        <div class="essay spread">
+          <div class="essay-copy">
+            <span class="section-index">Color</span>
+            <h2>Where the colors meet</h2>
+            <p>Follow the edge of the ring. Between the four familiar colors, there’s room for violet, coral and turquoise.</p>
+          </div>
+          <div class="spectral-wheel-card">
+            <div class="spectral-wheel-stage" id="spectral-wheel-stage">
+              <canvas id="spectral-ring-canvas" role="button" tabindex="0" aria-label="Replay the ring forming satellites" width="320" height="320"></canvas>
+            </div>
+            <p class="sw-caption">Tap the ring to see the colors drift apart.</p>
+          </div>
         </div>
-
-        <!-- 4A: Spectral Ring & Orbiting Droplets (v0 f_008) + 4 Vertical Hue-Shifted Pills (img0) -->
-        <div class="color-showcase-top">
-          <!-- 4 Vertical Pills from img0.webp with Linear vs Hue-Shifted Compare -->
+      </div>
+      <div class="essay chroma" id="chroma">
+        <div class="essay-copy">
+          <h3>Take blue toward violet</h3>
+          <p>Adding white makes a tint. Shifting the hue as it lightens gives each color a destination of its own.</p>
+        </div>
           <div class="pills-lab">
             <div class="pills-toolbar">
               <div class="pills-mode-switch" role="group" aria-label="Color interpolation comparison">
@@ -673,18 +666,9 @@
               </button>
             </div>
           </div>
-
-          <!-- Spectral Chromatic Wheel (v0 f_008) -->
-          <div class="spectral-wheel-card">
-            <div class="sw-label">A ring of color</div>
-            <div class="spectral-wheel-stage" id="spectral-wheel-stage">
-              <canvas id="spectral-ring-canvas" role="button" tabindex="0" aria-label="Replay the ring forming satellites" width="320" height="320"></canvas>
-            </div>
-            <p class="sw-caption">Tap the ring to see the colors drift apart.</p>
-          </div>
-        </div>
-
-        <!-- 4B: Interactive Draggable "1 + 1 = 3" Chromatic Intersection Lab (img3.webp) -->
+      </div>
+      <div class="paper">
+        <div class="essay">
         <div class="one-plus-one-lab" id="one-plus-one-lab">
           <div class="opo-head">
             <div>
@@ -765,12 +749,10 @@
             </div>
           </div>
         </div>
+        </div>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- ACT V: BIOLUMINESCENT ICONS BENTO (EXACT v3_sheet.png LAYOUT)       -->
-    <!-- =================================================================== -->
     <section class="act act-icons" id="act-icons">
       <div class="container">
         <div class="section-head section-head-light">

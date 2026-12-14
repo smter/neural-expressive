@@ -891,11 +891,6 @@
       const target = state === "receding" ? "responding" : state;
       card.classList.toggle("active-cad", card.dataset.cadCard === target);
     });
-    voiceActive = state === "listening";
-    vpToggle.setAttribute("aria-pressed", String(voiceActive));
-    if (voiceActive) { voiceBurst = 0.9; voiceStart = performance.now(); }
-    if (state === "thinking") setProgress(1);
-    setBorealis({listening:"horizon", thinking:"crescent", responding:"dome", receding:"horizon"}[state]);
     gmailStage.dataset.phase = {listening:"greeting", thinking:"review", responding:"responding", receding:"receding"}[state];
     if (state === "thinking") document.getElementById("gl-status").textContent = "Reviewing your request";
     Sound.chime(state === "receding" ? 392 : 523.25, 0.25, 0.04);
@@ -919,7 +914,14 @@
   // --------------------------------------------------------------------------
   // 6. ACT III — Products Light Bento (v2) & Dark Constellation (v0 f_012-14)
   // --------------------------------------------------------------------------
-  // Tile 1: AI Mode Morph
+  const further = document.getElementById("further-toggle");
+  further.addEventListener("click", () => {
+    const examples = document.getElementById(further.getAttribute("aria-controls"));
+    examples.hidden = !examples.hidden;
+    further.setAttribute("aria-expanded", String(!examples.hidden));
+  });
+
+  // Search
   const tileAiMode = document.getElementById("tile-aimode");
   const aiModePill = document.getElementById("aimode-pill");
   const amcCollapse = document.getElementById("amc-collapse");
@@ -1763,9 +1765,14 @@
         hold(includesPlan ? 5300 : 2500, () => last.scrollIntoView({block:"end"}));
       }
     }
-    hold(3600, () => { visitAct("borealis-frame"); setCadenceState("responding"); });
-    hold(4000, () => { visitAct("act-products"); runAutoCircleToSearch(); if (tileAiMode) tileAiMode.dataset.expanded = "true"; });
-    hold(3600, () => { visitAct("act-colors"); opoState.forEach(st => { st.tx = 92; st.ty = 82; }); });
+    hold(3600, () => visitAct("horizon"));
+    hold(3100, () => visitAct("search-story"));
+    hold(3100, () => visitAct("voice-story"));
+    hold(4000, () => { visitAct("circle-story"); runAutoCircleToSearch(); });
+    hold(6300, () => { visitAct("mail-story"); glReplayBtn.click(); });
+    hold(2600, () => visitAct("act-colors"));
+    hold(2600, () => visitAct("chroma"));
+    hold(3000, () => { visitAct("one-plus-one-lab"); opoState.forEach(st => { st.tx = 92; st.ty = 82; }); });
     hold(3600, () => { visitAct("act-icons"); runBioluminescentWave(); });
     hold(1700, () => { visitAct("act-wordmark"); playWordmarkEvolution(); });
     hold(4700, replayFinaleSequence);
