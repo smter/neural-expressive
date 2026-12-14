@@ -646,6 +646,20 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .dock-form svg { width: 4.3cqw; height: 4.3cqw; }
 .dock-answer { margin: -4cqw auto 3cqw; padding-inline: 5%; max-width: 40ch; min-height: 1.5em; text-align: center; font: 400 15px/1.5 var(--page-font); color: #b4e9df; }
 @media (max-width: 680px) { .light-dock { width: 100%; } }
+#dock-mic { border-radius: 50%; isolation: isolate; color: #ccf4ed; }
+#dock-mic::before, #dock-mic::after {
+  content: ""; position: absolute; z-index: -1; inset: 5%; border-radius: inherit;
+  background: linear-gradient(#268c7800, #30947c72, #27927ae6);
+  transition: transform .28s, opacity .28s;
+}
+#dock-mic::after { inset: -21%; background: radial-gradient(#53f4cc55, #38e6bb1a 44%, transparent 70%); }
+#dock-mic:is(:hover, [aria-pressed="true"])::before { transform: scale(1.08); }
+#dock-mic[aria-pressed="true"]::after { animation: dictation .72s ease-in-out infinite alternate; }
+@keyframes dictation { from { transform: scale(.9); opacity: .68; } to { transform: scale(1.42); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #dock-mic[aria-pressed="true"]::after { animation: none; }
+  #dock-mic::before, #dock-mic::after { transition: none; }
+}
 /* Light layout end */
 
 .borealis-frame {

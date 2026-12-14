@@ -427,14 +427,47 @@
   const dockForm = document.getElementById("dock-form");
   const dockInput = dockForm.querySelector("input");
   const dockAnswer = document.querySelector(".dock-answer");
-  document.getElementById("dock-example").addEventListener("click", () => {
-    dockInput.value = "What date is my flight?";
+  const dockMic = document.getElementById("dock-mic");
+  let dictation;
+  function cancelDictation() {
+    clearTimeout(dictation);
+    dictation = null;
+    dockMic.setAttribute("aria-pressed", "false");
+    dockMic.setAttribute("aria-label", "Preview voice input");
     dockAnswer.textContent = "";
+  }
+  dockMic.addEventListener("click", () => {
+    if (dictation) return cancelDictation();
+    const phrase = "What date is my flight?";
+    const draft = dockInput.value.trimEnd();
+    const value = draft ? `${draft} ${phrase}` : phrase;
+    if (value.length > dockInput.maxLength) {
+      dockAnswer.textContent = "Shorten the question to add a voice example.";
+      return;
+    }
+    dockMic.setAttribute("aria-pressed", "true");
+    dockMic.setAttribute("aria-label", "Cancel voice preview");
+    dockAnswer.textContent = "Simulating voice input…";
+    dictation = setTimeout(() => {
+      cancelDictation();
+      dockInput.value = value;
+      dockAnswer.textContent = "Voice example added.";
+      if (document.activeElement === dockMic) dockInput.focus({preventScroll:true});
+    }, 1380);
+  });
+  dockForm.addEventListener("keydown", event => {
+    if (event.key === "Escape" && dictation) cancelDictation();
+  });
+  dockInput.addEventListener("compositionstart", cancelDictation);
+  document.getElementById("dock-example").addEventListener("click", () => {
+    cancelDictation();
+    dockInput.value = "What date is my flight?";
     dockInput.focus();
   });
-  dockInput.addEventListener("input", () => { dockAnswer.textContent = ""; });
+  dockInput.addEventListener("input", cancelDictation);
   dockForm.addEventListener("submit", event => {
     event.preventDefault();
+    cancelDictation();
     const query = dockInput.value.trim();
     dockAnswer.textContent = !query ? "Type a question or use + for an example." :
       /flight|航班|机票/i.test(query) ? PRESET_REPLIES.flight.text :

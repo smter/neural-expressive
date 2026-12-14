@@ -421,10 +421,25 @@ const Surfaces = (() => {
     if (controls) {
       c.save(); c.globalAlpha *= smooth(f,1415,1422); c.scale(w/804,1);
       tools(c,-308,y,21,'#d8fff9'); label(c,'Ask Gemini',-235,y,43,'#b0bfbf','left');
-      microphone(c,178,y,44,'#eafffd'); c.restore();
+      c.restore(); voiceLight(c,f,y);
     }
     panel(c,0,201,250,9,5,'#d4fff9ae'); c.restore();
   }
 
-  return {generating, dock, dockPose, pulse, pulsePose, focus, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
+  function micPose(f) {
+    const t = smooth(f,1415,1426);
+    return {radius:mix(39,64,t), alpha:mix(0.26,1,t), x:0.23*dockPose(f).width};
+  }
+  function voiceLight(c, f, y) {
+    const {radius:r, alpha, x} = micPose(f);
+    c.save(); c.globalAlpha *= alpha;
+    pool(c,x,y-14,1.5*r,1.47*r,'#51e6c5',0.33);
+    const path = panel(c,x,y,r*2,r*2,r,stops(c.createLinearGradient(0,y-r,0,y+r),
+      ['#298f7800','#228e7875','#27907ad6']));
+    c.clip(path);
+    pool(c,x,y+17,r*0.95,r*1.5,'#34af95',0.27);
+    microphone(c,x,y,47,'#c9f4e9'); c.restore();
+  }
+
+  return {generating, micPose, dock, dockPose, pulse, pulsePose, focus, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
 })();

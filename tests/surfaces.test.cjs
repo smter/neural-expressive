@@ -70,3 +70,9 @@ test('the dock opens first, its floor brightens, then light gathers inside the i
   assert.equal(pose(1443).inward, 0);
   assert.ok(pose(1470).inward > pose(1470).floor);
 });
+
+test('the microphone expands with the composer and holds steady under the rising light', () => {
+  assert.ok(S.micPose(1415).radius < S.micPose(1426).radius);
+  assert.equal(S.micPose(1430).radius, S.micPose(1470).radius);
+  assert.ok(S.micPose(1470).x < S.dockPose(1470).width/3);
+});
