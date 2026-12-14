@@ -187,9 +187,21 @@
             <button class="light-generating" type="button" aria-label="Plan a trip" data-light="generating">
               <canvas width="720" height="360" aria-hidden="true"></canvas>
             </button>
-            <button class="light-phone" type="button" aria-label="Replay the mobile prompt and keyboard" data-light="phone">
+            <div class="light-phone" data-light="phone">
               <canvas width="1080" height="1240" aria-hidden="true"></canvas>
-            </button>
+              <div class="phone-plane">
+                <button type="button" class="phone-menu" aria-label="View your trip"></button>
+                <button type="button" class="phone-new" aria-label="Clear question"></button>
+                <output class="phone-response" for="phone-question"></output>
+                <form class="phone-entry" aria-label="Ask about the trip">
+                  <button type="button" aria-label="Insert packing question"></button>
+                  <input id="phone-question" aria-label="Trip question" autocomplete="off" enterkeyhint="send" maxlength="160" placeholder="Ask Gemini">
+                  <button type="button" aria-label="Insert a sample voice question"></button>
+                  <button type="submit" aria-label="Submit trip question"></button>
+                </form>
+                <div class="phone-keys" aria-hidden="true"></div>
+              </div>
+            </div>
           </div>
 
           <div class="story-intro">

@@ -224,7 +224,7 @@ const Surfaces = (() => {
     MaterialGlyphs.draw(c,'keyboard_return',176,244,30,'#dfdde4');
     MaterialGlyphs.draw(c,'sentiment_satisfied',-177,315,37,'#fff'); microphone(c, 177, 315, 28, '#fff'); c.restore();
   }
-  function phone(c, f) {
+  function phone(c, f, trip) {
     const {zoom, rise, greeting, hue, phase, light} = phonePose(f);
     const tint = `hsl(${345-92*hue} 78% 71%)`;
     c.save();
@@ -250,7 +250,9 @@ const Surfaces = (() => {
     MaterialGlyphs.draw(c,'edit',198,-405,33,'#e1dfe1');
     c.restore();
     c.save(); c.letterSpacing = '0.55px';
-    label(c, 'Hi Jordan, what’s on',-4,greeting,35); label(c, 'your mind?',-4,greeting+45,35);
+    if (!trip?.hasReply) {
+      label(c, 'Hi Jordan, what’s on',-4,greeting,35); label(c, 'your mind?',-4,greeting+45,35);
+    }
     c.restore();
     const y = 43 + rise;
     c.save(); c.globalAlpha *= light;
@@ -266,7 +268,8 @@ const Surfaces = (() => {
     pool(c, 0, y, 240, 54, '#3c2468', 0.4*hue);
     const g = stops(c.createLinearGradient(-135,0,63,0), ['#ffffff00','#ffffff90','#ffffff00']);
     line(c, [[-135,y-46],[63,y-46]], 1.7, g);
-    tools(c,-176,y,11,'#f1e2ec'); label(c, 'Ask Gemini', -140,y+1,20,'#b7aab7','left');
+    tools(c,-176,y,11,'#f1e2ec');
+    if (!trip) label(c, 'Ask Gemini', -140,y+1,20,'#b7aab7','left');
     microphone(c, 114, y, 23, '#f4eff9');
     c.globalAlpha *= smooth(f,894,898);
     keyboard(c, y+62+14*(1-smooth(f,897,902))); c.restore();

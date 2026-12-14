@@ -73,6 +73,13 @@ const LightDemos = (() => {
           ctx.clearRect(0,0,canvas.width,canvas.height);
           ctx.save(); ctx.translate(canvas.width/2,canvas.height/2);
           cues[item.key][3](ctx,frame,trip); ctx.restore();
+          if (item.key === 'phone' && (frame <= 930 || !(item.painted > 930))) {
+            const {zoom,rise} = Surfaces.phonePose(frame);
+            const plane = canvas.nextElementSibling;
+            plane.style.setProperty('--zoom',zoom);
+            plane.style.setProperty('--rise',`${rise/10.4}%`);
+            plane.style.opacity = Energy.unit(frame,894,901);
+          }
           if (item.key === 'dock') {
             // Reveal native controls as the shell opens, without rescaling text.
             const alpha = Math.min(1,Math.max(0,(frame-1416)/8));
@@ -111,7 +118,7 @@ const LightDemos = (() => {
         item.visible = entry.isIntersecting && entry.intersectionRatio > 0;
         item.last = null;
         if (!item.visible && !item.group.paused && !motion.matches) {
-          const editing = item.key === 'dock' && (entry.target.matches(':focus-within') || entry.target.querySelector('input').value);
+          const editing = ['dock','phone'].includes(item.key) && (entry.target.matches(':focus-within') || entry.target.querySelector('input').value);
           if (!editing) reset(item);
           updateControl(item.group);
         }
@@ -129,7 +136,7 @@ const LightDemos = (() => {
         const key = host.dataset.light;
         const item = {key, canvas, ctx:canvas.getContext('2d'), group, elapsed:0, running:true};
         items.set(host,item); group.items.push(item); observer.observe(host);
-        if (key === 'dock') {
+        if (key === 'dock' || key === 'phone') {
           // The keyboard and focus ring stay put through edits and voice input.
           host.addEventListener('focusin', () => {
             item.elapsed = Math.max(item.elapsed, 40);

@@ -140,6 +140,56 @@ const Trip = (() => {
       host.setAttribute('aria-haspopup','dialog');
       host.addEventListener('click',open);
     }
+    const phone = document.querySelector('.light-phone');
+    const question = phone.querySelector('input');
+    const result = phone.querySelector('output');
+    const form = phone.querySelector('form');
+    function respond(text) {
+      result.textContent = text;
+      result.scrollTop = 0;
+      state.hasReply = !!text;
+      lights.refresh();
+    }
+    function ask(value) {
+      question.value = value; respond(''); question.focus({preventScroll:true});
+    }
+    phone.querySelector('.phone-menu').addEventListener('click',plan);
+    phone.querySelector('.phone-new').addEventListener('click',() => ask(''));
+    form.querySelector('button').addEventListener('click',() => ask('What should I pack?'));
+    function voice() { ask('When is my flight?'); }
+    form.querySelector('input + button').addEventListener('click',voice);
+    question.addEventListener('input',() => { if (state.hasReply) respond(''); });
+    form.addEventListener('submit',e => {
+      e.preventDefault();
+      if (!question.value.trim()) return question.focus();
+      respond(reply(question.value).text);
+    });
+    const keys = phone.querySelector('.phone-keys');
+    let shift = false;
+    // The painted keycaps are pointer shortcuts to the same native input.
+    function key(x,y,width,press) {
+      const hit = element('button','',keys); hit.type = 'button'; hit.tabIndex = -1;
+      hit.style.cssText = `left:${(240+x-width/2)/4.8}%;top:${(y-30)/3.86}%;width:${width/4.8}%`;
+      hit.addEventListener('pointerdown',e => e.preventDefault());
+      hit.addEventListener('click',press);
+    }
+    function insert(text) {
+      question.focus({preventScroll:true});
+      const end = question.selectionEnd;
+      let start = question.selectionStart;
+      if (!text && start===end && start) start -= Array.from(question.value.slice(0,start)).at(-1).length;
+      if (question.value.length + text.length - (end-start) > question.maxLength) return;
+      question.setRangeText(shift ? text.toUpperCase() : text,start,end,'end');
+      shift = false; keys.classList.remove('upper'); respond('');
+    }
+    ['qwertyuiop','asdfghjkl','zxcvbnm'].forEach((row,j) => {
+      [...row].forEach((ch,i) => key((i-(row.length-1)/2)*46,52+j*64,46,() => insert(ch)));
+    });
+    key(-204,180,52,() => { shift = !shift; keys.classList.toggle('upper',shift); });
+    key(204,180,52,() => insert(''));
+    key(-176,244,109,() => question.focus()); key(0,244,226,() => insert(' '));
+    key(176,244,109,() => form.requestSubmit());
+    key(-177,315,60,() => insert('✨')); key(177,315,60,voice);
     return {plan,packing,generate,create};
   }
   return {state,mount,answer,summary,itinerary};
