@@ -4,7 +4,7 @@ const Studies = (() => {
   const {unit, mix, sample, stops, spark, orbit, trace, capsule, field} = Energy;
   const blue = '#3284fa', green = '#00b65e', red = '#fc394b', yellow = '#ffca00';
   const white = '#fff', ink = '#101319', teal = '#00ceb6', turn = Math.PI * 2;
-  function draw(c, frame) {
+  function draw(c, frame, hueOffset = 0) {
     const f = Math.round(Math.max(0, Math.min(3000, frame)));
     const chapter = FilmScore.findIndex(s => s.end >= f);
     const ratio = c.canvas.width / 1920;
@@ -338,7 +338,7 @@ const Studies = (() => {
     }
     function finale() {
       if(f>=2940) {background('#000');return;}
-      logo(264-30*unit(f,2780,2820),sample(f,[[2780,3.55],[2790,1.84],[2800,1.07],[2820,0]]));
+      logo(264-30*unit(f,2780,2820),hueOffset+sample(f,[[2780,3.55],[2790,1.84],[2800,1.07],[2820,0]]));
     }
     const scenes=[opening,fragments,fragments,controls,controls,typing,reveal,scales,task,task,voice,selection,conversation,smile,relay,finale];
     const surface=['#000',white,white,white,'#04060b','#000',white,'#000','#000d11','#041317',white,white,white,white,white,white];

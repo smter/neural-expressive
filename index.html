@@ -124,8 +124,8 @@
           <p class="hero-subtitle">Focus the prompt to reveal the spark field. Try a sample question to see how the light recedes when the answer arrives.</p>
         </div>
         <div class="hero-links">
-        <a class="scroll-cue study-link" href="skills/google-ai-era-design/assets/studies/index.html#F938">Motion studies · 16 chapters ↗</a>
-        <a href="#act-borealis" class="scroll-cue" aria-label="Scroll to Borealis Energy">
+          <a class="scroll-cue study-link" href="skills/google-ai-era-design/assets/studies/index.html#F938">Motion studies · 16 chapters ↗</a>
+          <a href="#act-borealis" class="scroll-cue" aria-label="Scroll to Borealis Energy">
           <span>Explore the demo</span>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
         </a>
@@ -141,7 +141,7 @@
         <div class="section-head">
           <span class="section-index">02 · DESIGNING FOR INTELLIGENCE</span>
           <h2 class="section-title">Luminous gradients give intelligence a calm visual pulse.</h2>
-          <p class="section-desc">An experimental aurora illustrates four conversational states, pulsing when idle, gathering presence as you speak, shifting while reasoning, and receding the instant an answer arrives.</p>
+          <p class="section-desc">The aurora is an experiment. Switch between listening, thinking, responding and receding to see how its shape follows the conversation.</p>
         </div>
 
         <!-- Full-bleed Borealis WebGL2 Stage (v1_sheet.png) -->
@@ -152,11 +152,11 @@
               <span class="hud-pill">BOREALIS · STUDY</span>
               <span class="hud-caption" id="borealis-mode-label">Horizon Pulse · Calm Presence</span>
             </div>
-            <div class="borealis-controls" role="tablist" aria-label="Borealis geometry modes">
-              <button class="seg-btn active" data-bmode="horizon" role="tab" aria-selected="true">Horizon</button>
-              <button class="seg-btn" data-bmode="crescent" role="tab" aria-selected="false">Crescent</button>
-              <button class="seg-btn" data-bmode="dome" role="tab" aria-selected="false">Dome</button>
-              <button class="seg-btn" data-bmode="auto" role="tab" aria-selected="false">Cycle</button>
+            <div class="borealis-controls" role="group" aria-label="Borealis geometry modes">
+              <button class="seg-btn active" data-bmode="horizon" aria-pressed="true">Horizon</button>
+              <button class="seg-btn" data-bmode="crescent" aria-pressed="false">Crescent</button>
+              <button class="seg-btn" data-bmode="dome" aria-pressed="false">Dome</button>
+              <button class="seg-btn" data-bmode="auto" aria-pressed="false">Cycle</button>
             </div>
           </div>
         </div>
@@ -168,11 +168,11 @@
               <h3 class="sub-title">The Cadence of Conversation</h3>
               <p class="sub-desc">Switch between the four states of AI presence — each rendered live with real-time wave, liquid morph, and optical focus physics.</p>
             </div>
-            <div class="cadence-tabs" role="tablist" aria-label="Conversational states">
-              <button class="cad-tab active" data-cadence="listening" role="tab" aria-selected="true"><span class="ct-dot"></span>01 Listening</button>
-              <button class="cad-tab" data-cadence="thinking" role="tab" aria-selected="false"><span class="ct-dot"></span>02 Thinking</button>
-              <button class="cad-tab" data-cadence="responding" role="tab" aria-selected="false"><span class="ct-dot"></span>03 Responding</button>
-              <button class="cad-tab" data-cadence="receding" role="tab" aria-selected="false"><span class="ct-dot"></span>04 Receding</button>
+            <div class="cadence-tabs" role="group" aria-label="Conversational states">
+              <button class="cad-tab active" data-cadence="listening" aria-pressed="true"><span class="ct-dot"></span>01 Listening</button>
+              <button class="cad-tab" data-cadence="thinking" aria-pressed="false"><span class="ct-dot"></span>02 Thinking</button>
+              <button class="cad-tab" data-cadence="responding" aria-pressed="false"><span class="ct-dot"></span>03 Responding</button>
+              <button class="cad-tab" data-cadence="receding" aria-pressed="false"><span class="ct-dot"></span>04 Receding</button>
             </div>
           </div>
 
@@ -286,7 +286,7 @@
                 </span>
               </button>
               <div class="aimode-composer" id="aimode-composer" aria-hidden="true">
-                <input type="text" class="amc-input" id="amc-input" placeholder="Ask AI Mode anything…" />
+                <input type="text" class="amc-input" id="amc-input" aria-label="Ask AI Mode" placeholder="Ask AI Mode anything…" />
                 <div class="amc-bar">
                   <button type="button" class="amc-plus" id="amc-collapse" title="Collapse">+</button>
                   <button type="button" class="amc-send" id="amc-send" title="Send">→</button>
@@ -511,7 +511,7 @@
       <div class="container">
         <div class="section-head">
           <span class="section-index">04 · ENERGIZING COLORS</span>
-          <h2 class="section-title">Hue-shifting rotates colors into neighboring spectrums as luminance rises.</h2>
+          <h2 class="section-title">What changes when a color gets brighter?</h2>
           <p class="section-desc">Compare a change in hue with a tint of the same base color. Drag two shapes together to create a third color at their intersection.</p>
         </div>
 
@@ -521,8 +521,8 @@
           <div class="pills-lab">
             <div class="pills-toolbar">
               <div class="pills-mode-switch" role="group" aria-label="Color interpolation comparison">
-                <button type="button" class="pm-btn active" data-cmode="hueshift">Hue shift</button>
-                <button type="button" class="pm-btn" data-cmode="linear">Tint</button>
+                <button type="button" class="pm-btn active" data-cmode="hueshift" aria-pressed="true">Hue shift</button>
+                <button type="button" class="pm-btn" data-cmode="linear" aria-pressed="false">Tint</button>
               </div>
               <span class="pills-token-readout" id="pills-token-readout">Select a pill to inspect its sample gradient</span>
             </div>
@@ -569,7 +569,7 @@
         <div class="one-plus-one-lab" id="one-plus-one-lab">
           <div class="opo-head">
             <div>
-              <span class="section-index">ADDITIVE LUMINANCE · INTERACTIVE LAB</span>
+              <span class="section-index">COLOR INTERSECTION · INTERACTIVE LAB</span>
               <h3 class="opo-title">The “1 + 1 = 3” Chromatic Principle</h3>
               <p class="opo-desc">Drag any glowing sphere across its companion tile. Where two translucent forms intersect, they defy physical subtraction and ignite into an unexpected third luminous hue.</p>
             </div>
@@ -657,7 +657,7 @@
         <div class="section-head section-head-light">
           <span class="section-index">05 · MODERNIZING OUR MOST ICONIC ASSETS</span>
           <h2 class="section-title">Icons ignite from within, highlighting familiar details through motion.</h2>
-          <p class="section-desc">Single dominant hues accelerated app recognition by 20%. Hover or click any icon below to trigger its bioluminescent collision physics—or toggle Silhouette Mode to test monochromatic recognizability.</p>
+          <p class="section-desc">Inspect one icon at a time. Switch to monochrome, then check which tools you can still identify by shape alone.</p>
         </div>
 
         <div class="icons-toolbar">
@@ -739,7 +739,7 @@
           <div class="wm-stage-top">
             <div class="wm-era-meta">
               <span class="wm-year-badge" id="wm-year-badge">2026</span>
-              <span class="wm-era-name" id="wm-era-name">Google Sans Flex · Brightened AI Era</span>
+              <span class="wm-era-name" id="wm-era-name">AI era · Type study</span>
             </div>
             <div class="wm-stage-actions">
               <button type="button" class="wm-btn" id="wm-play-btn">▶ Auto Evolve</button>
@@ -753,7 +753,7 @@
             <div class="wm-display" id="wm-display" aria-live="polite"></div>
           </div>
 
-          <div class="wm-timeline" role="tablist" aria-label="Google wordmark history">
+          <div class="wm-timeline" role="group" aria-label="Google wordmark history">
             <button type="button" class="wmt-step" data-era="0"><strong>1998</strong><span>3D Extruded</span></button>
             <button type="button" class="wmt-step" data-era="1"><strong>1998</strong><span>Baskerville</span></button>
             <button type="button" class="wmt-step" data-era="2"><strong>1999</strong><span>Google!</span></button>
@@ -767,7 +767,7 @@
         <div class="finale-stage" id="finale-stage">
           <div class="finale-inner">
             <span class="section-index">A DELIBERATE EVOLUTION · FINALE</span>
-            <div class="finale-morph-box" id="finale-morph-box" title="Replay the icon sequence and settling G">
+            <div class="finale-morph-box" id="finale-morph-box" title="Move across the mark to shift color or click to replay the finale">
               <canvas id="finale-g-canvas" width="420" height="420"></canvas>
             </div>
             <h3 class="finale-quote">The color settles. The silhouette stays.</h3>

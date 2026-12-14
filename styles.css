@@ -272,7 +272,7 @@ button { cursor: pointer; }
   pointer-events: none;
   opacity: 0;
   transition: opacity .45s ease;
-  mask-image: radial-gradient(ellipse 40% 38% at 50% 61%, #0003, #000);
+  mask-image: radial-gradient(ellipse 45% 53% at 50% 56%, #0001 0%, #0006 53%, #000 100%);
 }
 .act-hero.energized .hero-dotfield { opacity: 1; }
 .hero-horizon-glow {
@@ -291,6 +291,7 @@ button { cursor: pointer; }
   49% { opacity: .52; }
   to { transform: translateX(-84%); opacity: 0; }
 }
+.hero-eyebrow, .act-hero .p-chip { backdrop-filter:blur(10px); }
 .hero-links { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
 .hero-links .study-link { color:#c0d9ff; border-color:#3968a5; background:#0d1933; }
 
@@ -718,7 +719,7 @@ button { cursor: pointer; }
 }
 .vp-stop:hover { transform: scale(1.06); }
 .vp-stop-sq { width: 12px; height: 12px; border-radius: 3px; background: #14171f; }
-#voice-wave-canvas { flex: 1; max-width: 205px; height: 56px; }
+#voice-wave-canvas { flex: 1; min-width: 0; max-width: 205px; height: 56px; }
 .vp-send {
   width: 48px;
   height: 36px;
@@ -1518,7 +1519,8 @@ button { cursor: pointer; }
 }
 
 /* Left Top: Macro Chat Curve */
-.ib-macro-chat { height: 274px; background: #010a08; cursor: pointer; }
+.ib-macro-chat { height: 274px; background:#fff; cursor:pointer; }
+.ib-macro-chat .ib-corner-tag { background:#0e251d; color:white; padding:5px 10px; border-radius:16px; }
 #chat-study { width:100%; height:100%; object-fit:cover; }
 
 /* Left Bottom: Macro Docs Fold */
@@ -1635,7 +1637,7 @@ button { cursor: pointer; }
 }
 .wm-display.morphing { opacity: 0; transform: scale(0.92); }
 
-/* Authentic Historical Wordmark Typography Treatments */
+/* Approximate type treatments using available fonts. */
 .wm-era-0 {
   font-family: Impact, "Arial Black", sans-serif;
   font-size: clamp(56px, 9vw, 110px);
@@ -1705,7 +1707,7 @@ button { cursor: pointer; }
   text-align: center;
 }
 .finale-inner { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
-.finale-morph-box { cursor: pointer; margin: 12px 0 20px; }
+.finale-morph-box { mix-blend-mode:multiply; cursor: pointer; margin: 12px 0 20px; }
 #finale-g-canvas { width: 280px; height: 280px; display: block; }
 .finale-quote { margin: 0 0 26px; font-family: var(--font-display); font-size: clamp(22px, 3vw, 32px); font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #151822; }
 .finale-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
@@ -1751,6 +1753,7 @@ button { cursor: pointer; }
 #hero-prompt-form .prompt-plus[aria-pressed="true"] { background:#623d67; transform:rotate(45deg); }
 .hero-stage :focus-visible:not(input), [role="button"]:focus-visible, [role="slider"]:focus-visible { outline:3px solid #6a9aff; outline-offset:4px; }
 .v-pill-hex { overflow-wrap:anywhere; }
+.four-pills[data-cmode="linear"] .v-pill-name { display:none; }
 .nav-btn-primary,.top-nav.on-light .nav-btn-primary { background:#1859ce; }
 @media (max-width: 1120px) { .chapter-pills { display:none; } }
 @media (max-width: 640px) {
@@ -1773,9 +1776,16 @@ button { cursor: pointer; }
   .wm-display { font-size:clamp(46px,15.5vw,76px); }
   .ib-center-grid { padding:16px 6px; gap:4px; }
   .bento-icon-btn { padding:5px; }
-  .const-stage .c-menu-row, .const-stage .c-dark-pill { display:none; }
-  .const-stage .c-gen-pill { bottom:7%; }
-  .const-stage #const-animate-btn { bottom:23% !important; right:5% !important; }
+  .bento-icon-btn svg { max-width:100%; }
+  .constellation-panel { padding:16px; }
+  .const-stage { height:auto; padding:12px 4px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 4px; justify-items:center; align-items:center; }
+  .const-stage .c-node, .const-stage .c-gen-pill, .const-stage .c-orb { position:static; transform:none; }
+  .const-stage .c-stack, .const-stage .c-gen-pill, .const-stage .c-orb, .const-stage .c-blue-pill { grid-column:1 / -1; }
+  .const-stage .c-stack { width:100%; flex-direction:row; justify-content:center; }
+  .const-stage .c-menu-row, .const-stage .c-dark-pill { padding:10px 7px; font-size:11px; gap:4px; }
+  .const-stage .c-orb { width:108px; height:108px; }
+  .const-stage .c-orb:is(:hover,:active) { transform:scale(1.04); }
+  .voice-pill { padding:0 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior:auto; }

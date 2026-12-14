@@ -63,10 +63,18 @@
     for (const sec of sections) {
       if (sec.offsetTop <= mid) currentId = sec.id;
     }
-    chapPills.forEach((p) => p.classList.toggle("active", p.dataset.section === currentId));
-    if (topNav) topNav.classList.toggle("on-light", lightSectionIds.has(currentId));
+    chapPills.forEach(p => {
+      const isCurrent = p.dataset.section === currentId;
+      p.classList.toggle("active", isCurrent);
+      if (isCurrent) p.setAttribute("aria-current", "location");
+      else p.removeAttribute("aria-current");
+    });
+    const surface = document.elementFromPoint(innerWidth / 2, 78);
+    const light = lightSectionIds.has(surface?.closest("section")?.id || currentId);
+    if (topNav) topNav.classList.toggle("on-light", light && !surface?.closest(".constellation-panel"));
   }
   window.addEventListener("scroll", updateNavOnScroll, { passive: true });
+  window.addEventListener("resize", updateNavOnScroll);
   updateNavOnScroll();
 
   // --------------------------------------------------------------------------
@@ -78,8 +86,8 @@
     function tick(ts) {
       raf = 0;
       if (!active || document.hidden) return;
-      paint(ts);
-      if (!motion.matches) raf = requestAnimationFrame(tick);
+      const keepDrawing = paint(ts);
+      if (!motion.matches && keepDrawing !== false) raf = requestAnimationFrame(tick);
     }
     function refresh() {
       cancelAnimationFrame(raf);
@@ -90,6 +98,7 @@
     motion.addEventListener("change", refresh);
     window.addEventListener("resize", refresh);
     document.addEventListener("click", () => { if (motion.matches) refresh(); });
+    return refresh;
   }
 
   // 3. Prompt perimeter, typing field and sample responses
@@ -108,7 +117,8 @@
   function paintHero(now) {
     const active = heroSection.classList.contains("energized");
     const t = Math.max(0, now - (active ? fieldStart : intro));
-    if (!needsPaint && (t > (active ? 2300 : 4500) || now-previous < 30)) return;
+    if (!needsPaint && now - previous < 30) return;
+    const finished = t >= (active ? 2150 : 4350);
     previous = now; needsPaint = false;
     const ctx = traceCanvas.getContext("2d");
     const w = traceCanvas.clientWidth, h = traceCanvas.clientHeight;
@@ -122,6 +132,7 @@
       const f = motion.matches ? 150 : Math.min(261, t * 0.06);
       Energy.trace(ctx,w/2,h/2,w-96,h-96,f,1-0.76*Energy.unit(f,223,261));
     }
+    return !finished;
   }
   function showField(on) {
     if (on === heroSection.classList.contains("energized")) return;
@@ -129,7 +140,7 @@
     else intro = performance.now()-4350;
     heroSection.classList.toggle("energized", on);
     needsPaint = true;
-    paintHero(performance.now());
+    refreshHero();
   }
   const resizeHero = new ResizeObserver(entries => {
     entries.forEach(entry => resizeSurface(entry.target));
@@ -137,7 +148,7 @@
     paintHero(performance.now());
   });
   resizeHero.observe(dotCanvas); resizeHero.observe(traceCanvas);
-  onStage(heroSection, paintHero);
+  const refreshHero = onStage(heroSection, paintHero);
 
   // Hero prompt form & presets
   const promptTheater = document.getElementById("prompt-theater");
@@ -157,7 +168,7 @@
     },
     flight: {
       tag: "Gmail · Live Synthesis",
-      text: "Your trip to Fairbanks (FAI) is set for March 15 to March 22. Denali Airways flight DA-418 departs Sunday at 11:30 AM—added to your Calendar.",
+      text: "Your sample booking shows March 15 to March 22. Flight DA-418 leaves for Fairbanks at 11:30 AM.",
       sources: ["✉ Booking Confirmation · Denali Airways", "◷ Calendar · Mar 15–22", "✦ 3 sources"],
     },
     itinerary: {
@@ -188,8 +199,8 @@
       ? PRESET_REPLIES.alaska
       : {
           tag: "Sample response",
-          text: `Synthesizing across Search, Workspace, and Maps for “${q}” — luminous hue-shifted energy indicates active reasoning and softly recedes as your answer arrives.`,
-          sources: ["✦ AI Overview", "G Search Grounding", "⚡ Real-time synthesis"],
+          text: `“${q}” is shown here as a local interaction example. No request was sent.`,
+          sources: ["Local preview"],
         };
 
     heroGenTimer = setTimeout(() => {
@@ -250,7 +261,7 @@
     document.querySelectorAll("[data-bmode]").forEach(btn => {
       const on = btn.dataset.bmode === mode;
       btn.classList.toggle("active", on);
-      btn.setAttribute("aria-selected", String(on));
+      btn.setAttribute("aria-pressed", String(on));
     });
     borealisAuto = mode === "auto";
     borealisTargetMode = {horizon:0, crescent:1, dome:2, auto:1}[mode];
@@ -554,7 +565,7 @@
     cadTabs.forEach((tab) => {
       const on = tab.dataset.cadence === state;
       tab.classList.toggle("active", on);
-      tab.setAttribute("aria-selected", String(on));
+      tab.setAttribute("aria-pressed", String(on));
     });
     cadCards.forEach((card) => {
       const target = state === "receding" ? "responding" : state;
@@ -565,7 +576,8 @@
     if (voiceActive) { voiceBurst = 0.9; voiceStart = performance.now(); }
     if (state === "thinking") tealBoostVel = 2;
     setBorealis({listening:"horizon", thinking:"crescent", responding:"dome", receding:"horizon"}[state]);
-    gmailStage.dataset.phase = ["responding","receding"].includes(state) ? state : "greeting";
+    gmailStage.dataset.phase = {listening:"greeting", thinking:"review", responding:"responding", receding:"receding"}[state];
+    if (state === "thinking") document.getElementById("gl-status").textContent = "Reviewing your request";
     Sound.chime(state === "receding" ? 392 : 523.25, 0.25, 0.04);
   }
   cadTabs.forEach((tab) => tab.addEventListener("click", () => setCadenceState(tab.dataset.cadence)));
@@ -605,9 +617,18 @@
     aiModePill.focus({preventScroll:true});
     Sound.chime(440, 0.2, 0.035);
   }
+  amcInput.addEventListener("keydown", event => {
+    if (event.isComposing) return;
+    if (event.key === "Escape") collapseAiMode();
+    if (event.key === "Enter") amcSend.click();
+  });
   if (amcCollapse) amcCollapse.addEventListener("click", collapseAiMode);
   if (amcSend) amcSend.addEventListener("click", () => {
-    if (amcInput && amcInput.value.trim()) amcInput.value = "";
+    if (amcInput && amcInput.value.trim()) {
+      const status = tileAiMode.querySelector(".tile-micro-hint");
+      if (status) status.textContent = "Sample prompt complete";
+      amcInput.value = "";
+    }
     collapseAiMode();
   });
 
@@ -739,10 +760,10 @@
       if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
       if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
     }
-    const leftPct = Math.max(8, Math.min(60, (minX / ctsDraw.width) * 100));
-    const topPct = Math.max(12, Math.min(62, (minY / ctsDraw.height) * 100));
-    const wPct = Math.max(28, Math.min(82 - leftPct, ((maxX - minX) / ctsDraw.width) * 100));
-    const hPct = Math.max(24, Math.min(76 - topPct, ((maxY - minY) / ctsDraw.height) * 100));
+    const wPct = Math.max(12, Math.min(96, (maxX-minX) / ctsDraw.width * 100));
+    const hPct = Math.max(12, Math.min(96, (maxY-minY) / ctsDraw.height * 100));
+    const leftPct = Math.max(2, Math.min(98-wPct, minX / ctsDraw.width * 100));
+    const topPct = Math.max(2, Math.min(98-hPct, minY / ctsDraw.height * 100));
     ctsFinder.style.left = `${leftPct}%`;
     ctsFinder.style.top = `${topPct}%`;
     ctsFinder.style.width = `${wPct}%`;
@@ -854,13 +875,16 @@
     function drawRipples() {
       const cw = constRippleCanvas.width, ch = constRippleCanvas.height;
       rctx.clearRect(0, 0, cw, ch);
+      if (!ripples.length) return;
+      const box = document.getElementById("const-orb").getBoundingClientRect();
+      const stage = constRippleCanvas.getBoundingClientRect();
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
         rp.r += 5.5;
         rp.alpha *= 0.965;
         if (rp.alpha < 0.02) { ripples.splice(i, 1); continue; }
         rctx.beginPath();
-        rctx.arc(cw * 0.5, ch * 0.44, rp.r, 0, Math.PI * 2);
+        rctx.arc(box.x - stage.x + box.width/2, box.y - stage.y + box.height/2, rp.r, 0, Math.PI * 2);
         rctx.strokeStyle = `rgba(121, 200, 255, ${rp.alpha.toFixed(3)})`;
         rctx.lineWidth = 2.5;
         rctx.stroke();
@@ -883,13 +907,14 @@
       fourPills.querySelectorAll(".v-pill-card").forEach(card => {
         const stops = card.dataset.tokens.match(/#[a-f0-9]{6}/gi);
         const values = btn.dataset.cmode === "linear" ? [stops[0], tints[card.dataset.hue]] : stops;
-        card.querySelector(".v-pill-hex").textContent = values.join(" → ");
+        card.querySelector(".v-pill-hex").textContent = [values[0], values.at(-1)].join(" → ");
         card.querySelector(".v-pill-dot").style.background = values.at(-1);
       });
+      document.querySelectorAll(".pm-btn").forEach(b => b.setAttribute("aria-pressed",String(b === btn)));
       if (pillsReadout) {
         pillsReadout.textContent = btn.dataset.cmode === "linear"
-          ? "Linear hex interpolation → desaturated, chalky pastel midtones"
-          : "Google Hue-Shifted → vibrant neighboring spectrum luminance";
+          ? "Tint · a lighter version of the same base"
+          : "Hue shift · change hue as the ramp brightens";
       }
       Sound.chime(btn.dataset.cmode === "hueshift" ? 620 : 380, 0.24, 0.04);
     });
@@ -1188,7 +1213,7 @@
     { year: "1999", name: "Catull Serif · Beveled Google!", cls: "wm-era-2", letters: [["G","#1d58d8"],["o","#d82418"],["o","#e9b90c"],["g","#1d58d8"],["l","#209e24"],["e","#d82418"],["!","#1d58d8"]] },
     { year: "2010", name: "Flat Catull · Lightened Classic Serif", cls: "wm-era-3", letters: [["G","#1963e8"],["o","#db3226"],["o","#f4b400"],["g","#1963e8"],["l","#0f9d58"],["e","#db3226"]] },
     { year: "2015", name: "Product Sans · Geometric Flat Mark", cls: "wm-era-4", letters: [["G","#4285f4"],["o","#ea4335"],["o","#fbbc05"],["g","#4285f4"],["l","#34a853"],["e","#ea4335"]] },
-    { year: "2026", name: "Google Sans Flex · Brightened AI Era", cls: "wm-era-5", letters: [["G","#2f84fd"],["o","#fb3f3b"],["o","#fcbc00"],["g","#2f84fd"],["l","#01af57"],["e","#fb3f3b"]] },
+    { year: "2026", name: "AI era · Type study", cls: "wm-era-5", letters: [["G","#2f84fd"],["o","#fb3f3b"],["o","#fcbc00"],["g","#2f84fd"],["l","#01af57"],["e","#fb3f3b"]] },
   ];
 
   const wmDisplay = document.getElementById("wm-display");
@@ -1222,15 +1247,15 @@
     const capY = first.y + first.h * 0.21;
     const xHeightY = first.y + first.h * 0.42;
     const baseY = first.y + first.h * 0.77;
-    const padX = Math.max(36, first.x - 48);
+    const padX = Math.max(16, first.x - 48);
     const endX = Math.min(w - 36, last.x + last.w + 48);
 
     let svg = `
       <line x1="${padX}" y1="${capY.toFixed(1)}" x2="${endX}" y2="${capY.toFixed(1)}" stroke="#3186ff" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>
       <line x1="${padX}" y1="${xHeightY.toFixed(1)}" x2="${endX}" y2="${xHeightY.toFixed(1)}" stroke="#01af57" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
       <line x1="${padX}" y1="${baseY.toFixed(1)}" x2="${endX}" y2="${baseY.toFixed(1)}" stroke="#fc423f" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>
-      <text x="${padX}" y="${(capY - 10).toFixed(1)}" fill="#2b6be0" font-family="JetBrains Mono,monospace" font-size="11">CAP HEIGHT · HAND-REFINED GOOGLE SANS FLEX TERMINALS</text>
-      <text x="${padX}" y="${(baseY + 48).toFixed(1)}" fill="#d93025" font-family="JetBrains Mono,monospace" font-size="11">BASELINE · BRIGHTENED AI ERA PALETTE (#2F84FD · #FB3F3B · #FCBC00 · #01AF57)</text>
+      <text x="${padX}" y="${(capY - 10).toFixed(1)}" fill="#2b6be0" font-family="JetBrains Mono,monospace" font-size="11">${w < 520 ? "CAP HEIGHT" : "CAP HEIGHT · APPROXIMATE GUIDE"}</text>
+      <text x="${padX}" y="${(baseY + 48).toFixed(1)}" fill="#d93025" font-family="JetBrains Mono,monospace" font-size="11">${w < 700 ? "BASELINE" : "BASELINE · APPROXIMATE GUIDE"}</text>
     `;
     boxes.forEach((b, idx) => {
       const cx = b.x + b.w * 0.5;
@@ -1260,7 +1285,11 @@
     const era = WORDMARK_ERAS[idx];
     if (!era || !wmDisplay) return;
     currentEra = idx;
-    wmSteps.forEach((s) => s.classList.toggle("active", Number(s.dataset.era) === idx));
+    wmSteps.forEach(s => {
+      const selected = Number(s.dataset.era) === idx;
+      s.classList.toggle("active", selected);
+      s.setAttribute("aria-pressed", String(selected));
+    });
     if (wmYear) wmYear.textContent = era.year;
     if (wmEraName) wmEraName.textContent = era.name;
     if (wmWrap) wmWrap.dataset.era = String(idx);
@@ -1309,6 +1338,7 @@
       const next = wmWrap.dataset.xray !== "true";
       wmWrap.dataset.xray = String(next);
       wmXrayBtn.setAttribute("aria-pressed", String(next));
+      if (next) clearInterval(wmAutoTimer);
       if (next && currentEra !== 5) renderWordmarkEra(5, true);
       if (next) setTimeout(syncWordmarkXray, 40);
       Sound.chime(next ? 660 : 440, 0.2, 0.035);
@@ -1323,12 +1353,20 @@
   const finaleCtx = finaleCanvas.getContext("2d");
   const buffer = document.createElement("canvas");
   buffer.width = 960; buffer.height = 540;
-  function drawFinale(f) {
-    Studies.draw(buffer.getContext("2d"), f);
-    const side = f < 2780 ? 390 : 232;
+  function drawFinale(f, angle = 0) {
+    Studies.draw(buffer.getContext("2d"), f, angle);
+    const side = 330;
     finaleCtx.drawImage(buffer, (960-side)/2, (540-side)/2, side, side, 0,0,420,420);
   }
   drawFinale(2840);
+  finaleCanvas.addEventListener("pointermove", event => {
+    if (playing.has(finaleCanvas) || motion.matches) return;
+    const rect = finaleCanvas.getBoundingClientRect();
+    drawFinale(2840, ((event.clientX - rect.left) / rect.width - 0.5) * 0.65);
+  });
+  finaleCanvas.addEventListener("pointerleave", () => {
+    if (!playing.has(finaleCanvas)) drawFinale(2840);
+  });
   function replayFinaleSequence() {
     playStudy(finaleCanvas,2573,2840,drawFinale);
     Sound.chime(460,0.25,0.04);
@@ -1357,6 +1395,11 @@
     reelTimers.forEach(clearTimeout);
     reelTimers = [];
     clearInterval(wmAutoTimer);
+    if (promptTheater.dataset.state === "generating") {
+      clearTimeout(heroGenTimer);
+      promptTheater.dataset.state = "idle";
+      showField(pinned);
+    }
     stopLasso();
     playing.forEach(id => cancelAnimationFrame(id));
     playing.clear();
