@@ -792,45 +792,13 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .seg-btn:hover { color: #fff; }
 .seg-btn.active { background: rgba(255, 255, 255, 0.92); color: #132258; }
 
-/* Conversational Cadence Strip */
-.cadence-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-  margin-bottom: 28px;
-}
-.sub-title { margin: 0 0 8px; font-family: var(--font-display); font-size: 28px; font-weight: 500; letter-spacing: -0.02em; color: #fff; }
-.sub-desc { margin: 0; font-size: 15px; color: var(--ink-light-muted); max-width: 540px; }
-
-.cadence-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.cad-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.74);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 9px 15px;
-  border-radius: 999px;
-  transition: all 0.3s var(--ease-expressive);
-}
-.ct-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.3); transition: all 0.3s; }
-.cad-tab.active {
-  background: rgba(49, 134, 255, 0.22);
-  border-color: rgba(148, 182, 245, 0.58);
-  color: #fff;
-}
-.cad-tab.active .ct-dot { background: #79c8ff; box-shadow: 0 0 10px #79c8ff; }
-
-.cadence-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
+/* The reader can inspect any moment without waiting for playback. */
+.cadence-tabs { display: flex; gap: 8px; }
+.cad-tab { font: 15px var(--page-font); color: #354760; padding: 10px 14px; background: transparent; border: 1px solid #b8c5da; border-radius: 99px; }
+.cad-tab.active { background: #c3dcff; border-color: transparent; color: #103965; }
+.mail-play { margin-top: 22px; font: 500 17px var(--page-font); color: #1657af; background: transparent; border: none; padding: 8px 0; }
+.mail-play::before { content: '▶'; font-size: .78em; margin-right: 10px; }
+.mail-play[data-playing=true]::before { content: 'Ⅱ'; }
 
 .cad-card {
   position: relative;
@@ -907,103 +875,61 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 }
 .tp-add-btn:hover { background: rgba(18, 217, 208, 0.22); border-color: rgba(18, 217, 208, 0.6); }
 
-/* Card 3: Gemini Live in Gmail (v0 f_037 - f_042) */
-.gmail-live-stage { flex: 1; display: grid; place-items: center; }
+/* The inbox opens into Live. Only the selected moment remains legible. */
+.gmail-live-stage { display: grid; place-items: center; }
 .gl-phone {
-  position: relative;
-  width: 266px;
-  height: 364px;
-  border-radius: 34px;
-  overflow: hidden;
-  background: #ffffff;
-  border: 5px solid #e7edf6;
-  box-shadow: 0 22px 46px rgba(34, 58, 128, 0.14);
-  display: flex;
-  flex-direction: column;
-  padding: 14px 14px 16px;
+  position: relative; width: min(100%, 362px); aspect-ratio: .565; container-type: inline-size; isolation: isolate; overflow: hidden;
+  border-radius: 45px; border: 8px solid #e5ebf4; background: white; color: #1d2734;
+  box-shadow: 0 24px 54px -20px #263e8030; font-family: var(--page-font);
 }
-.gl-aura {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(100% 75% at 85% 100%, rgba(124, 146, 255, 0.62), transparent 65%),
-    radial-gradient(90% 65% at 15% 95%, rgba(169, 168, 255, 0.55), transparent 65%),
-    radial-gradient(70% 50% at 50% 65%, rgba(121, 200, 255, 0.22), transparent 70%);
-  transition: opacity 0.9s var(--ease-expressive), transform 0.9s var(--ease-expressive);
-  pointer-events: none;
+.gl-phone::before, .gl-phone::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); background: #080c12; border-radius: 99px; z-index: 3; }
+.gl-phone::before { top: 9px; width: 16px; height: 16px; }
+.gl-phone::after { bottom: 8px; width: 34%; height: 4px; }
+.gl-aura { position: absolute; z-index: -1; inset: -10%; transform-origin: 50% 90%; transition: transform 1.2s, filter .9s;
+  background: radial-gradient(ellipse 40% 48% at 45% 56%, #fff, #fff0), radial-gradient(ellipse 100% 60% at 90% 110%, #94a1ff, #b0beff94 54%, transparent), radial-gradient(ellipse 95% 68% at 8% 110%, #87acff, #e1efff00); }
+[data-phase=transcript] .gl-aura { transform: scale(1.45,1.6); filter: saturate(1.5); }
+:is([data-phase=scan],[data-phase=review]) .gl-aura { transform: scale(2); filter: blur(25px); }
+[data-phase=receding] .gl-aura { transform: scale(1.04); filter: hue-rotate(18deg); }
+.gl-top { position: absolute; top: 13px; inset-inline: 7%; font-size: 12px; font-weight: 500; }
+.gl-live-tag { position: absolute; inset: 8cqw 0 auto; text-align: center; font-size: 15px; }
+.gl-inbox { position: absolute; inset: 0; background: #e5edf6; padding: 14cqw 4cqw; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+[data-phase=inbox] .gl-inbox { opacity: 1; visibility: visible; }
+.gl-inbox div, .gl-inbox article { padding: 5cqw; margin-bottom: 6cqw; border-radius: 9cqw; background: white; }
+.gl-inbox article { margin-top: 4cqw; min-height: 60%; line-height: 1.65; }
+[data-phase=opening] .gl-aura { transform: scale(.82); background-color: #e1f6ff; border-radius: 14cqw; animation: openLive 1.4s var(--ease-expressive) both; }
+@keyframes openLive { from { clip-path: inset(15% 19% 75% round 12cqw); } to { clip-path: inset(0 round 8cqw); } }
+.gl-body { position: absolute; inset: 18% 5% 19%; display: grid; align-items: center; }
+.gl-greeting { text-align: center; }
+.gl-hi { font-size: 7.25cqw; letter-spacing: -.04em; color: #173562; margin-bottom: 8cqw; }
+.gl-blur-word { display: inline-block; animation: opticalFocus .72s .1s both; }
+@keyframes opticalFocus { from { opacity: 0; filter: blur(9px); } to { opacity: 1; filter: none; } }
+.gl-sub, .gl-listen { color: #556170; font-size: 4cqw; margin-top: 7cqw; }
+.gl-convo { display: flex; flex-direction: column; gap: 22px; font-size: 4.2cqw; }
+.gmail-live-stage:not([data-phase=greeting]) .gl-greeting,
+.gmail-live-stage:is([data-phase=inbox],[data-phase=opening],[data-phase=greeting]) .gl-convo,
+.gmail-live-stage:not([data-phase=transcript]) .gl-bubble-user,
+.gmail-live-stage:not([data-phase=review]):not([data-phase=scan]) .gl-scan-pill,
+.gmail-live-stage:not([data-phase=responding]):not([data-phase=receding]) .gl-bubble-ai,
+.gmail-live-stage:not([data-phase=receding]) .gl-source-card,
+[data-phase=inbox] :is(.gl-controls,.gl-live-tag) { display: none; }
+.gl-convo > div { background: #ffffffed; padding: 4.5cqw; border-radius: 5cqw; box-shadow: 0 7px 33px #6177be18; animation: opticalFocus .34s both; }
+.gl-bubble-user { align-self: end; border-bottom-right-radius: 1cqw; }
+.gl-scan-pill { align-self: center; color: #2e58ad; }
+.gl-bubble-ai { position: relative; align-self: start; }
+.gl-ai-badge { position: absolute; top: -11cqw; left: 2cqw; color: #7587fc; font-size: 6.6cqw; }
+.gl-convo .gl-source-card { padding: 2.5cqw; background: #f1f4fbbe; }
+.gl-sc-head { color: #425272; padding: 1.2cqw 2cqw 2.5cqw; font-size: 3.9cqw; }
+.gl-sc-item { display: flex; align-items: start; gap: 2cqw; background: #fff; padding: 3.6cqw 2cqw; border-radius: 4cqw; }
+.gl-m-icon { width: 6cqw; height: 6cqw; }
+.gl-sc-title { font-size: 3.9cqw; font-weight: 500; margin-bottom: .4em; }
+.gl-sc-meta { font-size: 3.36cqw; color: #505f70; }
+.gl-controls { position: absolute; inset: auto 0 8%; display: flex; justify-content: center; gap: 14px; }
+.gl-ctrl-btn { display: grid; place-items: center; width: 16cqw; height: 16cqw; border-radius: 50%; border: none; background: #fffffff0; }
+.gl-ctrl-btn:hover { background: #e8f2ff; }
+@media (prefers-reduced-motion: reduce) {
+  .gl-convo > div, .gl-blur-word, [data-phase=opening] .gl-aura { animation: none; }
+  .gl-aura, .gl-inbox { transition: none; }
 }
-.gmail-live-stage[data-phase="receding"] .gl-aura {
-  opacity: 0.22;
-  transform: translateY(34px) scale(0.92);
-}
-.gl-top { position: relative; z-index: 2; display: flex; justify-content: space-between; font-size: 11px; color: #5f687a; font-weight: 600; margin-bottom: 10px; }
-.gl-live-tag { color: #3186ff; }
-.gl-body { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
-.gl-greeting { text-align: center; transition: all 0.5s var(--ease-expressive); }
-.gl-hi { font-family: var(--font-display); font-size: 20px; font-weight: 500; color: #2b64e8; line-height: 1.24; margin-bottom: 8px; }
-.gl-blur-word { display: inline-block; filter: blur(0px); animation: opticalFocus .55s ease-out; }
-@keyframes opticalFocus { from { filter: blur(3px); opacity: .45; } to { filter: blur(0); opacity: 1; } }
-.gl-sub { font-size: 11.5px; color: #7e879b; margin-bottom: 12px; }
-.gl-listen { font-size: 11px; color: #8c95aa; letter-spacing: 0.04em; }
-
-.gl-convo { display: none; flex-direction: column; gap: 8px; }
-.gmail-live-stage:not([data-phase="greeting"]) .gl-greeting { display: none; }
-.gmail-live-stage:not([data-phase="greeting"]) .gl-convo { display: flex; }
-.gmail-live-stage:not([data-phase="transcript"]) .gl-bubble-user,
-.gmail-live-stage:not([data-phase="review"]):not([data-phase="scan"]) .gl-scan-pill,
-.gmail-live-stage:not([data-phase="responding"]):not([data-phase="receding"]) .gl-bubble-ai,
-.gmail-live-stage:not([data-phase="receding"]) .gl-source-card { display: none; }
-
-.gl-bubble-user {
-  align-self: flex-end;
-  background: rgba(255, 255, 255, 0.92);
-  border-radius: 14px 14px 4px 14px;
-  padding: 7px 11px;
-  font-size: 11px;
-  color: #1c2230;
-  box-shadow: 0 4px 14px rgba(49, 134, 255, 0.12);
-}
-.gl-scan-pill {
-  align-self: center;
-  background: rgba(255, 255, 255, 0.94);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 11px;
-  font-weight: 500;
-  color: #2b64e8;
-  box-shadow: 0 6px 18px rgba(49, 134, 255, 0.14);
-}
-.gl-bubble-ai {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.96);
-  border-radius: 14px;
-  padding: 8px 11px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: #161922;
-  box-shadow: 0 8px 20px rgba(49, 134, 255, 0.14);
-}
-.gl-ai-badge { color: #5b78ff; font-size: 13px; }
-.gl-source-card {
-  background: rgba(244, 247, 253, 0.94);
-  border: 1px solid rgba(49, 134, 255, 0.14);
-  border-radius: 14px;
-  padding: 9px 10px;
-}
-.gl-sc-head { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #50596c; margin-bottom: 6px; font-weight: 600; }
-.gl-sc-links { display: inline-flex; align-items: center; gap: 4px; }
-.gl-sc-view { color: #2b64e8; }
-.gl-sc-item { display: flex; align-items: center; gap: 8px; background: #fff; padding: 7px 8px; border-radius: 10px; }
-.gl-m-icon { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, #fc423f, #ff63a1); color: #fff; font-weight: 700; font-size: 12px; display: grid; place-items: center; flex-shrink: 0; }
-.gl-sc-title { font-size: 10.5px; font-weight: 600; color: #191d28; }
-.gl-sc-meta { font-size: 9.5px; color: #7c8496; }
-
-.gl-controls { position: relative; z-index: 2; display: flex; justify-content: center; gap: 12px; margin-top: 8px; }
-.gl-ctrl-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255,255,255,0.92); box-shadow: 0 6px 16px rgba(24,41,105,0.12); font-size: 15px; display: grid; place-items: center; transition: transform 0.2s; }
-.gl-ctrl-btn:hover { transform: scale(1.1); }
-.gl-ctrl-x { color: #c42828; font-weight: 700; }
 
 /* ========================================================================== */
 /* ACT III: PRODUCTS LIGHT BENTO (v2) + DARK CONSTELLATION (v0 f_012-14)      */

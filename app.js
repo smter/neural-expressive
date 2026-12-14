@@ -867,45 +867,62 @@
   // Gemini Live in Gmail phase transitions + Cadence Tab Controller
   const gmailStage = document.getElementById("gmail-live-stage");
   const cadTabs = Array.from(document.querySelectorAll(".cad-tab"));
-  const cadCards = Array.from(document.querySelectorAll("[data-cad-card]"));
-
-  let conversationTimers = [];
-  function cancelConversation() {
-    conversationTimers.forEach(clearTimeout);
-    conversationTimers = [];
-  }
-  function setCadenceState(state, replay = false) {
-    if (!replay) cancelConversation();
-    cadTabs.forEach((tab) => {
-      const on = tab.dataset.cadence === state;
+  const mailPlay = document.getElementById("mail-play");
+  const glReplayBtn = document.getElementById("gl-replay-btn");
+  const phases = [[2047,"inbox"],[2072,"opening"],[2158,"greeting"],[2232,"transcript"],
+    [2332,"review"],[2365,"scan"],[2399,"responding"],[2466,"receding"]];
+  let mailFrame = 2047, mailTick = 0, mailPlaying = false, inspectedMail = false;
+  function mailPhase(phase) {
+    if (gmailStage.dataset.phase === phase) return;
+    gmailStage.dataset.phase = phase;
+    cadTabs.forEach(tab => {
+      const on = tab.dataset.cadence === (phase === "review" ? "scan" : phase);
       tab.classList.toggle("active", on);
       tab.setAttribute("aria-pressed", String(on));
     });
-    cadCards.forEach((card) => {
-      const target = state === "receding" ? "responding" : state;
-      card.classList.toggle("active-cad", card.dataset.cadCard === target);
-    });
-    gmailStage.dataset.phase = {listening:"greeting", thinking:"review", responding:"responding", receding:"receding"}[state];
-    if (state === "thinking") document.getElementById("gl-status").textContent = "Reviewing your request";
-    Sound.chime(state === "receding" ? 392 : 523.25, 0.25, 0.04);
+    document.getElementById("gl-status").textContent = phase === "review" ? "Reviewing your request" : "Scanning your inbox";
   }
-  cadTabs.forEach((tab) => tab.addEventListener("click", () => setCadenceState(tab.dataset.cadence)));
-
-  const glReplayBtn = document.getElementById("gl-replay-btn");
-  const glResetBtn = document.getElementById("gl-reset-btn");
-  glReplayBtn.addEventListener("click", () => {
-    setCadenceState("listening");
-    const steps = [[2232,"transcript"],[2332,"review"],[2365,"scan"],[2399,"responding"],[2466,"receding"]];
-    conversationTimers = steps.map(([at, phase]) => setTimeout(() => {
-      if (phase === "review") setCadenceState("thinking", true);
-      if (phase === "responding" || phase === "receding") setCadenceState(phase, true);
-      document.getElementById("gl-status").textContent = phase === "review" ? "Reviewing your request" : "Scanning your inbox";
-      gmailStage.dataset.phase = phase;
-    }, (at - 2170) * 1000 / 60));
+  function mailPlayback(playing) {
+    mailTick = 0;
+    mailPlaying = playing;
+    mailPlay.dataset.playing = String(playing);
+    mailPlay.textContent = playing ? "Pause conversation" : mailFrame > 2047 && mailFrame < 2466 ? "Continue conversation" : "Play conversation";
+    if (playing) refreshMail();
+  }
+  const refreshMail = onStage(gmailStage, ts => {
+    if (!mailPlaying) return false;
+    mailFrame = motion.matches ? 2466 : mailFrame + Math.min(64,ts-(mailTick || ts))*.06;
+    mailTick = ts;
+    const [,phase] = phases.findLast(([f]) => f <= mailFrame);
+    mailPhase(phase);
+    if (phase === "receding") mailPlayback(false);
+    return mailPlaying;
   });
-  glResetBtn.addEventListener("click", () => setCadenceState("listening"));
+  function inspectMail(phase) {
+    inspectedMail = true;
+    mailFrame = 2047;
+    mailPlayback(false);
+    mailPhase(phase);
+  }
+  function playMail() {
+    inspectedMail = true;
+    mailFrame = 2047;
+    mailPlayback(true);
+  }
+  mailPlay.addEventListener("click", () => {
+    inspectedMail = true;
+    if (mailFrame >= 2466) mailFrame = 2047;
+    mailPlayback(!mailPlaying);
+  });
+  cadTabs.forEach(tab => tab.addEventListener("click", () => inspectMail(tab.dataset.cadence)));
+  glReplayBtn.addEventListener("click", playMail);
+  document.getElementById("gl-reset-btn").addEventListener("click", () => inspectMail("greeting"));
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    if (!motion.matches && !inspectedMail) playMail();
+  }, {threshold:.5}).observe(gmailStage);
 
-  // --------------------------------------------------------------------------
   // 6. ACT III — Products Light Bento (v2) & Dark Constellation (v0 f_012-14)
   // --------------------------------------------------------------------------
   const further = document.getElementById("further-toggle");
@@ -1731,7 +1748,7 @@
     hold(3100, () => visitAct("search-story"));
     hold(3100, () => visitAct("voice-story"));
     hold(4000, () => { visitAct("circle-story"); runAutoCircleToSearch(); });
-    hold(6300, () => { visitAct("mail-story"); glReplayBtn.click(); });
+    hold(8500, () => { visitAct("mail-story"); playMail(); });
     hold(2600, () => visitAct("act-colors"));
     hold(2600, () => visitAct("chroma"));
     hold(3000, () => { visitAct("one-plus-one-lab"); opoState.forEach(st => { st.tx = 92; st.ty = 82; }); });
