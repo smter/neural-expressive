@@ -1000,62 +1000,16 @@
   if (ssStatusPill) ssStatusPill.addEventListener("click", () => { advanceSearchStatus(); Sound.chime(560, 0.2, 0.035); });
 
   // Tile 6b: Interactive Circle to Search (v0 f_033 + v2 right tile)
-  const ctsBg = document.getElementById("cts-aurora-bg");
+  const ctsSheet = document.getElementById("cts-sheet");
   const ctsDraw = document.getElementById("cts-draw-layer");
   const ctsFinder = document.getElementById("cts-finder");
   const ctsAutoBtn = document.getElementById("cts-auto-btn");
 
-  if (ctsBg) {
-    const bctx = ctsBg.getContext("2d");
-    function drawAuroraScene(ts) {
-      const t = ts * 0.001;
-      const w = ctsBg.width, h = ctsBg.height;
-      const sky = bctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, "#04121b");
-      sky.addColorStop(0.55, "#072a28");
-      sky.addColorStop(1, "#040d10");
-      bctx.fillStyle = sky;
-      bctx.fillRect(0, 0, w, h);
-
-      // Animated shimmering emerald & cyan aurora ribbons
-      for (let i = 0; i < 4; i++) {
-        bctx.save();
-        const gx = w * (0.25 + i * 0.18) + Math.sin(t * 0.7 + i) * 24;
-        const g = bctx.createRadialGradient(gx, h * 0.34, 8, gx, h * 0.42, 130);
-        g.addColorStop(0, i % 2 === 0 ? "rgba(42, 245, 152, 0.52)" : "rgba(72, 210, 255, 0.42)");
-        g.addColorStop(0.55, "rgba(1, 175, 118, 0.16)");
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        bctx.fillStyle = g;
-        bctx.fillRect(0, 0, w, h);
-        bctx.restore();
-      }
-
-      // Pine silhouettes + lakeshore watcher silhouette
-      bctx.fillStyle = "#030a0b";
-      for (let tIdx = 0; tIdx < 7; tIdx++) {
-        const tx = w * 0.72 + tIdx * 18;
-        const th = 95 + (tIdx % 3) * 32;
-        bctx.beginPath();
-        bctx.moveTo(tx, h - th);
-        bctx.lineTo(tx - 16, h);
-        bctx.lineTo(tx + 16, h);
-        bctx.closePath();
-        bctx.fill();
-      }
-      // Person silhouette standing at lakeshore
-      bctx.beginPath();
-      bctx.arc(w * 0.46, h * 0.78, 8, 0, Math.PI * 2);
-      bctx.fill();
-      bctx.fillRect(w * 0.46 - 9, h * 0.80, 18, 56);
-    }
-    onStage(ctsBg, drawAuroraScene);
-  }
-
   let ctsTrail = [];
-  let ctsDrawing = false, lassoFrame = 0, lassoClear = 0;
+  let ctsDrawing = false, lassoFrame = 0;
   function stopLasso() {
     cancelAnimationFrame(lassoFrame);
-    clearTimeout(lassoClear);
+
     ctsDrawing = false;
     ctsTrail = [];
     renderCtsTrail();
@@ -1064,20 +1018,23 @@
     if (!ctsDraw) return;
     const dctx = ctsDraw.getContext("2d");
     dctx.clearRect(0, 0, ctsDraw.width, ctsDraw.height);
-    if (ctsTrail.length < 2) return;
-    dctx.strokeStyle = "#ffffff";
-    dctx.lineWidth = 5;
-    dctx.lineCap = "round";
-    dctx.lineJoin = "round";
-    dctx.shadowColor = "#79c8ff";
-    dctx.shadowBlur = 16;
-    dctx.beginPath();
-    ctsTrail.forEach((p, i) => { if (i === 0) dctx.moveTo(p.x, p.y); else dctx.lineTo(p.x, p.y); });
-    dctx.stroke();
+    Interaction.trail(dctx, ctsTrail, ctsDraw.width);
   }
+  function clearSelection() {
+    stopLasso();
+    ctsFinder.classList.remove("locked");
+    ctsSheet.setAttribute("aria-hidden","true");
+    ctsAutoBtn.textContent = "Play the gesture";
+  }
+  document.getElementById("cts-reset").addEventListener("click", () => {
+    clearSelection(); ctsAutoBtn.focus({preventScroll:true});
+  });
+  document.getElementById("circle-story").addEventListener("keydown", e => {
+    if (e.key === "Escape") clearSelection();
+  });
 
   function lockCtsBoxFromTrail() {
-    if (!ctsFinder || !ctsDraw || ctsTrail.length < 5) return;
+    if (ctsTrail.length < 2) return stopLasso();
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const p of ctsTrail) {
       if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
@@ -1092,25 +1049,19 @@
     ctsFinder.style.width = `${wPct}%`;
     ctsFinder.style.height = `${hPct}%`;
     ctsFinder.classList.add("locked");
-    Sound.chord([587.33, 783.99]);
-    lassoClear = setTimeout(stopLasso, 520);
+    ctsSheet.setAttribute("aria-hidden","false");
+    ctsAutoBtn.textContent = "Replay the gesture";
+    stopLasso();
   }
 
   function runAutoCircleToSearch() {
-    if (!ctsDraw || !ctsFinder) return;
-    stopLasso();
-    ctsFinder.classList.remove("locked");
-    const cx = ctsDraw.width * 0.48, cy = ctsDraw.height * 0.42;
+    clearSelection();
     const started = performance.now();
     function tick(ts) {
-      const u = motion.matches ? 1 : Energy.unit(ts-started, 0, 31*1000/60);
-      const steps = Math.floor(u*72);
-      ctsTrail = Array.from({length:steps+1}, (_,i) => {
-        const a = -i * Math.PI / 36;
-        return { x: cx + Math.cos(a) * 74, y: cy + Math.sin(a) * 66 };
-      });
+      const f = motion.matches ? 1915 : 1878 + (ts-started)*.023;
+      ctsTrail = Interaction.lasso(f,ctsDraw.width,ctsDraw.height);
       renderCtsTrail();
-      if (u < 1) lassoFrame = requestAnimationFrame(tick);
+      if (f < 1915) lassoFrame = requestAnimationFrame(tick);
       else lockCtsBoxFromTrail();
     }
     lassoFrame = requestAnimationFrame(tick);
@@ -1122,25 +1073,35 @@
       return { x: ((e.clientX - r.left) / r.width) * ctsDraw.width, y: ((e.clientY - r.top) / r.height) * ctsDraw.height };
     };
     ctsDraw.addEventListener("pointerdown", (e) => {
-      stopLasso();
+      if (!e.isPrimary || e.button !== 0) return;
+      clearSelection();
       ctsDrawing = true;
       ctsTrail = [toCanvasPt(e)];
-      if (ctsFinder) ctsFinder.classList.remove("locked");
+
       ctsDraw.setPointerCapture(e.pointerId);
     });
     ctsDraw.addEventListener("pointermove", (e) => {
-      if (!ctsDrawing) return;
+      if (!ctsDrawing || !e.isPrimary) return;
       ctsTrail.push(toCanvasPt(e));
       renderCtsTrail();
     });
     ctsDraw.addEventListener("pointercancel", stopLasso);
-    ctsDraw.addEventListener("pointerup", () => {
-      if (!ctsDrawing) return;
+    ctsDraw.addEventListener("pointerup", e => {
+      if (!ctsDrawing || !e.isPrimary) return;
       ctsDrawing = false;
       lockCtsBoxFromTrail();
     });
   }
-  if (ctsAutoBtn) ctsAutoBtn.addEventListener("click", runAutoCircleToSearch);
+  ctsAutoBtn.addEventListener("click", runAutoCircleToSearch);
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    if (ctsDrawing || lassoFrame || ctsFinder.classList.contains("locked")) return;
+    if (motion.matches) {
+      ctsTrail = Interaction.lasso(1909,ctsDraw.width,ctsDraw.height);
+      renderCtsTrail();
+    } else runAutoCircleToSearch();
+  }, {threshold: .55}).observe(ctsDraw);
 
 
   // Dark-Mode Floating AI Constellation (v0 f_012 - f_014)

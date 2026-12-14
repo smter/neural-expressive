@@ -33,5 +33,65 @@ const Interaction = (() => {
     }
     c.restore();
   }
-  return {wave,amplitude};
+  // The cursor travels anticlockwise, ending short of the starting point.
+  // Coordinates are relative to the photograph, independent of the camera crop.
+  const path = [
+    [1878,.55,.61],[1880,.71,.546],[1882,.787,.439],[1884,.797,.34],
+    [1886,.731,.209],[1888,.631,.134],[1890,.50,.086],[1891,.359,.072],
+    [1893,.231,.091],[1895,.133,.138],[1897,.094,.244],[1899,.121,.307],
+    [1902,.202,.394],[1906,.285,.446],[1910,.377,.48],[1914,.448,.492]
+  ];
+  function lasso(f,w,h) {
+    const points=[];
+    for (let i=1;i<path.length;i++) {
+      const a=path[i-1], b=path[i], prev=path[i-2]||a, next=path[i+1]||b;
+      if (f<a[0]) break;
+      const t=unit(f,a[0],b[0]);
+      const curve=(k,u) => {
+        const m = (b[k]-prev[k])*(b[0]-a[0])/(b[0]-prev[0]);
+        const n = (next[k]-a[k])*(b[0]-a[0])/(next[0]-a[0]);
+        return mix(a[k],b[k],u*u*(3-2*u)) + u*(1-u)*((1-u)*m-u*n);
+      };
+      const count = Math.max(1,Math.ceil(8*t));
+      for (let j=i===1?0:1;j<=count;j++) {
+        points.push({x:w*curve(1,t*j/count),y:h*curve(2,t*j/count)});
+      }
+    }
+    return points;
+  }
+  function trail(c,points,w) {
+    if (points.length<2) return;
+    const tip=points.at(-1);
+    c.save(); c.lineCap='round'; c.lineJoin='round';
+    c.beginPath(); c.moveTo(points[0].x,points[0].y);
+    for(let i=1;i<points.length-1;i++) {
+      const a=points[i], b=points[i+1];
+      c.quadraticCurveTo(a.x,a.y,(a.x+b.x)/2,(a.y+b.y)/2);
+    }
+    c.lineTo(tip.x,tip.y);
+    c.strokeStyle='#4795ffae'; c.shadowColor='#4786ff'; c.shadowBlur=w*.013;
+    c.lineWidth=w*.019; c.stroke(); c.shadowBlur=0;
+    // Deposit light by distance, so slow gestures do not make a brighter tail.
+    let distance=0, next=0, angle=0;
+    for(let i=points.length-1;i>0 && distance<w*.44;i--) {
+      const a=points[i],b=points[i-1];
+      const length=Math.hypot(b.y-a.y,b.x-a.x);
+      if (!length) continue;
+      if (distance<w*.018) angle=Math.atan2(a.y-b.y,a.x-b.x);
+      while(next<distance+length && next<w*.44) {
+        const u=(next-distance)/length, intensity=1-next/(w*.44);
+        const x=mix(a.x,b.x,u),y=mix(a.y,b.y,u),r=w*(.018+.085*intensity**2);
+        const glow=c.createRadialGradient(x,y,0,x,y,r);
+        glow.addColorStop(0,'#e3d4ff'); glow.addColorStop(.42,'#c3afff9c'); glow.addColorStop(1,'#a59cff00');
+        c.fillStyle=glow; c.globalAlpha=.42*intensity; c.fillRect(x-r,y-r,r*2,r*2);
+        next+=w*.009;
+      }
+      distance+=length;
+    }
+    c.globalAlpha=1; c.translate(tip.x,tip.y); c.rotate(angle);
+    c.shadowColor='#fff9'; c.shadowBlur=w*.015; c.fillStyle='#fdfbff';
+    c.beginPath(); c.roundRect(-w*.072,-w*.058,w*.144,w*.116,w*.058); c.fill();
+    c.restore();
+  }
+  return {wave,amplitude,lasso,trail};
 })();

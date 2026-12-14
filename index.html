@@ -339,32 +339,26 @@
         <div class="essay spread">
           <div class="essay-copy">
             <h3>Sometimes it’s easier to point</h3>
-            <p>Circle the green ribbon in the photograph. The trail of light follows your finger, then steps aside to show what you found.</p>
-                  <button type="button" class="cts-demo-btn" id="cts-auto-btn">Try Circle to Search</button>
+            <p>Circle the green ribbon in the sky. The trail of light follows your finger, then steps aside to show what you found.</p>
+                  <button type="button" class="cts-demo-btn" id="cts-auto-btn">Play the gesture</button>
           </div>
             <div class="pb-tile pb-circle-tile" id="tile-circle-search">
               <div class="cts-phone">
                 <div class="cts-viewport" id="cts-viewport">
-                  <canvas id="cts-aurora-bg" width="320" height="420"></canvas>
-                  <canvas id="cts-draw-layer" width="320" height="420"></canvas>
-                  <div class="cts-top-bar">
-                    <span>✕</span>
-                    <span class="cts-google">Google</span>
-                    <span>⋮</span>
-                  </div>
-                  <!-- Glowing 4-corner viewfinder box -->
+                  <img id="cts-aurora-bg" src="skills/google-ai-era-design/assets/aurora.webp" alt="Green aurora above a hiker and a stand of spruce trees" draggable="false">
+                  <canvas id="cts-draw-layer" width="720" height="960" aria-hidden="true"></canvas>
+                  <div class="cts-top-bar"><span>Google</span><button type="button" aria-label="Clear selection" id="cts-reset">×</button></div>
                   <div class="cts-finder" id="cts-finder">
                     <span class="cts-finder-glow" aria-hidden="true"></span>
                     <span class="cf cf-tl"></span><span class="cf cf-tr"></span>
                     <span class="cf cf-bl"></span><span class="cf cf-br"></span>
                   </div>
                 </div>
-                <div class="cts-sheet" id="cts-sheet">
+                <div class="cts-sheet" id="cts-sheet" aria-hidden="true">
                   <div class="cts-handle"></div>
-                  <div class="cts-add-bar"><span>Add to search</span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
                   <div class="cts-ai-ov">
                     <div class="cts-ov-head"><span>✦</span> AI Overview</div>
-                    <p>This scene captures a vibrant green <strong>aurora borealis</strong> over Birch Lake in Harding-Birch Lakes, Alaska.</p>
+                    <p>The green curtains in the sky are the <strong>aurora borealis</strong>, also known as the northern lights.</p>
                   </div>
                 </div>
               </div>

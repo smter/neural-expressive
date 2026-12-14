@@ -276,10 +276,8 @@ const Studies = (() => {
       if (post) box(0,0,w+25,1056,65,'#e6edf3');
       box(0,0,w,h,post?5:75,gradient(-w/2,-h/2,w/2,h/2,'#065480','#18db97','#07465e','#0b1627'));
       c.clip();
-      for(let i=0;i<27;i++) {
-        const x=-w/2+i*w/26, top=130+91*Math.sin(i*3.2)-Math.abs(i-12)*15;
-        line([[x-48,h/2],[x,top],[x+48,h/2]],19,'#0a2028');
-      }
+      const photo = document.getElementById('cts-aurora-bg');
+      if (photo?.naturalWidth) c.drawImage(photo,-w/2,-h/2,w,h);
       if (live) {
         if (f<2003) {
           c.fillStyle = gradient(0,-h/2,0,h/2,'#eefaff','#edf3ff','#d6a4fd');
@@ -289,9 +287,9 @@ const Studies = (() => {
         ['Mute','Video','Transcript'].forEach((s,i)=>{box(-204+i*204,300,182,101,51,white);text(s,-204+i*204,300,28);});
       }
       c.restore();
-      if (post && f>=1884 && f<1915) {
-        const end=-unit(f,1884,1915)*turn;
-        arc(960,540,165,0,end,6,'#ffffffbc',true); dot(960+165*Math.cos(end),540+165*Math.sin(end),13,white);
+      if (post && f>=1878 && f<1915) {
+        c.save(); c.translate(960-w/2,540-h/2);
+        Interaction.trail(c, Interaction.lasso(f,w,h), w); c.restore();
       } else if (post && f>=1915) {
         for (const a of [-1,1]) for (const b of [-1,1]) line([[960+122*a,540+165*b],[960+165*a,540+165*b],[960+165*a,540+122*b]],9,white);
         box(960,886,474,300,40,white); text('Northern lights',960,843,39); text('Search results',960,917,26);

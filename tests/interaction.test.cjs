@@ -13,3 +13,14 @@ test('voice starts on the right, carries four dashes, settles before looping', (
   const peak = f => bars(f).indexOf(Math.max(...bars(f)));
   assert.deepEqual([1794,1807,1829,1852].map(peak), [21,18,14,9]);
 });
+
+test('the lasso crosses the top and stops with an open gap at the lower left', () => {
+  const points = I.lasso(1914,1000,1000);
+  assert.equal(points[0].x,550);
+  assert.equal(points.at(-1).x,448);
+  assert.equal(Math.min(...points.map(p=>p.y)) < 74,true);
+  for (let f=1879; f<=1914; f++) {
+    const tip = I.lasso(f,1000,1000).at(-1);
+    assert.ok(tip.x>80 && tip.x<820 && tip.y>65 && tip.y<630);
+  }
+});

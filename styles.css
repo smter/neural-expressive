@@ -1196,26 +1196,14 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .hugo-bar { position: relative; z-index: 2; width: 100%; display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 10px 14px; border-radius: 999px; font-size: 12px; color: #5a6375; box-shadow: 0 8px 24px rgba(49, 134, 255, 0.16); }
 .hugo-chip { font-size: 11px; color: #1f2533; font-weight: 600; }
 
-/* Tile 6b: Interactive Circle to Search */
-.pb-circle-tile { height: 414px; padding: 16px 16px 0; display: flex; justify-content: center; }
-.cts-phone {
-  width: 100%;
-  max-width: 288px;
-  height: 100%;
-  border-radius: 34px 34px 0 0;
-  border: 6px solid #dadfe6;
-  border-bottom: none;
-  background: #061314;
-  overflow: hidden;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-.cts-viewport { position: relative; flex: 1; cursor: crosshair; touch-action: none; overflow: hidden; }
+/* A fixed photo plane keeps pointer coordinates stable as results slide up. */
+.pb-circle-tile { display: grid; place-items: center; }
+.cts-phone { position: relative; width: min(100%, 420px); border-radius: 42px; border: 8px solid #e1e7ef; overflow: hidden; background: #06292e; }
+.cts-viewport { position: relative; aspect-ratio: 3/4; cursor: crosshair; touch-action: none; overflow: hidden; }
 #cts-aurora-bg, #cts-draw-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.cts-top-bar { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; color: #fff; font-size: 13px; text-shadow: 0 1px 8px rgba(0,0,0,0.6); pointer-events: none; }
-.cts-google { font-family: var(--font-display); font-weight: 600; font-size: 15px; }
-
+.cts-top-bar { display: none; pointer-events: none; }
+.cts-viewport:has(.locked) .cts-top-bar { display: grid; position: absolute; inset: 12px 0 auto; place-items: center; z-index: 2; font-size: 19px; color: white; }
+#cts-reset { position: absolute; left: 14px; color: white; border: none; background: #00162266; border-radius: 50%; width: 38px; height: 38px; font-size: 23px; pointer-events: auto; }
 .cts-finder {
   position: absolute;
   left: 20%;
@@ -1228,7 +1216,8 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   transform: scale(0.86);
   transition: all 0.45s var(--ease-spring);
 }
-.cts-finder.locked { opacity: 1; transform: scale(1); }
+.cts-finder.locked { opacity: 1; transform: scale(1); box-shadow: 0 0 0 640px #02111382; }
+@keyframes spinAI { to { --ai-angle: 360deg; } }
 .cts-finder-glow {
   position: absolute;
   inset: -6px;
@@ -1248,36 +1237,18 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .cf-bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-radius: 0 0 0 12px; }
 .cf-br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 12px 0; }
 
-.cts-demo-btn {
-  position: absolute;
-  left: 50%;
-  bottom: 12px;
-  transform: translateX(-50%);
-  z-index: 4;
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  background: rgba(8, 18, 22, 0.68);
-  backdrop-filter: blur(10px);
-  color: #fff;
-  font-size: 11px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
+.cts-demo-btn { border-radius: 999px; }
 .cts-sheet {
-  position: relative;
-  z-index: 5;
-  background: #ffffff;
-  border-radius: 20px 20px 0 0;
-  padding: 8px 12px 12px;
-  transition: transform 0.5s var(--ease-expressive);
+  position: absolute; inset: auto 0 0; background: white; border-radius: 26px 26px 0 0; padding: 9px 22px 22px;
+  transform: translateY(0); transition: transform .48s var(--ease-expressive); pointer-events: none;
 }
-.cts-handle { width: 32px; height: 4px; border-radius: 99px; background: #d6dce6; margin: 0 auto 8px; }
-.cts-add-bar { display: flex; justify-content: space-between; align-items: center; background: #f0f3f8; border-radius: 999px; padding: 6px 12px; font-size: 11px; color: #5b6375; margin-bottom: 8px; }
-.cts-ai-ov { font-size: 11px; line-height: 1.44; color: #363e50; }
-.cts-ai-ov p { margin: 4px 0 0; }
+.cts-sheet[aria-hidden=true] { transform: translateY(102%); }
+.cts-handle { width: 32px; height: 4px; border-radius: 99px; background: #d6dce6; margin: 0 auto 14px; }
+.cts-ai-ov { font-size: clamp(14px, 1.1vw, 16px); line-height: 1.43; color: #363e50; }
+.sky-story .cts-ai-ov p { margin: 8px 0 0; color: inherit; }
 .cts-ov-head { font-weight: 600; color: #161a24; display: flex; align-items: center; gap: 5px; }
 .cts-ov-head span { color: #3186ff; }
+@media (prefers-reduced-motion: reduce) { .cts-finder-glow { animation: none; } .cts-sheet, .cts-finder { transition: none; } }
 
 /* Showcase B: Dark-Mode Floating AI Constellation (v0 f_012 - f_014) */
 .constellation-panel {
