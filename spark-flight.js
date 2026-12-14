@@ -132,7 +132,7 @@ const SparkFlight = (() => {
     for (let i = 0; i < size; i++) {
       const x = i+0.5-size/2;
       const reveal = unit(frame) / (1+Math.exp((x-front-1)/8));
-      const soft = Math.max(0, (29-frame)*0.24 + x*0.022) + 8*bell((x-front)/35)*unit((30-frame)/12) + 1.8*peak;
+      const soft = Math.max(0, (27-frame)*0.24 + x*0.022) + 7*bell((x-front)/35)*unit((27-frame)/14) + 1.8*peak;
       let k = 0;
       while (k < radii.length-2 && radii[k+1] < soft) k++;
       const t = unit((soft-radii[k])/(radii[k+1]-radii[k]));
@@ -178,9 +178,115 @@ const SparkFlight = (() => {
       }
     }
   }
+  // Defocus the local texture before sampling exposure along the flight path.
+  // This keeps red, yellow, blue and green attached to their rotating tips.
+  function soften(data, levels, frame) {
+    const softness = 0.52*(frame-122)**1.6;
+    let j = 0;
+    while (j < radii.length-2 && radii[j+1] < softness) j++;
+    const t = unit((softness-radii[j])/(radii[j+1]-radii[j]));
+    const a = levels[j], b = levels[j+1];
+    const intensity = 1 + 1.6*smooth((frame-122)/6);
+    const white = 0.42*smooth((frame-122)/5);
+    for (let i = 0; i < data.length; i += 4) {
+      const add = white*mix(a[i+3], b[i+3], t);
+      for (let c = i; c < i+3; c++) data[c] = intensity*mix(a[c], b[c], t) + add;
+      data[i+3] = 255;
+    }
+  }
+
+  // Once the tips lose definition, track the colored light around the core.
+  // Each source has a local center, x/y spread and RGB intensity. Values
+  // above 255 let the highlights clip together into a single white center.
+  const wake = [
+    [ // F123
+      [  -1,  39,  29,  51,   0,   0,   0], [ -69,  34,  15,  31,  10,   2,   3],
+      [ -25, -38,  33,  38,  13,   5,  14], [  39, -56,  25,  25,   6,   7,   3],
+      [ -12,  59,  30,  41,  52,  18,  26], [  45,  44,  18,  47,  16,  19,   4],
+    ],
+    [ // F124
+      [  -1,  38,  29,  52,   0,   0,  17], [ -69,  24,  13,  10,  58,  30,  36],
+      [ -20, -35,  27,  37,  53,  33,  50], [  44, -36,  28,  16,  21,  34,  37],
+      [ -19,  60,  32,  51,  71,  29,  29], [  38,  37,  21,  56,  43,  48,   8],
+    ],
+    [ // F125
+      [  -4,  32,  29,  59,   0,  19,  76], [ -64,  12,  17,  12, 120,  71,  73],
+      [ -18, -34,  25,  41,  96,  70,  72], [  48, -24,  25,  18,  47,  90,  91],
+      [ -25,  72,  31,  58,  70,  26,  24], [  34,  36,  23,  67,  62,  63,   1],
+    ],
+    [ // F126
+      [  -4,  10,  24,  57,   0,  68, 149], [ -59,   0,  21,  17, 168, 111, 121],
+      [ -11, -29,  27,  49, 162, 123, 109], [  50, -11,  25,  22,  68, 156, 139],
+      [ -27,  90,  32,  54,  62,  22,  35], [  32,  33,  26,  73,  66,  73,   7],
+    ],
+    [ // F127
+      [  -1, -13,  29,  62, 199, 270, 314], [ -57,  -4,  22,  26, 252, 159, 172],
+      [ -12,  57,  16,  31, 166, 171,  81], [  54,  13,  24,  27,  76, 212, 193],
+      [ -30,  99,  28,  56,  42,  13,  20], [  39,  21,  23,  69,  66,  64,   0],
+    ],
+    [ // F128
+      [  -1,  46,  31,  36, 261, 308, 278], [ -58,  -4,  22,  33, 269, 161, 174],
+      [  -6, -41,  30,  69, 130, 161, 206], [  67,  51,  18,  34,  61, 187, 146],
+      [  33,  -8,  22,  58, 138, 202, 141], [ -28,  97,  16,  31, 201, 155,  62],
+    ],
+    [ // F129
+      [ -16,  28,  28,  52, 231, 313, 340], [ -58, -14,  21,  54, 203, 109, 115],
+      [   1, -83,  32,  62, 104, 117, 145], [  43,   8,  24,  59, 158, 286, 257],
+      [  40,  84,  29,  36,  95, 204, 163], [ -37, 102,  28,  31, 221, 179,  73],
+    ],
+    [ // F130
+      [   1,  39,  36,  72, 240, 332, 330], [ -42, -23,  24,  86, 218, 135, 153],
+      [  18, -99,  32,  62,  79, 116, 136], [  60,  14,  23,  62,  74, 157, 179],
+      [  41, 107,  19,  41,  29,  75,  35], [ -72,  63,  20,  44, 130, 120,  43],
+    ],
+    [ // F131
+      [   4,  43,  46, 104, 217, 262, 237], [ -31,-133,  26,  86, 116,  77, 101],
+      [  23,-130,  33,  82,  67, 108, 128], [  69,  23,  23,  89,  14,  59,  95],
+      [  -6, 112,  37,  53,   2,  36,  84], [ -65,  17,  26,  93, 117,  95,  65],
+    ],
+    [ // F132
+      [   7,   9,  48,  44, 213, 153, 159], [   0, -59,  41,  34, 143, 139, 143],
+      [   4,-132,  46, 108,  29,  38,  46], [  68,  13,  30,  49,  21, 148, 163],
+      [   0,  82,  39,  36,  77, 175, 168], [ -61,  12,  31,  45, 188, 190, 148],
+    ],
+  ];
+  function paintWake(layer, frame) {
+    const {data, canvas:{width, height}} = layer;
+    const phase = Math.max(0, frame-123);
+    const key = Math.min(wake.length-2, Math.floor(phase));
+    const t = unit(phase-key);
+    data.fill(0);
+    for (let i = 3; i < data.length; i += 4) data[i] = 255;
+    const horizontal = new Float32Array(width);
+    wake[key].forEach((source, i) => {
+      const next = wake[key+1][i];
+      const [x,y,sx,sy,r,g,b] = source.map((v,k) => mix(v, next[k], t));
+      for (let col = 0; col < width; col++) horizontal[col] = bell((2*col+1-width-x)/sx);
+      for (let row = 0; row < height; row++) {
+        const dy = 2*row+1-height;
+        const strength = bell((dy-y)/sy) * unit((height-Math.abs(dy))/64);
+        if (strength < 0.001) continue;
+        for (let col = 0; col < width; col++) {
+          const p = (row*width+col)*4, light = horizontal[col]*strength;
+          data[p] += r*light;
+          data[p+1] += g*light;
+          data[p+2] += b*light;
+        }
+      }
+    });
+    // Roll off the brightest colors slightly where the lobes overlap.
+    for (let i = 0; i < data.length; i += 4) {
+      for (let c = i; c < i+3; c++) {
+        if (data[c] > 215) data[c] = 215 + 0.83*(data[c]-215);
+      }
+    }
+    layer.upload();
+  }
+
   function createRenderer(canvas) {
     const ctx = canvas.getContext('2d');
     const mark = layer(160,160), opening = layer(size,size), haze = layer(112,112);
+    const core = layer(224,420);
     mark.data.set(makeMark());
     mark.upload();
     const levels = focusLevels(mark.data);
@@ -195,22 +301,37 @@ const SparkFlight = (() => {
         ctx.globalCompositeOperation = 'screen';
         ctx.drawImage(haze.canvas, 742,316,448,448);
         ctx.drawImage(opening.canvas, 854,428.5);
-      } else {
+      } else if (frame < 129) {
         const {angle,y,radius,exposure} = pose(frame);
-        const n = Math.min(14, Math.max(1, Math.ceil(exposure)));
+        const falling = frame > 122;
+        const texture = falling ? opening : mark;
+        if (falling) {
+          soften(opening.data, levels, frame);
+          opening.upload();
+        }
+        const n = Math.min(20, Math.max(1, Math.ceil(exposure)));
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 1/n;
+        ctx.globalAlpha = (1-smooth((frame-126)/3))/n;
         ctx.translate(966 + 0.65*smooth((frame-101)/4), y+0.5);
         for (let i = 0; i < n; i++) {
           ctx.save();
           ctx.translate(0, exposure*((i+0.5)/n-0.5));
           ctx.rotate((angle+3*bell((frame-105)/2)*((i+0.5)/n-0.5))*Math.PI/180);
-          const half = radius*80/65;
-          ctx.drawImage(mark.canvas,-half,-half,2*half,2*half);
+          const half = radius*texture.canvas.width/130;
+          ctx.drawImage(texture.canvas,-half,-half,2*half,2*half);
           ctx.restore();
         }
       }
       ctx.restore();
+      if (frame > 122) {
+        paintWake(core, frame);
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = unit(frame-122)*unit(133-frame);
+        const sink = 72*smooth(frame-132);
+        ctx.drawImage(core.canvas, 742,pose(frame).y-420+sink,448,840);
+        ctx.restore();
+      }
     };
   }
   return {pose, createRenderer};

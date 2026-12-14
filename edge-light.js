@@ -1,4 +1,4 @@
-/* Limitless v42, F131–165. The light travels around the boundary on its own
+/* Limitless v42, F000–179. The light travels around the boundary on its own
    clock relative to the folds. Coordinates are in the 1920 × 1080 film plane. */
 const EdgeLight = (() => {
   'use strict';
@@ -150,14 +150,23 @@ const EdgeLight = (() => {
       // A dim blue-violet floor is present before impact and after the crest.
       const rest = smooth((frame - 142) / 15);
       const focus = smooth((frame - 133) / 10);
-      pool(53, 385 - 160*focus, 113 + rest*63, 18, 27, 50);
-      pool(1920, 264 - 35*focus, 122 + rest*116, 26, 17, 55);
-      pool(1040, 520 + rest*100, 82 + rest*84, 5 + rest*16, 5 + rest*16, 12 + rest*37);
+      const left = unit(frame/115), right = unit(frame/78), base = unit(frame/60);
+      const lift = 10*bell((frame-59)/13) * base * unit((110-frame)/20);
+      pool(53, 385 - 160*focus, 113 + rest*63, 18*left, 27*left, 50*left);
+      pool(1920, 264 - 35*focus, 122 + rest*116, 26*right, 17*right, 55*right);
+      pool(1040, 520 + rest*100, 82 + rest*84, 5*base + rest*16 + lift/2,
+        5*base + rest*16 + lift/2, 12*base + rest*37 + lift);
       const dusk = bell((frame-147) / 4);
       pool(1100, 680, 84, 8*dusk, 8*dusk, 17*dusk);
       const reflection = smooth((frame-133) / 3) * (1 - smooth((frame-138) / 8));
       pool(978, 441, 175, 8*reflection, 11*reflection, 19*reflection);
-      for (const keys of floor) pool(...sample(keys, frame).slice(1));
+      if (frame > 130) {
+        const gain = unit(frame-130);
+        for (const keys of floor) {
+          const [,x,sx,sy,r,g,b] = sample(keys, frame);
+          pool(x, sx, sy, r*gain, g*gain, b*gain);
+        }
+      }
       rise(frame);
       ctx.putImageData(image, 0, 0);
       target.save();

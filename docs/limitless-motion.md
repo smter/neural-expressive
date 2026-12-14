@@ -23,3 +23,9 @@ These notes are for the next revision of the design skill. The measurements belo
 Start with the state change, the moving element and the surface that receives the emphasis. Keep one visual center of attention. For a short transition, preserve the order of those events and remove the long hold first. Use the host's own silhouette and palette. The six-second study is a reference for motion review. Product timing should follow readiness and user input. Provide a settled state for reduced motion and keep the primary action available.
 
 When reviewing a new implementation, compare the event order at normal speed, then inspect the turn and contact at quarter speed. Scrub backwards and repeat a pose. A seek must reproduce the same pixels without depending on how many frames ran beforehand. Compare position, edge softness and texture separately. A close centroid match says little about the other two.
+
+## A failed pass worth keeping in mind
+
+In the first contact pass, fading the silhouette from F123 produced four round patches at F125–126. The center moved at about the right speed but the yellow tip and the concave edges disappeared early. Keeping a directional exposure of the rotating texture through F126, then reducing its contribution through F129, preserved the tips while the core formed. The small overlapping light sources fill in the remaining spill. Their centers, spreads and colors are fitted to this shot. They are tuning data, not a palette for other products.
+
+To diagnose a similar problem, pause one or two frames before the main flash. Check whether the original shape is still legible, which tip leads and whether a gap remains between the light and the surface. Then compare those same frames with the diffuse light hidden. If the shape vanishes early, fix its exposure and lifetime before increasing brightness.
