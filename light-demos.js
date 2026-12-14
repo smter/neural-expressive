@@ -50,11 +50,11 @@ const LightDemos = (() => {
     if (pct.textContent !== text) pct.textContent = text;
     if (host.classList.contains('is-ready') !== done) {
       host.classList.toggle('is-ready',done);
-      host.setAttribute('aria-label', done ? 'Itinerary ready. Replay progress' : 'Replay itinerary progress');
+      host.setAttribute('aria-label', done ? 'Itinerary ready. View itinerary' : 'View itinerary');
     }
   }
 
-  function mount(motion) {
+  function mount(motion, trip) {
     const items = new Map();
     let raf = 0;
     function schedule() {
@@ -72,7 +72,7 @@ const LightDemos = (() => {
           const {canvas,ctx} = item;
           ctx.clearRect(0,0,canvas.width,canvas.height);
           ctx.save(); ctx.translate(canvas.width/2,canvas.height/2);
-          cues[item.key][3](ctx,frame); ctx.restore();
+          cues[item.key][3](ctx,frame,trip); ctx.restore();
           if (item.key === 'dock') {
             // Reveal native controls as the shell opens, without rescaling text.
             const alpha = Math.min(1,Math.max(0,(frame-1416)/8));
@@ -137,6 +137,7 @@ const LightDemos = (() => {
           });
           continue;
         }
+        if (['packing','clock','create','plan','generating'].includes(key)) continue;
         host.addEventListener('click', () => {
           item.alternate = !item.alternate;
           reset(item); setPaused(group,false);
@@ -156,6 +157,10 @@ const LightDemos = (() => {
     }
     motion.addEventListener('change', refresh);
     document.addEventListener('visibilitychange', refresh);
+    return {refresh() {
+      for (const item of items.values()) item.painted = null;
+      schedule();
+    }};
   }
   return {mount,sample};
 })();

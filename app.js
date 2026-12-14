@@ -112,7 +112,7 @@
     return refresh;
   }
 
-  LightDemos.mount(motion);
+  const lights = LightDemos.mount(motion,Trip.state);
 
   // One clock drives the opening, its controls, and the reveal of the real form.
   const preview = document.getElementById("dot-preview");
@@ -429,6 +429,13 @@
       source: "Sample itinerary · Fairbanks, Alaska",
     },
   };
+  function tripReply(query) {
+    return Trip.answer(query) || (/flight|gmail|航班|机票/i.test(query) ? PRESET_REPLIES.flight
+      : /itinerary|plan|行程|规划|计划/i.test(query) ? PRESET_REPLIES.itinerary
+      : /alaska|阿拉斯加/i.test(query) ? PRESET_REPLIES.alaska
+      : {tag:"Local preview",text:"Try asking about Alaska, your flight, your packing list or your itinerary."});
+  }
+  const trip = Trip.mount(lights,tripReply);
   // The small composer keeps a real selection, IME and submit path of its own.
   const dockForm = document.getElementById("dock-form");
   const dockInput = dockForm.querySelector("input");
@@ -476,9 +483,7 @@
     cancelDictation();
     const query = dockInput.value.trim();
     dockAnswer.textContent = !query ? "Type a question or use + for an example." :
-      /flight|航班|机票/i.test(query) ? PRESET_REPLIES.flight.text :
-      /alaska|阿拉斯加/i.test(query) ? PRESET_REPLIES.alaska.text :
-      "Local preview. Try asking about Alaska or your flight.";
+      tripReply(query).text;
   });
   function hideResponse() {
     respCard.inert = true;
@@ -505,10 +510,7 @@
     status.textContent = "Thinking…";
     updatePrompt("send");
     Sound.chord([440, 587.33, 880]);
-    const data = /flight|gmail|航班|机票/i.test(q) ? PRESET_REPLIES.flight
-      : /itinerary|plan|行程|规划/i.test(q) ? PRESET_REPLIES.itinerary
-      : /alaska|阿拉斯加/i.test(q) ? PRESET_REPLIES.alaska
-      : {tag:"Local preview", text:"Your question stayed on this device. Try asking about Alaska, a flight or a three-day itinerary to see a sample answer."};
+    const data = tripReply(q);
     promptTimer = setTimeout(() => {
       if (document.activeElement === stop) promptInput.focus({preventScroll:true});
       promptTheater.dataset.state = "idle";
@@ -1000,7 +1002,7 @@
     if (!amcInput.value.trim()) return amcInput.focus();
     const matches = storyTopics.filter(([pattern]) => pattern.test(amcInput.value));
     const answer = document.createElement("div");
-    answer.textContent = matches[0]?.[3] || "No matching topic in this story. Try one of these examples.";
+    answer.textContent = Trip.answer(amcInput.value)?.text || matches[0]?.[3] || "No matching topic in this story. Try one of these examples.";
     amcStatus.replaceChildren(answer);
     for (const [, id, label] of matches.length ? matches : storyTopics.slice(0, 3)) {
       const link = document.createElement("a");

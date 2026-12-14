@@ -89,6 +89,13 @@
     </div>
   </header>
 
+  <dialog class="trip-sheet" id="trip-sheet" aria-labelledby="trip-title">
+    <form method="dialog"><button aria-label="Close" class="trip-close"><svg aria-hidden="true" fill="currentColor" height="24" viewBox="0 -960 960 960" width="24"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button></form>
+    <small>Fairbanks · On this page only</small>
+    <h2 id="trip-title" tabindex="-1"></h2>
+    <div class="trip-body"></div>
+    <div class="trip-feedback" role="status"></div>
+  </dialog>
   <main>
     <!-- =================================================================== -->
     <!-- ACT I: OPENING SIZZLE — LUMINOUS PROMPT BAR & SPECTRAL HORIZON      -->
@@ -174,10 +181,10 @@
         <div class="light-story" id="light-in-motion">
           <div class="story-intro">
             <h3>From a question to a plan</h3>
-            <p>As you type, tiny diamonds gather around the words. Send the question and that light draws in, circling the work in progress.</p>
+            <p>As you type, tiny diamonds gather around the words. Tap the phone to ask a question, or choose Generating to build a short itinerary.</p>
           </div>
           <div class="light-scene light-questions" role="group" aria-label="Prompts in motion">
-            <button class="light-generating" type="button" aria-label="Replay Generating" data-light="generating">
+            <button class="light-generating" type="button" aria-label="Plan a trip" data-light="generating">
               <canvas width="720" height="360" aria-hidden="true"></canvas>
             </button>
             <button class="light-phone" type="button" aria-label="Replay the mobile prompt and keyboard" data-light="phone">
@@ -187,16 +194,16 @@
 
           <div class="story-intro">
             <h3>Light takes the shape of its home</h3>
-            <p>The glow curls around Create, gathers beneath the hands of a clock, then spreads across the bottom of a packing list. The space above stays clear for reading.</p>
+            <p>The glow curls around Create, gathers beneath the hands of a clock, then spreads across the bottom of a packing list. Tap each one to edit your trip, set a time or check off an item.</p>
           </div>
           <div class="light-scene light-scales" role="group" aria-label="One light across different shapes">
-            <button class="light-create" type="button" aria-label="Replay the light on Create" data-light="create">
+            <button class="light-create" type="button" aria-label="Edit trip activities" data-light="create">
               <canvas width="600" height="420" aria-hidden="true"></canvas>
             </button>
-            <button class="light-clock" type="button" aria-label="Replay the voice signal on the watch face" data-light="clock">
+            <button class="light-clock" type="button" aria-label="Set departure time" data-light="clock">
               <canvas width="620" height="620" aria-hidden="true"></canvas>
             </button>
-            <button class="light-packing" type="button" aria-label="Replay the packing list" data-light="packing">
+            <button class="light-packing" type="button" aria-label="Edit packing list" data-light="packing">
               <canvas width="700" height="936" aria-hidden="true"></canvas>
             </button>
           </div>
@@ -244,13 +251,13 @@
 
           <div class="story-intro" id="itinerary">
             <h3>A little progress, at a glance</h3>
-            <p>A suggestion slides into view on the watch. On the phone, a soft square turns as the itinerary comes together. The percentage tells you how far along it is.</p>
+            <p>A suggestion slides into view on the watch. On the phone, a soft square turns as the itinerary comes together. Add the flight, then open the itinerary to see your changes.</p>
           </div>
           <div class="light-scene light-alerts" role="group" aria-label="Trip planning across screens">
             <button class="light-watch" type="button" aria-label="Replay a flight suggestion on the watch" data-light="watch">
               <canvas width="740" height="740" aria-hidden="true"></canvas>
             </button>
-            <button class="light-plan" type="button" aria-label="Replay itinerary progress" data-light="plan">
+            <button class="light-plan" type="button" aria-label="View itinerary" data-light="plan">
               <span class="plan-working">Crafting your<br>itinerary…</span>
               <span class="plan-ready">Itinerary<br>ready</span>
               <span class="plan-pct">14% complete</span>
@@ -849,6 +856,7 @@
   <script src="skills/google-ai-era-design/assets/interaction.js"></script>
   <script src="skills/google-ai-era-design/assets/surfaces.js"></script>
   <script src="light-demos.js"></script>
+  <script src="trip.js"></script>
   <script src="skills/google-ai-era-design/assets/studies/score.js"></script>
   <script src="skills/google-ai-era-design/assets/studies/scenes.js"></script>
   <script src="dot-surface.js"></script>

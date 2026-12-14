@@ -312,7 +312,7 @@ const Surfaces = (() => {
       signal:smooth(f,1154,1166),
     };
   }
-  function clock(c, f) {
+  function clock(c, f, trip) {
     const {zoom, x, energy, signal} = clockPose(f);
     c.save(); c.scale(zoom, zoom);
     const face = panel(c,0,0,480,480,240,'#15151b');
@@ -330,7 +330,15 @@ const Surfaces = (() => {
       } else panel(c,0,-228,3,13,1.5,'#292932');
       c.restore();
     }
-    for (const [dx,dy] of [[-114,-71],[151,-88]]) {
+    let hands = [[-114,-71],[151,-88]];
+    if (trip?.departure) {
+      const [h,m] = trip.departure.split(':').map(Number);
+      hands = [(h+m/60)/12,m/60].map((turn,i) => {
+        const length = i ? 175 : 134;
+        return [length*Math.sin(turn*tau),-length*Math.cos(turn*tau)];
+      });
+    }
+    for (const [dx,dy] of hands) {
       line(c,[[0,0],[dx,dy]],21,'#e6e6ec');
       line(c,[[dx*.25,dy*.25],[dx,dy]],8.5,'#14141b');
     }
@@ -362,7 +370,7 @@ const Surfaces = (() => {
     };
   }
   const supplies = ['Base Layers','Hiking Boots','Camera','Water Bottle','Snacks','Eye Protection','Sleeping Bag','Batteries'];
-  function packing(c, f) {
+  function packing(c, f, trip) {
     const {zoom, x, spread, rows} = packingPose(f);
     c.save(); c.scale(zoom,zoom);
     const card = panel(c,0,0,564,786,78,'#16161c');
@@ -387,6 +395,10 @@ const Surfaces = (() => {
       const y = -121+i*62;
       c.save(); c.globalAlpha *= rows[i];
       c.beginPath(); c.arc(-217,y,13,0,tau); c.strokeStyle = fg; c.lineWidth = 2; c.stroke();
+      if (trip?.items[i].packed) {
+        line(c,[[-224,y],[-218,y+6],[-208,y-6]],3,'#95ffe4');
+        c.globalAlpha *= .52;
+      }
       label(c,name,-182,y+1,32,fg,'left');
       if (i === 0 || i === 2) MaterialGlyphs.draw(c,'star',214,y+1,45,fg);
       c.restore();
@@ -716,5 +728,5 @@ const Surfaces = (() => {
     c.restore();
   }
 
-  return {generating, plan, planPose, watch, watchPose, task, taskPose, micPose, dock, dockPose, pulse, pulsePose, focus, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
+  return {supplies, generating, plan, planPose, watch, watchPose, task, taskPose, micPose, dock, dockPose, pulse, pulsePose, focus, packing, packingPose, clock, clockPose, create, createPose, phone, phonePose, generationPose};
 })();
