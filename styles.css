@@ -1600,6 +1600,7 @@ html.opening { scroll-behavior: auto; overflow-anchor: none; }
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.proto-footer nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .proto-footer a { color: #fff; }
 
 /* Responsive Refinements */

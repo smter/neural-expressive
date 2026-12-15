@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#05060b" />
+    <meta name="color-scheme" content="dark" />
+    <title>声屿 · 环境音混音器</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute; width: 0; height: 0; overflow: hidden"
+      aria-hidden="true"
+    >
+      <defs id="defs">
+        <linearGradient id="aqua" x2=".85" y2="1">
+          <stop stop-color="#b1ffea" />
+          <stop offset=".47" stop-color="#42ddda" />
+          <stop offset="1" stop-color="#277fff" />
+        </linearGradient>
+        <linearGradient id="indigo" x1=".2" x2=".6" y2="1">
+          <stop stop-color="#c7a9ff" />
+          <stop offset=".47" stop-color="#94a2ff" />
+          <stop offset="1" stop-color="#446dff" />
+        </linearGradient>
+        <linearGradient id="rose" x1=".5" x2=".85" y2="1">
+          <stop stop-color="#ffdb95" />
+          <stop offset=".45" stop-color="#ff9fa3" />
+          <stop offset="1" stop-color="#b981ff" />
+        </linearGradient>
+        <linearGradient id="prism" x1=".2" y1=".9" x2=".8" y2="0">
+          <stop stop-color="#74eeea" />
+          <stop offset=".4" stop-color="#82acff" />
+          <stop offset=".73" stop-color="#da94ff" />
+          <stop offset="1" stop-color="#ffb991" />
+        </linearGradient>
+        <symbol id="mark" viewBox="0 0 46 42">
+          <g transform="rotate(20 23 21)">
+            <rect x="3" y="16" width="12.5" height="21" rx="6.25" fill="url(#aqua)" />
+            <rect x="13" y="3" width="12.5" height="36" rx="6.25" fill="url(#indigo)" />
+            <path
+              d="M13 17.3a6.24 6.24 0 0 1 2.5 5v8.45a6.24 6.24 0 0 1-2.3 4.85 6 6 0 0 1-.2-2.85Z"
+              fill="#92d9ff"
+            />
+            <rect x="23" y="7" width="12.5" height="27" rx="6.25" fill="url(#rose)" />
+            <path
+              d="M25.5 8.25V28c0 1.9-.53 2.74-.94 3.87A6.16 6.16 0 0 1 23 27.75v-14.5a6.24 6.24 0 0 1 2.5-5Z"
+              fill="#edb7fc"
+            />
+            <circle cx="38.2" cy="20" r="5.45" fill="#ffbf95" />
+            <path d="M35.5 15.26v9.48a5.45 5.45 0 0 1 0-9.48" fill="#ffe08d" />
+          </g>
+        </symbol>
+        <symbol id="spark" viewBox="0 0 24 24">
+          <path
+            fill="url(#prism)"
+            d="M10.3 2.6Q11.6 11.1 20 12.5Q11.8 13.9 10.3 22.4Q8.9 14 0.4 12.5Q8.9 11 10.3 2.6M19 .25Q19.7 4 23.5 4.7Q19.7 5.3 19 9.25Q18.3 5.3 14.5 4.7Q18.3 4 19 .25"
+          />
+        </symbol>
+        <symbol id="headphones" viewBox="0 0 24 24">
+          <path d="M3 16v-4a9 9 0 0 1 18 0v4" />
+          <rect x="3" y="12" width="4.7" height="8.8" rx="2" />
+          <rect x="16.3" y="12" width="4.7" height="8.8" rx="2" />
+        </symbol>
+        <symbol id="heart" viewBox="0 0 24 24">
+          <path
+            d="M12 21C8 17.75 2.1 13.5 2.1 8.27A5.31 5.31 0 0 1 12 5.58a5.31 5.31 0 0 1 9.9 2.69C21.9 13.5 16 17.75 12 21Z"
+          />
+        </symbol>
+        <symbol id="book" viewBox="0 0 24 24">
+          <path d="M4.5 5.2A2.7 2.7 0 0 1 7.2 2.5h9.6a2.7 2.7 0 0 1 2.7 2.7V21L12 16.6 4.5 21Z" />
+          <path d="M9.2 7.5h5.6" />
+        </symbol>
+        <symbol id="moon" viewBox="0 0 24 24">
+          <path d="M20.9 14.7A9.5 9.5 0 1 1 9.3 3.1 8.4 8.4 0 0 0 20.9 14.7Z" />
+          <path
+            d="M17 1Q17.5 5.45 22 6Q17.5 6.55 17 11Q16.45 6.6 12 6Q16.45 5.45 17 1"
+            stroke-width=".65"
+            fill="currentColor"
+          />
+        </symbol>
+        <symbol id="prevIcon" viewBox="0 0 24 24">
+          <path
+            d="M5 4v16M19.8 5.45Q19.8 3 17.8 4.26L7.6 10.7Q5.6 12 7.6 13.3L17.8 19.74Q19.8 21 19.8 18.55Z"
+            stroke-width="2"
+            fill="currentColor"
+          />
+        </symbol>
+        <symbol id="triangle" viewBox="0 0 24 24">
+          <path
+            d="M5.9 4.72c0-2 1.58-2.99 3.36-1.9l11.38 7.15c1.75 1.1 1.75 2.96 0 4.06L9.26 21.18c-1.78 1.09-3.36.1-3.36-1.9z"
+            stroke="none"
+            fill="currentColor"
+          />
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24">
+          <g stroke="none" fill="currentColor">
+            <rect x="4.7" y="3.5" width="5.1" height="17" rx="1.8" />
+            <rect x="14.2" y="3.5" width="5.1" height="17" rx="1.8" />
+          </g>
+        </symbol>
+        <symbol id="adjust" viewBox="0 0 24 24">
+          <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+          <circle cx="8.5" cy="7" r="2.35" />
+          <circle cx="15.5" cy="17" r="2.35" />
+        </symbol>
+        <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" /></symbol>
+        <symbol id="diag" viewBox="0 0 24 24"><path d="M5 18 18 5H7m11 0v11" /></symbol>
+        <symbol id="cross" viewBox="0 0 24 24"><path d="M5.5 5.5 18.5 18.5m0-13L5.5 18.5" /></symbol>
+        <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5.5 5.5L20 6" /></symbol>
+      </defs>
+    </svg>
+    <main class="stage">
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div class="layout">
+        <header class="intro">
+          <div class="brand">
+            <svg class="logo" aria-hidden="true"><use href="#mark" /></svg>
+            声屿
+            <span class="category">环境音混音器</span>
+          </div>
+          <h1>写下风景，<span>听见远方。</span></h1>
+          <p class="description">
+            描述你想听的场景，自由调节每一层声音。
+            <br />
+            为专注、放松和入睡，留一片自己的宁静。
+          </p>
+          <p class="listen">
+            <svg class="ic" aria-hidden="true"><use href="#headphones" /></svg>
+            戴上耳机，听见更多细节
+          </p>
+        </header>
+        <section class="phone" aria-label="声屿环境音混音器">
+          <div class="keys" aria-hidden="true">
+            <b></b>
+            <b></b>
+            <b></b>
+            <b></b>
+          </div>
+          <div class="metal"></div>
+          <i class="ear"></i>
+          <div class="glass">
+            <div class="screen">
+              <div id="status" aria-hidden="true">
+                <span>9:41</span>
+                <b class="island"></b>
+                <svg class="signals" viewBox="0 0 75 14" fill="white">
+                  <rect x="0" y="8" width="3.2" height="4.5" rx=".9" />
+                  <rect x="4.8" y="5.8" width="3.2" height="6.7" rx=".9" />
+                  <rect x="9.6" y="3.5" width="3.2" height="9" rx=".9" />
+                  <rect x="14.4" y="1.2" width="3.2" height="11.3" rx=".9" />
+                  <path
+                    d="M23.1 4.4a12.1 12.1 0 0 1 17.4 0l-1.93 2a9.55 9.55 0 0 0-13.54 0ZM26.3 7.6a7.76 7.76 0 0 1 11 0l-1.9 2a5.23 5.23 0 0 0-7.2 0ZM29.42 10.8a3.4 3.4 0 0 1 4.76 0l-2.38 2.48Z"
+                  />
+                  <rect
+                    x="46.5"
+                    y="1"
+                    width="24.2"
+                    height="12"
+                    rx="3.6"
+                    opacity=".6"
+                    stroke="white"
+                    fill="none"
+                  />
+                  <rect x="48.2" y="2.7" width="20.8" height="8.6" rx="2" />
+                  <path d="M72.5 5q3 2 0 4Z" opacity=".7" />
+                </svg>
+              </div>
+              <div id="app">
+                <div class="view" aria-hidden="true">
+                  <img id="art" alt="" draggable="false" />
+                  <div id="haze"></div>
+                </div>
+                <div class="topbar">
+                  <div class="brand">
+                    <svg class="logo" aria-hidden="true"><use href="#mark" /></svg>
+                    声屿
+                  </div>
+                  <button type="button" class="library" id="library" aria-label="打开收藏夹">
+                    <svg class="ic"><use href="#book" /></svg>
+                    收藏夹
+                  </button>
+                </div>
+                <div id="playIssue" role="status"></div>
+                <div class="now"><h2 id="title" aria-live="polite">极光湖畔</h2></div>
+                <div class="transport">
+                  <button id="like" aria-label="收藏声景" aria-pressed="false">
+                    <svg class="ic"><use href="#heart" /></svg>
+                  </button>
+                  <button class="skip" id="prev" aria-label="上一个声景">
+                    <svg class="ic"><use href="#prevIcon" /></svg>
+                  </button>
+                  <button id="play" aria-label="播放" aria-pressed="false">
+                    <svg class="ic"><use href="#triangle" /></svg>
+                  </button>
+                  <button class="skip" id="next" aria-label="下一个声景">
+                    <svg class="ic" style="transform: rotate(180deg)"><use href="#prevIcon" /></svg>
+                  </button>
+                  <button id="sleep" aria-label="睡眠定时" aria-pressed="false">
+                    <svg class="ic"><use href="#moon" /></svg>
+                    <span id="leftTime"></span>
+                  </button>
+                </div>
+                <div class="mixer">
+                  <div class="mixhead">
+                    <h2>混音台</h2>
+                    <canvas id="wave" aria-hidden="true"></canvas>
+                    <button id="manage">
+                      <svg class="ic"><use href="#adjust" /></svg>
+                      编辑声部
+                    </button>
+                  </div>
+                  <div id="layers" class="layers"></div>
+                </div>
+              </div>
+              <div class="shade" id="shade" hidden></div>
+              <canvas id="transfer" aria-hidden="true" hidden></canvas>
+              <section
+                class="sheet"
+                id="sheet"
+                hidden
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="sheetTitle"
+              ></section>
+              <section id="ideas" hidden aria-labelledby="ideasTitle">
+                <canvas id="fabric" aria-hidden="true"></canvas>
+                <div class="sheethead">
+                  <h2 id="ideasTitle">想听什么？</h2>
+                  <button id="closeIdeas" aria-label="收起场景输入">
+                    <svg class="ic"><use href="#cross" /></svg>
+                  </button>
+                </div>
+                <p class="help">
+                  按关键词在本地匹配声音，最多混合四个声部。试试下面的场景，或写下自己的想法。
+                </p>
+                <div id="examples"></div>
+                <p id="tip" role="status" hidden></p>
+              </section>
+              <form id="composer" autocomplete="off">
+                <canvas id="glow" aria-hidden="true"></canvas>
+                <div class="rim-body">
+                  <svg class="symbol" aria-hidden="true"><use href="#spark" /></svg>
+                  <input
+                    id="wish"
+                    maxlength="36"
+                    aria-label="描述你想听的场景"
+                    placeholder="描述你想听的场景…"
+                    enterkeyhint="send"
+                    spellcheck="false"
+                    autocomplete="off"
+                    aria-controls="ideas"
+                  />
+                  <button type="submit" aria-label="创建声景" class="send">
+                    <svg class="ic"><use href="#up" /></svg>
+                  </button>
+                </div>
+                <div class="busy-state" hidden>
+                  <span>
+                    <svg><use href="#spark" /></svg>
+                    正在调配声景…
+                  </span>
+                  <button type="button" id="abort">取消</button>
+                </div>
+              </form>
+              <div class="notice">本地匹配与合成 · 无需联网</div>
+              <div class="home" aria-hidden="true"></div>
+              <div id="toast" hidden role="status"></div>
+              <div id="live" class="sr" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script src="../../skills/google-ai-era-design/assets/energy.js"></script>
+    <script src="../../skills/google-ai-era-design/assets/prompt-motion.js"></script>
+    <script src="../../skills/google-ai-era-design/assets/ambient-field.js"></script>
+    <script src="scenes.js"></script>
+    <script src="audio.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>

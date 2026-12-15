@@ -1,5 +1,14 @@
 const el = id => document.getElementById(id);
-let zh = navigator.language.startsWith('zh'), active = 0;
+// Only the single-file edition carries the boards and both players inline.
+const data = el('guide-data');
+const bundle = data && JSON.parse(data.textContent);
+const playerURLs = {};
+function playerURL(name) {
+  if (!bundle) return `../${name}/index.html`;
+  // Reuse one URL per player for the document lifetime. Both read #F from the URL.
+  return playerURLs[name] ??= URL.createObjectURL(new Blob([bundle.players[name]], {type:'text/html;charset=utf-8'}));
+}
+let zh = bundle ? true : navigator.language.startsWith('zh'), active = 0;
 const tr = (en,cn) => zh ? cn : en;
 function button(label,action) {
   const b = document.createElement('button');
@@ -13,7 +22,7 @@ function view(frame) {
   if(!frame) return;
   const player=document.createElement('iframe');
   player.title=el('subject').textContent;
-  player.src=`../${opening?'opening':'studies'}/index.html#F${frame}`;
+  player.src=playerURL(opening?'opening':'studies')+'#F'+frame;
   stage.append(player);
 }
 function jump(i) {
@@ -48,7 +57,8 @@ function render() {
   el('anatomy').hidden=id!=='20-icon-anatomy';
   if(id==='20-icon-anatomy') IconStudy.show(el,tr);
   el('subject').textContent=tr(h,z); el('note').textContent=tr(note,explanation);
-  el('board').src='../'+id+'.png';el('board').alt=tr(h,z);
+  el('board').src=bundle ? bundle.images[id] : '../'+id+'.png';
+  el('board').alt=tr(h,z);
   el('options').replaceChildren(...[0,...cues].map(f=>{
     const b=button(f?'F'+f:tr('Overview','状态对照'),()=>view(f));b.dataset.frame=f;return b;
   }));
