@@ -19,7 +19,7 @@ Open one or two relevant boards at native size. Pick a specific behavior to tran
 
 ## Transfer the idea to another product
 
-[18 · Sound mixer](../assets/18-soundscape.png) follows a new subject from prompt to saved mix. Match the meaning of the light at each stage and track the 30% rain level. [What to check when the library opens](design-principles.md#another-product-from-a-sentence-to-a-saved-mix).
+[Watch the background travel](../assets/guide/index.html#18-soundscape). [18 · Sound mixer](../assets/18-soundscape.png) follows a new subject from prompt to saved mix. Match the meaning of the light at each stage and track the 30% rain level. [What to check when the library opens](design-principles.md#another-product-from-a-sentence-to-a-saved-mix).
 
 ## Inspect one design choice
 

@@ -23,7 +23,7 @@ The star slows at the top and falls on the same axis as the phone. F891 shows a 
 1. Start with a staggered lattice. At reference scale try 30 px horizontally, 16 px between rows, odd rows offset 15 px. Scale the pitch with the composition and set a minimum so points survive downsampling.
 2. Draw a concave four-point sparkle with quadratic curves. Broad peaks span about 23 px. Keep the surface black between marks. Displace rows and columns continuously and vary both size and alpha with depth. Leave troughs empty. A noisy stamp, a circular cursor ripple or an evenly bright diamond pattern loses the folds.
 3. Animate the folds and hue on separate controls. Move the warm upper band toward plum and the lower band toward indigo. Let the shape remain visible at normal brightness. Under text, apply local attenuation or an opaque backing instead of flattening the entire field.
-4. Batch marks into depth bands. Clear before each draw, size the backing store for device scale, draw in CSS coordinates and repaint after resizing. Stop when the pose settles. `field` takes width, height, drift in radians, hue fraction and optional horizontal pitch. The phase and colors are approximations.
+4. Batch marks into depth bands. Clear before each draw, size the backing store for device scale, draw in CSS coordinates and repaint after resizing. Stop a one-shot cue when its pose settles. Keep an ambient layer on its own clock. `field` takes width, height, drift in radians, hue fraction and optional horizontal pitch. The phase and colors are approximations.
 
 ```js
 function paintField(ctx, width, height, progress) {
@@ -33,6 +33,14 @@ function paintField(ctx, width, height, progress) {
   Energy.field(ctx, width, height, t * 0.58, t);
 }
 ```
+
+### Ambient folds
+
+Try the [live sound mixer study](../assets/guide/index.html#18-soundscape). Watch one dark opening between two crests. The highlight travels through the grid while the surface underneath bends more slowly. The darkest regions stay near the words. In portrait, move the crests to the exposed shoulders of the phone. Check the actual margins with the device in place.
+
+Load [energy.js](../assets/energy.js), then [ambient-field.js](../assets/ambient-field.js). Call `const paint = AmbientField.create()` once per surface. Clear the canvas, then call `paint(ctx, width, height, visibleSeconds)` in CSS coordinates. The fourth argument is time in seconds. The optional fifth argument selects the portrait arrangement. The 36-second cycle is a product choice. Compare several poses, including the last frame against the first. Size and brightness should rise and fall with depth.
+
+Use elapsed visible time. Pause offscreen and in hidden tabs. Hold one pose with reduced motion. Keep the same phase through play, pause, cancellation and resize. In a small input layer, add a gentler drift to `Energy.field` after sampling the edit response. Stop drawing that layer when the input closes. Keep waveforms tied to actual audio and loading cues tied to pending work.
 
 In the typing shot the trailing letters take on the local rose or violet hue. Keep the earlier words a readable neutral. In a live field, position the gradient against the insertion point and update it on horizontal scroll. Respect selection, composition and forced colors. The microphone and three uneven bars remain distinct at F938 and F985. Give each its own target and an accessible name that describes what the product actually does.
 

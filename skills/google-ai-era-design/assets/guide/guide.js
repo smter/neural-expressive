@@ -41,6 +41,7 @@ function render() {
   }));
   centerTopic();
   if (keepFocus) el('topics').children[active].focus({preventScroll:true});
+  showField(id==='18-soundscape');
   el('subject').textContent=tr(h,z); el('note').textContent=tr(note,explanation);
   el('board').src='../'+id+'.png';el('board').alt=tr(h,z);
   el('options').replaceChildren(...[0,...cues].map(f=>{
@@ -50,6 +51,43 @@ function render() {
   el('source').textContent=(cues.length ? (id==='11-opening'?'Limitless v42 · 30 fps':'Sizzle v32 · 60 fps') : tr('Product experiment','产品设计实验'))+'　'+tr('Independent code studies and prototype captures. No original footage is included.','图中为代码绘制和原型截图，未包含原片。');
   view(0);
 }
+// A running sample for the sound mixer. Keep its clock independent of film seeks.
+const showField = (() => {
+  const box=el('ambient'), canvas=el('folds'), ctx=canvas.getContext('2d');
+  const paint=AmbientField.create(), motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let paused=motion.matches, visible=true, raf=0, seconds=0, last=null;
+  function draw() {
+    const w=canvas.clientWidth, h=canvas.clientHeight, ratio=Math.min(2,devicePixelRatio || 1);
+    if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)) {
+      canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+    }
+    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+    // Crop a desktop landscape around its moving folds, even in a narrow guide.
+    ctx.translate(0,-.35*h);
+    paint(ctx,w,h*1.42,seconds,false);
+  }
+  function tick(t) {
+    if(last===null)last=t;
+    if(t-last>=32){seconds+=Math.min(t-last,80)/1000;last=t;draw()}
+    raf=requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(raf);last=null;
+    if(box.hidden||document.hidden||!visible)return;
+    el('toggle').textContent=paused?tr('Play','播放'):tr('Pause','暂停');
+    draw();if(!paused)raf=requestAnimationFrame(tick);
+  }
+  el('toggle').onclick=()=>{paused=!paused;sync()};
+  motion.addEventListener('change',()=>{paused=motion.matches;sync()});
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('resize',sync);
+  if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(box);
+  return enabled=>{
+    box.hidden=!enabled||!ctx||typeof Path2D==='undefined';
+    el('caption').textContent=tr('Ambient folds · 36 s','菱形光场 · 36 秒');
+    sync();
+  };
+})();
 el('language').onclick=()=>{zh=!zh;render();};
 el('previous').onclick=()=>jump((active+boards.length-1)%boards.length);
 el('next').onclick=()=>jump((active+1)%boards.length);

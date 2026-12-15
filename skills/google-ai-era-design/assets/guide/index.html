@@ -17,10 +17,16 @@
       <div class="row"><span id="number"></span><button id="previous" type="button"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button><button id="next" type="button"><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button></div>
       <section aria-live="polite"><h2 id="subject"></h2><p id="note"></p></section>
       <div id="options"></div>
+      <section id="ambient" hidden>
+        <canvas id="folds" aria-hidden="true"></canvas>
+        <div><span id="caption"></span><button id="toggle" type="button"></button></div>
+      </section>
       <figure><img id="board" alt=""><div id="study" hidden></div></figure>
       <footer id="source"></footer>
     </article>
   </main>
+  <script src="../energy.js"></script>
+  <script src="../ambient-field.js"></script>
   <script src="boards.js"></script>
   <script src="guide.js"></script>
 </body>
