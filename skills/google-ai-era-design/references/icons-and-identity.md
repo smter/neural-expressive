@@ -4,7 +4,7 @@
 
 Draw a base path at the smallest intended size. Remove all color and check the opening, counter, weight, corner radius and distinctive detail. If two actions are indistinguishable, change their silhouettes or labels first. Keep a dominant hue for related tools and assign a second color locally where layers meet. Reserve multi-hue fields for marks that need that range. In a new application preserve its own approved assets and brand relationships.
 
-![One selected mark next to the icon chooser](../assets/08-icons-bento.png)
+![Seventeen marks in color and grayscale with enlarged details](../assets/08-icons-bento.png)
 
 The [17 drawings](../assets/marks.js) share a 100-unit optical box. Compare each large mark with the same geometry at badge scale. The demo gives each selected icon 1.4 seconds during automatic playback. The film has 22 cuts with a much shorter hold at the end. A grayscale filter preserves luminance variation. Use a separate flat mask when testing counters and gaps. Include accessible names and focus states on every control.
 
@@ -24,7 +24,7 @@ The initial Cloud holds 15 frames. Gmail, Maps, Drive, Gemini, Docs, Home, Calen
 
 Start close enough to see the arc and crossbar as color surfaces. Cut to the whole glyph and hold its center. Follow [color and optics](color-and-optics.md) for the closure. At the end, reverse the scale direction. The G contracts by roughly 11% while color returns inside the path. Stop on the mark. The film cuts to black at F2940. The demo keeps the final mark available for interaction, with a small optional pointer-driven hue offset that resets on exit.
 
-![Resting mark in the interactive demo](../assets/10-fluid-gradient-g.png)
+![The settling mark and the two-scale smile](../assets/10-fluid-gradient-g.png)
 
 ## Type and optical guides
 

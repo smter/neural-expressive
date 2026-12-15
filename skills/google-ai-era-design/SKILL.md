@@ -18,6 +18,8 @@ For a page that tells a story, follow one subject through a change in intent. St
 
 ## Load only what the task needs
 
+Choose a board from the [visual index](references/visual-index.md) and inspect it before styling the control.
+
 | Need | Read | Frames to inspect |
 | --- | --- | --- |
 | Adapting a component to real actions, looping, stopping, renderer choice | [Motion in products](references/motion-in-products.md) | Generating, phone, clock, list, mic, watch and itinerary, F763–1667 |
@@ -27,7 +29,7 @@ For a page that tells a story, follow one subject through a change in intent. St
 | Ramps, contact colors, orbit, elastic geometry or defocus | [Color and optics](references/color-and-optics.md) | 389–430, 1284–1350 |
 | Tool family, silhouettes, two-scale smile, typography, finale | [Icons and identity](references/icons-and-identity.md) | 262–383, 2525–3000 |
 
-Open [the offline player](assets/studies/index.html) directly in a browser to inspect a mechanism. Append `#F938` or enter a frame number. Its 133 cues describe one film edit. Illustrations are procedural interpretations. If an authorized local copy of the film is available, select it for comparison and pause on the same frame. Keep source footage local. Do not cite the player as proof of what the source shows.
+Open [the offline player](assets/studies/index.html) directly in a browser to inspect a mechanism. Append `#F938` or enter a frame number. Its 136 cues describe one film edit. Illustrations are procedural interpretations. If an authorized local copy of the film is available, select it for comparison and pause on the same frame. Keep source footage local. Do not cite the player as proof of what the source shows.
 
 ## Implement in a new project
 

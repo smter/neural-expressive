@@ -4,7 +4,7 @@
 
 ![Dark control constellation](../assets/05-constellation.png)
 
-Carry a circle from the orbit through the green, red, blue and yellow groups. In the grid, delay the corner-radius change across neighboring cells. At F643 switch to a dark field. A star, a mic and a generating control each take the central highlight in turn. These are separate objects. Let the generating fill drain to an edge with a moving lead after F775. Keep the rest of the controls quiet and readable.
+Carry a circle from the orbit through the green, red, blue and yellow groups. In the grid, delay the corner-radius change across neighboring cells. At F643 switch to a dark field. A star, a mic and a generating control each take the central highlight in turn. These are separate objects. Carry the blue fill through F782, contract the moving crest around F786 and let a narrower rim take over as the body darkens. The badge change has its own timing. Keep the rest of the controls quiet and readable.
 
 For actual tools, map the sequence to focus, recording and processing. Keep hit targets stationary. Give hover and keyboard focus equivalent visibility. Use an explicit active ID. On narrow screens reflow the controls and derive the pulse origin from current bounds. A manual control for intensity needs arrow keys, Home, End and an exposed value matching the drawn position.
 
@@ -16,7 +16,7 @@ From F1119 the button, round watch, list and map share a blue lower rim. Draw a 
 
 ## Composer and subject continuity · F1668–2046
 
-![A selection on the aurora illustration](../assets/04-products-bento.png)
+![Three selections with results and the follow-up view](../assets/04-products-bento.png)
 
 Keep the Search text still as attention moves to AI Mode. Compare the opening in the lens and the large spark on its upper right. Let the colored reflection fade before it completes the circumference. Expand a pill into a composer, focus the input and return focus to the opener on collapse. Reserve space for the close and submit actions. The voice sequence follows [energy and cadence](energy-and-cadence.md).
 
@@ -28,7 +28,7 @@ The aurora travels from a tilted image through a post into selection, results an
 
 ## Optional Borealis experiment
 
-![Borealis demo](../assets/03-borealis-dome.png)
+![Horizon, crescent and dome in the demo](../assets/03-borealis-dome.png)
 
 The shader extends the conversational metaphor. It is independent of the edited aurora scene. Use only if the product needs a larger atmospheric surface. Drive the effect with one mode and one time uniform. The fragment body below expects `vUv`, `uRes`, `uMouse`, `uMode` and `uTime` in a WebGL 1 style shader. Assign a precision and declare the uniforms in the host. Use increasing `smoothstep` edges, a signed distance for the inside and a small static dither for shallow ramps.
 

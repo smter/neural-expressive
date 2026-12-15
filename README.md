@@ -13,7 +13,7 @@ An independent design skill and six-act prototype studying [Google in the AI Era
 - Choose **Impact** to loop the isolated field and its lights over F131–179. The left fold moves outward first while the right shoulder rises almost vertically. **Diamond** switches the small, inward-curving marks from *Sizzle* v32 (F938–985) to circles on the same v42 trajectories. Turn **Edges** and **Glow** off to see the field alone. **Lighting** controls the relative brightness and size of the marks.
 - Drag the slider or press ← and → to pause and step. **F138** recalls the reference pose at 4.600 s. Switch ranges while paused at F131–132 to compare the field with and without the falling light. During playback a range change starts its loop from the beginning. Reduced motion starts paused at F138. Escape or the close button returns to the demo.
 - To inspect the afterglow, leave **Glow** on and turn off **Edges**. A cyan arc appears at F134, flashes nearly white at F136–137 and settles near the center. From F150, watch the fine pattern along its lower rim. It keeps moving through F179 after the wider field fades.
-- Open [Motion studies](skills/google-ai-era-design/assets/studies/index.html) for the offline film comparison. Choose any of 16 chapters and 133 cues. Type a frame, use ← →, or loop at ¼×, ½× or 1×. The study opens on F938. The canvas is a procedural reconstruction. It does not require the film.
+- Open [Motion studies](skills/google-ai-era-design/assets/studies/index.html) for the offline film comparison. Choose any of 16 chapters and 136 cues. Type a frame, use ← →, or loop at ¼×, ½× or 1×. The study opens on F938. The canvas is a procedural reconstruction. It does not require the film.
 - For side-by-side review, choose **Compare local film** and select the full v32 MP4, 1920 × 1080, 60 fps, frames 0–3000. This uses a local object URL. Pause after a seek to let the decoder catch up. Seeking uses the midpoint of the requested frame and depends on the browser and encode. The repository contains no source footage.
 
 No package installation, bundling or development server is required to open either page. Use a recent browser with Canvas 2D, `Path2D`, `roundRect` and conic gradients. Borealis falls back to CSS and the dot study has a Canvas 2D renderer.
@@ -54,7 +54,17 @@ For a branch under review, copy or link the entire `skills/google-ai-era-design`
 
 Run `node --test tests/*.test.cjs` with Node 22 or newer. The tests use built-in modules and require no installation. For visual checks compare F389/390/407, F938/985, F1317/1328/1349, F1785/1794, F2332/2365/2399/2466, F2541/2542 and F2939/2940. Also try rapid replay and reset, keyboard controls, a narrow viewport, reduced motion and WebGL disabled. See [the review checklist](tests/README.md).
 
-## Visual Showcase
+## Visual studies
+
+[Browse 17 annotated boards](skills/google-ai-era-design/references/visual-index.md). These are captures of the prototype and code studies. The film stays local.
+
+| Blue exposure and moving edge | Search and voice |
+| --- | --- |
+| ![The six states of the generating button](skills/google-ai-era-design/assets/12-generation.png) | ![Editable controls and four waveform poses](skills/google-ai-era-design/assets/15-voice.png) |
+
+| Phone and progress | Changes carried to the next view |
+| --- | --- |
+| ![Local light across devices](skills/google-ai-era-design/assets/14-mobile.png) | ![Time and packing edits in the itinerary](skills/google-ai-era-design/assets/17-outcome.png) |
 
 | Focused prompt and spark field | Borealis horizon |
 | --- | --- |
@@ -68,6 +78,6 @@ Run `node --test tests/*.test.cjs` with Node 22 or newer. The tests use built-in
 | --- | --- |
 | ![Hue Shift](skills/google-ai-era-design/assets/06-hue-shift-pills.png) | ![1+1=3 Lab](skills/google-ai-era-design/assets/07-one-plus-one-equals-three.png) |
 
-| Interactive mark viewer | Resting G |
+| Icon silhouettes | Mark and smile |
 | --- | --- |
-| ![Icon viewer](skills/google-ai-era-design/assets/08-icons-bento.png) | ![Fluid Gradient G](skills/google-ai-era-design/assets/10-fluid-gradient-g.png) |
+| ![Icon viewer](skills/google-ai-era-design/assets/08-icons-bento.png) | ![Contraction and smile](skills/google-ai-era-design/assets/10-fluid-gradient-g.png) |

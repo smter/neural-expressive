@@ -16,7 +16,7 @@ For a live loop, `Energy.ribbon(ctx, x, y, width, height, head, span, opacity)` 
 
 ## Spark fabric · F836–994
 
-![Interactive field on focus](../assets/01-hero-prompt.png)
+![Rest, editing and the two field exposures](../assets/01-hero-prompt.png)
 
 The star slows at the top and falls on the same axis as the phone. F891 shows a device within the field. At F930 the composer sits alone on a larger texture. F938 is warm and F985 violet. Dark gaps carry as much shape as the points.
 
@@ -50,7 +50,7 @@ For the itinerary, sample the silhouette in polar coordinates. The example fades
 
 ## Conversation and cancellation · F2047–2524
 
-![An answer in Gmail and its booking source](../assets/02-cadence.png)
+![Question, review, response and booking source](../assets/02-cadence.png)
 
 | Event | Visible owner | What exits |
 | --- | --- | --- |

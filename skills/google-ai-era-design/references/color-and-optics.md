@@ -2,7 +2,7 @@
 
 ## A palette for study
 
-![Comparison ramps and spectral wheel](../assets/06-hue-shift-pills.png)
+![White tints compared with neighboring hue ramps](../assets/06-hue-shift-pills.png)
 
 As the surface brightens, shift toward another hue so the bright region carries information. Give a component a recognizable base and reserve its brightest accent for the active edge. Compare it with a tint at the same size and on the same background. The stops below come from this prototype. They are working examples, not a published token set. In a new brand, choose a neighboring or complementary accent with similar visual separation and check text contrast independently.
 

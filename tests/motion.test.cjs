@@ -13,7 +13,7 @@ const {Energy, FilmScore} = runInNewContext(
 
 test('the edit covers frames 0–3000 once, with increasing cues inside each chapter', () => {
   assert.equal(FilmScore.length, 16);
-  assert.equal(FilmScore.flatMap(s => s.cues).length, 133);
+  assert.equal(FilmScore.flatMap(s => s.cues).length, 136);
   let next = 0;
   for (const {start, end, cues} of FilmScore) {
     assert.equal(start, next);
