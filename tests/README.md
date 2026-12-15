@@ -73,3 +73,9 @@ In the [caption editor](../skills/google-ai-era-design/assets/guide/index.html#1
 Extract the skill archive outside the checkout and disconnect the browser from the network. Open `assets/guide/index.html` directly. Switch language, inspect each board, play a linked cue, and return to the board. Check a narrow screen and a keyboard-only pass. The opening button for F131 should seek to the landing. The generation button for F782 should seek to the blue exposure in the other player. Check that switching studies releases the previous player. Direct links to either player must work independently.
 
 In [Icon anatomy](../skills/google-ai-era-design/assets/guide/index.html#20-icon-anatomy), hide the waveform. Drag each sheet, then move one axis by keyboard. The highlighted corner should match the dashed rear outline. Compare softness 0 and 3. Separate fully and check the front for residual light. Restore the prior offsets, switch language and verify the three badges. Toggle light paper and silhouette, reset, then repeat with reduced motion. The guide line must stay out of the badge samples.
+
+## Soundscape mixer
+
+Open [声屿](../examples/soundscape/index.html) offline. Enter `夜行列车、细雨和钢琴`, submit, cancel before the spark lands, then submit the retained text. Three sliders should appear. Start playback and adjust 细雨 to 30%. Save with the heart, switch scenes, reload and reopen the mix through 收藏夹. Check the saved row and the slider. If storage is unavailable, check the in-page notice and recall the mix before reloading.
+
+Pause audio and check that the meter clears while the background keeps drifting. Enable reduced motion and check that the folds stop. Repeat on a phone and with the keyboard. A failed attempt to start audio should keep the mix and offer a retry.
