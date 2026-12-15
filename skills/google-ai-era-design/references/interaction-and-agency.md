@@ -16,6 +16,10 @@ Use a selection that the product already understands. [A drawn region](../assets
 4. **Decide.** Apply only a current proposal for the intended object. Recheck the base version if work can change elsewhere. When the base moved, preserve the proposal, show the new context and ask for a fresh comparison. On cancel restore the prior view. Return focus to the edited item.
 5. **Verify.** Reopen or export where supported. Check the selected change and an unchanged neighbor. Keep the source reachable even after a later revision.
 
+### Try a caption change
+
+Open the [caption editor](../assets/guide/index.html#19-revision) or [compare four states](../assets/19-revision.png). In this local exercise three captions share one photograph. Select the line at 00:04, edit it, then switch between Current and Draft. The draft can appear in the picture while the exported SRT still contains the original words. Apply and export again. Only the selected cue should differ. Undo restores the earlier version. Reloading resets the study. The editor illustrates manual revision without a model or a time-alignment service.
+
 ### Same time, different sentence
 
 A new opening scene shifts everything that follows. A timestamp can help seek within one cut. For a new cut, match a stable scene or cue identifier and verify its content. Fall back to the excerpt and ask the person to reselect if the match is ambiguous or missing. Label a time-only comparison honestly.

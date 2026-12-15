@@ -33,6 +33,7 @@ A paused player alone cannot distinguish intentional silence from an error. Let 
 | Save fails after a successful edit | The editable result with a truthful local or unsaved label and retry | A saved badge and any transfer toward the library |
 | Someone cancels after a partial delivery | The confirmed artifact and any editable draft | Only the canceled work and its callbacks |
 | An older response arrives after retry | Current request, target version, edits and focus | The obsolete response, including any late success animation |
+| Connection lost after sending | Last confirmed work and the original request identity | Claims of success or failure while the outcome is unknown. Check the original task on reconnection where supported before offering another submission. |
 | A page reopens during ongoing work | The latest confirmed state and applicable controls | Duplicate foreground announcements and entrance motion |
 
 When operations race, check the task, attempt and target revision that produced an update before applying it. Keep the same identity when following a job across screens. Start a fresh attempt on retry. Never infer persistence from a visual arrival or claim a save before storage confirms it.

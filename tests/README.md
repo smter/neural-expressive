@@ -68,4 +68,6 @@ Run `node --test tests/*.test.cjs` first. Then open the files directly from the 
 
 ## Standalone skill
 
+In the [caption editor](../skills/google-ai-era-design/assets/guide/index.html#19-revision) select 00:04 by keyboard. Edit the sentence and compare Current with Draft. Export before applying, switch studies and return. The draft should survive and the first file should contain the original text. Apply and export again. Compare the two SRT files. Only the second caption should differ. Check cancel, undo and a second edit after undo. Switch UI language without changing the authored captions. Reload to start fresh.
+
 Extract the skill archive outside the checkout and disconnect the browser from the network. Open `assets/guide/index.html` directly. Switch language, inspect each board, play a linked cue, and return to the board. Check a narrow screen and a keyboard-only pass. The opening button for F131 should seek to the landing. The generation button for F782 should seek to the blue exposure in the other player. Check that switching studies releases the previous player. Direct links to either player must work independently.

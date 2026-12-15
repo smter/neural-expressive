@@ -26,7 +26,7 @@ For an editorial page, introduce one subject and a reason to care. Let the reade
 | Need | Inspect first | Then use |
 | --- | --- | --- |
 | A workspace, reading surface or library | [Conversation](assets/02-cadence.png) · [Saved mix](assets/18-soundscape.png) | [Layout and reading](references/layout-and-reading.md) |
-| Point, edit, compare or apply | [Selection](assets/04-products-bento.png) · [Edited itinerary](assets/17-outcome.png) | [Interaction and agency](references/interaction-and-agency.md) |
+| Point, edit, compare or apply | [Selection](assets/04-products-bento.png) · [Try the caption editor](assets/guide/index.html#19-revision) | [Interaction and agency](references/interaction-and-agency.md) |
 | Delegation, approval or partial success | [Progress](assets/14-mobile.png) · [Result](assets/17-outcome.png) | [Product workflows](references/product-workflows.md) |
 | Launch or first usable frame | [Impact and transfer](assets/11-opening.png) | [Opening guide](references/opening.md) · [30 fps player](assets/opening/index.html) |
 | A question, text or voice | [Rim and fabric](assets/01-hero-prompt.png) · [Wave](assets/15-voice.png) | [Energy and cadence](references/energy-and-cadence.md) |

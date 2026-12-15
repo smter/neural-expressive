@@ -21,6 +21,28 @@
         <canvas id="folds" aria-hidden="true"></canvas>
         <div><span id="caption"></span><button id="toggle" type="button"></button></div>
       </section>
+      <section id="revision" hidden aria-labelledby="cutTitle">
+        <div class="cut-head">
+          <h3 id="cutTitle"></h3><span id="cutVersion"></span>
+          <a id="cutExport"></a>
+        </div>
+        <div class="cut-work">
+          <div class="cut-frame">
+            <div class="cut-meta"><span id="cutTime"></span><span id="cutView"></span></div>
+            <div id="cutCaption" dir="auto"></div>
+          </div>
+          <div class="cut-tools">
+            <div id="cueList"></div>
+            <div id="cueEdit" hidden>
+              <label id="cueTarget" for="cueText"></label>
+              <div class="cue-field"><textarea id="cueText" rows="3" maxlength="80" dir="auto"></textarea></div>
+              <div class="cut-compare"><button id="cutOriginal" type="button"></button><button id="cutDraft" type="button"></button></div>
+            </div>
+            <div class="cut-actions"><button type="button" id="cutBack"></button><button type="button" id="cutAction"></button></div>
+          </div>
+        </div>
+        <div id="cutStatus" role="status"></div>
+      </section>
       <figure><img id="board" alt=""><div id="study" hidden></div></figure>
       <footer id="source"></footer>
     </article>
@@ -28,6 +50,7 @@
   <script src="../energy.js"></script>
   <script src="../ambient-field.js"></script>
   <script src="boards.js"></script>
+  <script src="revision.js"></script>
   <script src="guide.js"></script>
 </body>
 </html>

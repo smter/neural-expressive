@@ -21,6 +21,8 @@ Open one or two relevant boards at native size. Pick a specific behavior to tran
 
 [Watch the background travel](../assets/guide/index.html#18-soundscape). [18 · Sound mixer](../assets/18-soundscape.png) follows a new subject from prompt to saved mix. Match the meaning of the light at each stage and track the 30% rain level. [What to check when the library opens](design-principles.md#another-product-from-a-sentence-to-a-saved-mix).
 
+[19 · Caption revision](../assets/19-revision.png) follows a single line through selection, comparison and application. [Try editing it](../assets/guide/index.html#19-revision). Check the cue at 00:04 in two exported files. The neighboring words and times must survive. [How to keep the target precise](interaction-and-agency.md#make-change-this-precise).
+
 ## Inspect one design choice
 
 | Choice | Visual test |

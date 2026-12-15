@@ -54,5 +54,8 @@ const boards = [
     '这是一个单独的着色器实验。需要长时间阅读时，大范围的运动应当退去，留下稳定的地平线。',[]],
   ['18-soundscape','Sound mixer','声屿混音器','Follow the rain into the saved mix','收藏后，雨声还在吗？',
     'Ask for a night train, rain and piano. A spark travels from the blue control to the moon in the next scene. Playback drives the waveform. Look for the 30% rain level in the saved mix.',
-    '输入夜行列车、细雨和钢琴。光点从变蓝的输入框升起，落在新场景的月亮上。播放时波形跟着声音变化。把细雨调到 30% 再收藏，重新打开后，在收藏列表里仍能看见这个值。',[]]
+    '输入夜行列车、细雨和钢琴。光点从变蓝的输入框升起，落在新场景的月亮上。播放时波形跟着声音变化。把细雨调到 30% 再收藏，重新打开后，在收藏列表里仍能看见这个值。',[]],
+  ['19-revision','Caption editor','局部修改','Change a single line','只改这一句',
+    'Choose a caption and try a different ending. Compare the two versions on the same image. Export before and after applying to see which words make it into the file.',
+    '选一句字幕，换个说法。在同一张画面上对照两个版本。试试在应用前后各导出一次，看看哪些字真正写进了文件。',[]]
 ];

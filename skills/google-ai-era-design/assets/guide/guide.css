@@ -39,3 +39,48 @@ footer { color:var(--quiet); font-size:13px; margin-top:18px }
   p { font-size:15px } #options { margin:14px 0 } #options button { padding:8px 13px }
   img,iframe { border-radius:11px }
 }
+
+/* The image belongs to the work. Only the editor carries the accent. */
+#revision { margin:24px 0; padding:clamp(14px,2vw,25px); border-radius:24px; color:#f6f8ff; background:#0c141e; color-scheme:dark; font-size:15px }
+#revision :focus-visible { outline-color:#9dccff }
+.cut-head,.cut-actions,.cut-compare,.cut-meta { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.cut-head { margin-bottom:18px }
+.cut-head h3 { font-size:19px; letter-spacing:-.02em; margin:0; font-weight:550 }
+#cutVersion,#cutStatus,#cueTarget,.cut-head a { color:#afbed1; font-size:13px }
+.cut-head a { margin-left:auto; color:#a7d3ff; text-underline-offset:4px }
+.cut-work { display:grid; grid-template-columns:1.35fr 1fr; gap:clamp(14px,2vw,28px) }
+.cut-frame { min-height:287px; padding:16px; border-radius:14px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; gap:38px;
+  background:linear-gradient(#0004,transparent 36%,#00111b22 55%,#000915b8),url('../aurora.webp') center 62% /cover }
+.cut-meta { width:100%; justify-content:space-between; font-size:12px; font-variant-numeric:tabular-nums }
+.cut-meta span { padding:3px 10px; border-radius:12px; background:#071424b8 }
+#cutCaption { color:white; text-align:center; font-size:clamp(17px,1.55vw,22px); font-weight:550; text-shadow:0 1px 4px #001,0 1px 12px #000; margin:0 0 6%; max-width:95%; overflow-wrap:anywhere; text-wrap:balance }
+.cut-tools { min-width:0; display:flex; flex-direction:column; justify-content:space-between; gap:20px }
+#revision button { background:transparent; color:#d6e3ed; min-height:42px; font-size:14px }
+#revision button:disabled { opacity:.52; cursor:default }
+#revision button:enabled:hover { background:#243345 }
+#cueList { display:grid; gap:5px }
+#cueList button { display:flex; gap:14px; text-align:start; align-items:baseline; padding:16px 12px; border-radius:14px; overflow-wrap:anywhere; line-height:1.5 }
+#cueList span { font-variant-numeric:tabular-nums; font-size:12px; color:#a6b6ca; flex:none }
+#revision button[aria-pressed=true] { background:#203953; color:#e5f1ff }
+#cueList button[aria-pressed=true] span { color:#a4cfff; font-weight:650 }
+.cut-actions { justify-content:space-between }
+#revision #cutAction { background:#acd2ff; color:#062f58; font-weight:600; padding-inline:21px }
+#revision #cutAction:enabled:hover { background:#c6e0ff }
+#cueTarget { display:block; margin:4px 0 12px; font-variant-numeric:tabular-nums }
+.cue-field { position:relative; isolation:isolate; padding:1px; border-radius:14px; background:#50667c }
+.cue-field::before { content:''; position:absolute; inset:0; z-index:-1; opacity:.4; border-radius:inherit; background:linear-gradient(120deg,#6686fc,#95efff,#b5a2ff,#f6bbfb,#6686fc) 100% 0 /220% 100% }
+#cueText { display:block; width:100%; resize:vertical; padding:12px; border:0; border-radius:13px; font:inherit; font-size:16px; background:#131f30; color:inherit; line-height:1.5 }
+@media(prefers-reduced-motion:no-preference){
+  .arriving .cue-field::before { animation:cue-arrival 850ms ease-out }
+  @keyframes cue-arrival { 0% {background-position:0 0; opacity:.3} 25% {opacity:1; box-shadow:-6px 0 22px #698cff66} 100% {box-shadow:8px 0 20px #c9a6ff00} }
+}
+.cut-compare { margin-top:12px; gap:5px }
+#cutStatus { margin-top:16px }
+@media(max-width:1100px){.cut-work { grid-template-columns:1fr 1fr }}
+@media(max-width:690px){
+  .cut-work { grid-template-columns:minmax(0,1fr) }
+  .cut-frame { min-height:185px; padding:11px }
+  #cueList button { padding:11px }
+  .cut-head h3 { font-size:17px }
+  .cut-tools { gap:12px }
+}
