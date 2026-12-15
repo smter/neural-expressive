@@ -47,11 +47,18 @@ const PromptMotion = (() => {
       const t = reduced || !duration ? 1 : unit(now - start, 0, duration);
       const u = easeOut(t);
       const edge = rim(now, reduced);
+      if (trace === 'send' && strength && !reduced && now < traceStart+290) {
+        // A chip or tour can submit directly from idle. Let the old reflection
+        // finish under the new one instead of cutting to a black outline.
+        const t = unit(now-traceStart,0,290);
+        edge.outgoing = {head:origin+t*.034,span:seam.span,alpha:strength*(1-smooth(t))};
+      }
       return {
         phase:mix(from.phase, to.phase, u),
         hue:mix(from.hue, to.hue, u),
         lift:reduced ? 0 : from.lift * (1 - u) + to.lift * Math.sin(Math.PI * t) * (1 - t),
         ...(edge.alpha === 0 ? {head:0, span:0, alpha:0} : edge),
+        ...(edge.outgoing && {outgoing:edge.outgoing}),
         active:!reduced && trace !== 'hold' && (t < 1 || edge.alpha > 0),
       };
     }

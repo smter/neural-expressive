@@ -139,3 +139,14 @@ test('an interrupted opening and an early blur inherit the rendered rim', () => 
     }
   }
 });
+
+test('a tour submission retains the idle edge while the send trace grows', () => {
+  const m = create();
+  const idle = m.sample(1200);
+  m.cue('send',1200,20);
+  const outgoing = m.sample(1200).outgoing;
+  assert.equal(outgoing.head,idle.head);
+  assert.equal(outgoing.alpha,idle.alpha);
+  assert.ok(m.sample(1350).outgoing.alpha < idle.alpha);
+  assert.equal(m.sample(1500).outgoing,undefined);
+});

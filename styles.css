@@ -156,7 +156,10 @@ html { scroll-padding-top: var(--nav-height); }
   color: #d2d4d9;
   letter-spacing: -.015em;
 }
-#dot-open { color: #adccff; gap: 9px; margin: 23px auto 0; padding: 9px 12px; font-size: 16px; }
+.hero-playback { display: flex; align-items: center; justify-content: center; margin-top: 23px; gap: 10px; flex-wrap: wrap; }
+#play-story { color: #101925; font: 500 16px var(--page-font); background: #d5e5ff; border: none; border-radius: 99px; padding: 12px 20px; }
+#play-story:hover { background: white; }
+#dot-open { color: #adccff; gap: 9px; margin: 0; padding: 9px 12px; font-size: 16px; }
 #dot-open:hover { color: #fff; }
 .hero-extras { margin-top: clamp(64px, 9svh, 120px); }
 .hero-extras p { margin: 14px 0 0; color: #a6a8ae; font-size: 13px; }
@@ -188,6 +191,7 @@ html { scroll-padding-top: var(--nav-height); }
 
 /* Keep the impact at the bottom edge clear of all playback controls. */
 html:has(.dot-preview[open]) { overflow: hidden; }
+html.opening { scroll-behavior: auto; overflow-anchor: none; }
 
 .dot-preview {
   width: 100%; height: 100%; max-width: none; max-height: none;
@@ -230,7 +234,9 @@ html:has(.dot-preview[open]) { overflow: hidden; }
 .film #dot-close span { display: inline; }
 .dot-preview.film #dot-close { width: auto; padding: 0 14px; }
 .dot-preview.film #dot-play { width: 40px; }
-.dot-preview.film :is(#dot-play, #dot-close) {
+.dot-preview #dot-end-tour[hidden] { display: none; }
+.dot-preview.film #dot-end-tour { width: auto; padding-inline: 14px; }
+.dot-preview.film :is(#dot-play, #dot-close, #dot-end-tour) {
   height: 40px;
   font: 14px var(--page-font);
   background: #ffffff0c;
@@ -250,8 +256,8 @@ html:has(.dot-preview[open]) { overflow: hidden; }
   border: none;
 }
 .dot-preview.film .dot-controls:has(#dot-play[data-playing="false"], :focus-visible) { opacity: 1; }
-.dot-preview.film .dot-controls > :not(#dot-play, #dot-close) { display: none; }
-.dot-preview.film :is(#dot-play, #dot-close):hover { background: #ffffff22; }
+.dot-preview.film .dot-controls > :not(#dot-play, #dot-close, #dot-end-tour) { display: none; }
+.dot-preview.film :is(#dot-play, #dot-close, #dot-end-tour):hover { background: #ffffff22; }
 #dot-surface { width: 100%; height: 100%; object-fit: contain; min-height: 0; min-width: 0; }
 .dot-controls {
   display: grid; grid-template-columns: auto auto auto minmax(60px, 1fr) repeat(4, auto);

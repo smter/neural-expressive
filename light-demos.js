@@ -59,6 +59,7 @@ const LightDemos = (() => {
     let raf = 0;
     function release(item) {
       item.manual = null;
+      item.painted = null;
       item.last = null;
       item.host.classList.remove('adjusted');
     }

@@ -163,6 +163,7 @@
   }
   function tickDots(now) {
     if (!running || document.hidden) return;
+    if (preview.open && preview.classList.contains("film") && window.scrollY) window.scrollTo(0,0);
     const elapsed = now - (previousTick ?? now);
     previousTick = now;
     const next = position + elapsed * fps * Number(dotSpeed.value) / 1000;
@@ -191,16 +192,22 @@
     position = Math.max(first, Math.min(last, Math.round(frame)));
     paintDots();
   }
+  const endTour = document.getElementById("dot-end-tour");
+  let afterOpening = null;
   function closeOpening() {
+    const next = afterOpening;
+    afterOpening = null;
+    endTour.hidden = true;
     setDotPlayback(false);
     root.classList.remove("opening");
     if (!heroSection.classList.contains("energized")) updatePrompt("idle");
     for (const key of Object.keys(Opening.reveal(0))) root.style.removeProperty(`--intro-${key}`);
     preview.close();
+    if (next && reelActive) next();
   }
   // The public film plays once. The existing direct preview link keeps its
   // transport controls for deterministic rendering checks outside the tour.
-  function showDots(withControls = false) {
+  function showDots(withControls = false, next = null) {
     if (preview.open) return;
     if (running) closeOpening();
     const surface = document.getElementById("dot-surface");
@@ -208,9 +215,10 @@
     preview.classList.toggle("film", !withControls);
     dotClose.setAttribute("aria-label", withControls ? "Close film" : "Skip opening");
     if (!withControls) {
-      if (reelActive) stopReel();
-      window.scrollTo({top: 0, behavior: "instant"});
+      afterOpening = next;
+      endTour.hidden = !next;
       root.classList.add("opening");
+      window.scrollTo({top: 0, behavior: "instant"});
       if (!heroSection.classList.contains("energized")) holdHeroRim();
       dotMode.value = "full";
       first = 0;
@@ -226,11 +234,15 @@
     paintDots();
     setDotPlayback(!motion.matches);
   }
-  document.getElementById("dot-open").addEventListener("click", () => showDots());
+  endTour.addEventListener("click", () => stopReel());
+  document.getElementById("dot-open").addEventListener("click", () => {
+    if (reelActive) stopReel();
+    showDots();
+  });
   dotClose.addEventListener("click", closeOpening);
   preview.addEventListener("cancel", event => {
     event.preventDefault();
-    closeOpening();
+    if (reelActive) stopReel(); else closeOpening();
   });
   new ResizeObserver(() => {
     if (preview.open && !running && preview.classList.contains("film")) paintDots();
@@ -268,12 +280,19 @@
   document.addEventListener("visibilitychange", syncDots);
   motion.addEventListener("change", () => {
     if (!motion.matches || (!preview.open && !running)) return;
-    if (preview.classList.contains("film")) closeOpening();
+    if (reelActive) stopReel();
+    else if (preview.classList.contains("film")) closeOpening();
     else seekDots(anchor);
   });
   function openDotLink() {
+    if (reelActive) stopReel();
     if (preview.open || running) closeOpening();
     if (location.hash === "#preloader") showDots(true);
+    else if (location.hash && matchMedia("(pointer: coarse)").matches) {
+      // Mobile fragment navigation can be interrupted by a changing visual viewport.
+      const target = document.getElementById(location.hash.slice(1));
+      target?.scrollIntoView({behavior:"instant",block:"start"});
+    }
   }
   window.addEventListener("hashchange", openDotLink);
 
@@ -372,8 +391,10 @@
     const pill = promptForm.getBoundingClientRect();
     if (bounds.width && bounds.height) {
       trace.setTransform(traceCanvas.width / bounds.width, 0, 0, traceCanvas.height / bounds.height, 0, 0);
-      Energy.ribbon(trace, pill.left - bounds.left + pill.width / 2, pill.top - bounds.top + pill.height / 2,
-        pill.width + 1, pill.height + 1, pose.head, pose.span, pose.alpha);
+      for (const edge of pose.outgoing ? [pose.outgoing, pose] : [pose]) {
+        Energy.ribbon(trace, pill.left - bounds.left + pill.width / 2, pill.top - bounds.top + pill.height / 2,
+          pill.width + 1, pill.height + 1, edge.head, edge.span, edge.alpha);
+      }
     }
     const state = promptTheater.dataset.state;
     const voice = state === "voice" || state === "chat";
@@ -1664,30 +1685,41 @@
   // 10. Auto Reel Choreographer (Guided Live Tour through All 6 Acts)
   // --------------------------------------------------------------------------
   const btnReel = document.getElementById("btn-reel");
-  let reelActive = false;
+  const playStory = document.getElementById("play-story");
+  let reelActive = false, tourPrompt = false;
+  function tourUI(playing) {
+    reelActive = playing;
+    btnReel.setAttribute("aria-pressed",String(playing));
+    btnReel.title = playing ? "Stop the tour" : "Play the tour";
+    btnReel.setAttribute("aria-label",btnReel.title);
+    playStory.textContent = playing ? "Stop the tour" : "Play the full story";
+  }
   let reelTimers = [];
 
   function stopReel() {
-    reelActive = false;
+    tourUI(false);
+    if (afterOpening) {
+      afterOpening = null;
+      closeOpening();
+    }
     reelTimers.forEach(clearTimeout);
     reelTimers = [];
     clearInterval(wmAutoTimer);
-    if (promptTheater.dataset.state === "generating") {
+    if (tourPrompt && promptInput.value === "Help me imagine Alaska") {
       clearTimeout(promptTimer);
       promptTheater.dataset.state = "idle";
       status.textContent = "";
+      promptInput.value = "";
+      hideResponse();
       updatePrompt("settle");
     }
+    tourPrompt = false;
     stopLasso();
     mailPlayback(false);
     setCycling(false);
     playing.forEach(id => cancelAnimationFrame(id));
     playing.clear();
     drawFinale(2840);
-    if (btnReel) {
-      btnReel.setAttribute("aria-pressed", "false");
-      btnReel.title = "Play the tour";
-    }
   }
 
   function visitAct(id) {
@@ -1701,11 +1733,16 @@
   }
 
   function startReel() {
-    reelActive = true;
-    if (btnReel) {
-      btnReel.setAttribute("aria-pressed", "true");
-      btnReel.title = "Stop the tour";
+    if (reelActive) return;
+    if (preview.open || running) closeOpening();
+    tourUI(true);
+    showDots(false, playChapters);
+    if (motion.matches) {
+      // A short still gives reduced-motion readers the same starting point.
+      reelTimers.push(setTimeout(() => { if (afterOpening && !running) closeOpening(); },1200));
     }
+  }
+  function playChapters() {
     // Walk the same reading order as the page. On narrow screens the
     // examples stack, so advance again before skipping to the next heading.
     let at = 0;
@@ -1713,9 +1750,12 @@
       reelTimers.push(setTimeout(visit, at));
       at += ms;
     }
-    hold(3600, () => {
-      heroSection.scrollIntoView();
-      if (!promptInput.value && promptTheater.dataset.state === "idle") runHeroPrompt("Help me imagine Alaska");
+    hold(1450, () => heroSection.scrollIntoView());
+    hold(3200, () => {
+      if (!promptInput.value && promptTheater.dataset.state === "idle") {
+        tourPrompt = true;
+        runHeroPrompt("Help me imagine Alaska");
+      }
     });
     hold(2600, () => visitAct("act-borealis"));
     const available = innerHeight - header.offsetHeight;
@@ -1732,10 +1772,13 @@
     hold(3300, () => visitAct("borealis-frame"));
     hold(2200, () => visitAct("act-products"));
     hold(3100, () => visitAct("search-story"));
-    hold(3100, () => visitAct("voice-story"));
+    hold(4050, () => {
+      visitAct("voice-story");
+      if (vpToggle.getAttribute("aria-pressed") === "true") startPhrase(true,false);
+    });
     hold(4100, () => { visitAct("circle-story"); runAutoCircleToSearch(); });
     hold(2600, () => setLive(true));
-    hold(8500, () => { visitAct("mail-story"); playMail(); });
+    hold(8500, () => { setLive(false); visitAct("mail-story"); playMail(); });
     hold(2600, () => visitAct("act-colors"));
     hold(2600, () => visitAct("chroma"));
     hold(3000, () => { visitAct("one-plus-one-lab"); opoState.forEach(st => { st.tx = 92; st.ty = 82; }); });
@@ -1748,11 +1791,14 @@
   }
 
   if (btnReel) {
-    btnReel.addEventListener("click", () => { if (reelActive) stopReel(); else startReel(); });
+    for (const control of [btnReel,playStory]) control.addEventListener("click", () => {
+      if (reelActive) stopReel(); else startReel();
+    });
     function takeControl(event) {
       if (!reelActive) return;
-      if (btnReel.contains(event.target) && (event.type === "pointerdown" ||
-          (event.type === "keydown" && (event.key === "Enter" || event.key === " ")))) return;
+      if (event.type !== "wheel" && [btnReel,playStory,dotPlay,dotClose,endTour].some(el => el.contains(event.target)) &&
+          (event.type === "pointerdown" || ["Enter"," ","Tab"].includes(event.key))) return;
+      if (afterOpening && event.key === "Tab") return;
       stopReel();
     }
     document.addEventListener("pointerdown",takeControl,true);
@@ -1761,6 +1807,6 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden && reelActive) stopReel(); });
   }
 
-  if (!location.hash && !motion.matches && window.scrollY === 0) showDots();
+  if (!location.hash && !motion.matches && window.scrollY === 0) startReel();
   else openDotLink();
 })();
