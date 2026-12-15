@@ -5,7 +5,7 @@ description: Design, implement or critique a Google AI Era–inspired interface,
 
 # Google AI Era design
 
-Build the user’s product in its own voice. Make it clear what the person can do, what the system is doing and what the person now owns. Read [the design principles](references/design-principles.md) and **open the relevant images** in the [visual index](references/visual-index.md). Start with one state sequence and one detail. Use the asset paths relative to this skill. There is no dependency on a previous chat or the parent repository.
+Build the user’s product in its own voice. Make it clear what the person can do, what the system is doing and what the person now owns. Read [the design principles](references/design-principles.md) and **open the relevant images** in the [visual index](references/visual-index.md). For side-by-side examples and direct frame jumps, open the [bilingual visual guide](assets/guide/index.html). Start with one state sequence and one detail. Use the asset paths relative to this skill. There is no dependency on a previous chat or the parent repository.
 
 ## Begin with the outcome
 

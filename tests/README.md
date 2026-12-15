@@ -65,3 +65,7 @@ Run `node --test tests/*.test.cjs` first. Then open the files directly from the 
 3. At F763–824 follow the widening button, the left edge at F778, cyan at F782 and the return to a dark fill. Check the stroke against the moving fill. Inspect the label and badges separately. Extend playback through another wash. Check that waiting never replays the initial tap.
 4. Set the trip length and departure time, add an activity, check a packing item and open the itinerary. Verify the downloaded text against the edited values, then reload to check the reset. Try the phone keys and native text entry. Stop and resume the task, drag the focus controls and open the watch detail.
 5. Close AI Mode with Escape, reopen and submit the retained query. Watch the speech rim traverse all four sides and return to its starting point. Check stop, restart and send. Draw successive loops around the lights, trees and hiker. Cancel a touch gesture, retry, reset and use the keyboard alternatives. Check that Live follows the chosen part of the picture.
+
+## Standalone skill
+
+Extract the skill archive outside the checkout and disconnect the browser from the network. Open `assets/guide/index.html` directly. Switch language, inspect each board, play a linked cue, and return to the board. Check a narrow screen and a keyboard-only pass. The opening button for F131 should seek to the landing. The generation button for F782 should seek to the blue exposure in the other player. Check that switching studies releases the previous player. Direct links to either player must work independently.

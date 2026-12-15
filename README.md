@@ -58,7 +58,7 @@ Run `node --test tests/*.test.cjs` with Node 22 or newer. The tests use built-in
 
 ## Visual studies
 
-[Browse 17 annotated boards](skills/google-ai-era-design/references/visual-index.md). These are captures of the prototype and code studies. The film stays local.
+[Browse 17 annotated boards and jump to related frames](skills/google-ai-era-design/assets/guide/index.html) in English or Chinese. These are captures of the prototype and code studies. The film stays local.
 
 | Blue exposure and moving edge | Search and voice |
 | --- | --- |

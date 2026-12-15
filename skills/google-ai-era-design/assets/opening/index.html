@@ -40,7 +40,9 @@ output { margin:0; font-variant-numeric:tabular-nums }
 <script>
 const el = id => document.getElementById(id);
 const draw = Preloader.createRenderer(document.querySelector('canvas'));
-let position = 138, request = null, lastTime = 0;
+const initial = location.hash.match(/^#F(\d+)$/i);
+let position = initial ? Math.min(179, Number(initial[1])) : 138;
+let request = null, lastTime = 0;
 function paint() {
   const f = Math.floor(position);
   draw(f, {shape:el('diamond').checked ? 'diamond' : 'circle', lit:el('lit').checked,

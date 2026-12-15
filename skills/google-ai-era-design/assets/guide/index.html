@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual studies · Neural Expressive</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header>
+    <strong><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12Q10 10 12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12" fill="#4382ff"/></svg> Neural Expressive</strong>
+    <button id="language" type="button">中文</button>
+  </header>
+  <main>
+    <aside><h1 id="title">Visual studies</h1><nav id="topics"></nav></aside>
+    <article>
+      <div class="row"><span id="number"></span><button id="previous" type="button"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button><button id="next" type="button"><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button></div>
+      <section aria-live="polite"><h2 id="subject"></h2><p id="note"></p></section>
+      <div id="options"></div>
+      <figure><img id="board" alt=""><div id="study" hidden></div></figure>
+      <footer id="source"></footer>
+    </article>
+  </main>
+  <script src="boards.js"></script>
+  <script src="guide.js"></script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Visual index
 
+[Browse the visual studies in English or Chinese](../assets/guide/index.html). Select a frame button to load the matching code study. Return to Overview to compare poses.
+
 Open one or two relevant boards at native size. Pick a specific behavior to transfer and check the result in its new setting. These images show local code renders and working controls. A frame label locates the corresponding moment in the source edit. It does not mean that the image is a film still. Use the player for motion and the supplied original for close comparison.
 
 ## Follow one action

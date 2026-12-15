@@ -76,7 +76,7 @@ test('each sparkle is a closed shape with four concave edges', () => {
 test('the skill is portable and its references and offline player resolve locally', () => {
   const refs = resolve(skill, 'references');
   const docs = [resolve(skill, 'SKILL.md'), ...readdirSync(refs).map(name => resolve(refs, name))];
-  const players = ['studies', 'opening'].map(name => resolve(skill, 'assets', name, 'index.html'));
+  const players = ['studies', 'opening', 'guide'].map(name => resolve(skill, 'assets', name, 'index.html'));
   for (const doc of [...docs, ...players]) {
     const player = players.includes(doc);
     const text = readFileSync(doc, 'utf8');
@@ -98,5 +98,16 @@ test('each numbered board is reachable in the portable index and contains a full
     const png = readFileSync(resolve(skill,'assets',board));
     assert.equal(png.toString('ascii',1,4), 'PNG');
     assert.ok(png.readUInt32BE(16) >= 960 && png.readUInt32BE(20) >= 300, board);
+  }
+});
+
+test('the interactive visual guide addresses each board once and sends cues to valid source frames', () => {
+  const boards = runInNewContext(source('guide/boards.js') + '\nboards');
+  const files = readdirSync(resolve(skill, 'assets')).filter(file => /^\d\d-.*\.png$/.test(file));
+  assert.equal(boards.length, files.length);
+  assert.deepEqual(new Set(boards.map(row => row[0]+'.png')), new Set(files));
+  for (const [id, ...rest] of boards) {
+    const frames = rest.at(-1);
+    for (const f of frames) assert.ok(Number.isInteger(f) && f > 0 && f <= (id==='11-opening' ? 179 : 3000));
   }
 });
