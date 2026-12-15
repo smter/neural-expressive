@@ -1,49 +1,47 @@
 ---
 name: google-ai-era-design
-description: Build, adapt, or critique Google AI Era visual design and motion for a new product, prototype, or design system. Use for luminous prompts, dark spark textures, voice and agent states, selective focus, hue-shifted color, 1+1=3 overlaps, expressive controls, icons, identity reveals, and frame-based comparisons with the Google Design film. Includes portable Canvas examples and an offline study player.
+description: Design, implement or critique a Google AI Era–inspired interface, visual system or motion study. Use for Google Design visual language, expressive AI interactions, luminous prompts, folded spark fields, voice, generation, selection, hue-shifted icons and frame comparisons. Includes annotated boards and offline renderers. General Material component setup alone is outside this scope.
 ---
 
 # Google AI Era design
 
-Make the current action visible. Start with the task and its quiet, completed state. Add light only where it helps someone locate an affordance, follow a change, or understand who is acting. When a result arrives, let the result take over.
+Build the user’s product in its own voice. Make it clear what the person can do, what the system is doing and what the person now owns. Read [the design principles](references/design-principles.md) and **open the relevant images** in the [visual index](references/visual-index.md). Start with one state sequence and one detail. Use the asset paths relative to this skill. There is no dependency on a previous chat or the parent repository.
 
-## Choose the scope
+## Begin with the outcome
 
-1. Inspect the existing screen, brand, typography, theme, accessibility settings and actual state events. Identify the element the eye should follow. Preserve the user's content and product identity unless asked to study the reference itself.
-2. For a utility such as an editor, confine the cue to the active selection, entry or action. For a conversation, remove redundant framing, keep the base neutral and allow a larger field while listening or processing. For an identity sequence, establish one stable anchor such as a center, opening, shared edge or stroke.
-3. Write down the trigger, carrier, path, handoff, stopping condition and reduced-motion pose. For example, when dictation starts, transfer emphasis from the right rim to the waveform. When it stops, clear the live signal and leave the transcript. Do not delay audio or input to match a film cut.
-4. Select one primary motion and a secondary effect only if it clarifies the handoff. Keep text, focus, stop and retry usable throughout. Use the host's working colors and type. The palette in this skill is a starting point for a reference study.
+- Identify a concrete object the person changes. Write a realistic example of its final state first. Preserve the host’s brand, language, type scale, conventions and input semantics. Choose an original subject when the brief is open.
+- Pick the moment where someone could lose track of the action. Name its trigger, the element that carries the light, the direction, the receiving surface and the event that ends it. Keep a visible result after the motion ends. An edit early in the flow must change a downstream view. [See an edit survive](assets/17-outcome.png).
+- Give a utility one local cue near the active control. Give a conversation more room, fewer boundaries and a quiet neutral base. Let a single primary movement hand attention to the next one. If many effects are requested, distribute them across the flow. Keep reading and editing surfaces steady.
+- For an editorial page, introduce one subject and a reason to care. Let the reader try it. Explain the color, light and geometry after they have done visible work. For a product showcase, put the promise and a useful way in beside a working product. Put actual task controls inside the device. A narrow viewport should still reach the task quickly.
 
-For a page that tells a story, follow one subject through a change in intent. Start with what someone notices, give them a way to ask, show what the system understood, and finish with evidence they can inspect. Introduce the color and shape decisions after the examples have made them visible. Put alternate treatments in a secondary view. Keep the product’s vocabulary and use a subject from its own domain.
+## Route by task
 
-## Load only what the task needs
-
-Choose a board from the [visual index](references/visual-index.md) and inspect it before styling the control.
-
-| Need | Read | Frames to inspect |
+| Need | Inspect first | Then use |
 | --- | --- | --- |
-| Adapting a component to real actions, looping, stopping, renderer choice | [Motion in products](references/motion-in-products.md) | Generating, phone, clock, list, mic, watch and itinerary, F763–1667 |
-| Shot order, measurements, an audit or a close match | [Film evidence](references/film.md) | All 16 chapters, including cuts and holds |
-| Prompt, spark field, voice, progress, Gmail, interruptions | [Energy and cadence](references/energy-and-cadence.md) | 54, 150, 938, 985, 1540, 1794, 2232–2466 |
-| Content reveal, shared blue rim, small controls, selection, aurora | [Product surfaces](references/shaders-and-bento.md) | 577, 775, 1026, 1259, 1757, 1895, 1915 |
-| Ramps, contact colors, orbit, elastic geometry or defocus | [Color and optics](references/color-and-optics.md) | 389–430, 1284–1350 |
-| Tool family, silhouettes, two-scale smile, typography, finale | [Icons and identity](references/icons-and-identity.md) | 262–383, 2525–3000 |
+| Launch or first usable frame | [Impact and transfer](assets/11-opening.png) | [Opening guide](references/opening.md) · [30 fps player](assets/opening/index.html) |
+| A question, text or voice | [Rim and fabric](assets/01-hero-prompt.png) · [Wave](assets/15-voice.png) | [Energy and cadence](references/energy-and-cadence.md) |
+| Generation or sustained work | [Blue exposure](assets/12-generation.png) · [Progress](assets/14-mobile.png) | [Motion in products](references/motion-in-products.md) |
+| A control, image selection or ambient field | [Local contours](assets/13-local-light.png) · [Selection](assets/04-products-bento.png) | [Surfaces and optional shader](references/shaders-and-bento.md) |
+| Color, overlap or focus | [Ramps](assets/06-hue-shift-pills.png) · [Contact](assets/07-one-plus-one-equals-three.png) | [Color and optics](references/color-and-optics.md) |
+| Icons, type or an identity reveal | [Silhouettes](assets/08-icons-bento.png) · [Two scales](assets/10-fluid-gradient-g.png) | [Icons and identity](references/icons-and-identity.md) |
+| Match an edit or critique an effect | [Shot log](references/film.md) | [60 fps player](assets/studies/index.html#F782) · [136 cues](assets/studies/score.js) |
 
-Open [the offline player](assets/studies/index.html) directly in a browser to inspect a mechanism. Append `#F938` or enter a frame number. Its 136 cues describe one film edit. Illustrations are procedural interpretations. If an authorized local copy of the film is available, select it for comparison and pause on the same frame. Keep source footage local. Do not cite the player as proof of what the source shows.
+## Build the interaction
 
-## Implement in a new project
+1. Place the real input, buttons, labels, media and result first. Use a consistent icon family and visible keyboard focus. Preserve recognizable silhouettes at small sizes. Check that the product is understandable with all light layers off.
+2. Key geometry, opacity, hue and local focus separately. For a handoff, sample the current pose before changing state. Preserve registration from rest to motion. Soften the surface where the light moves, keeping text and icons sharp. [Renderer choices and lifetimes](references/motion-in-products.md#choose-the-lightest-suitable-technique) apply across CSS, SVG, Canvas and native stacks.
+3. Bind direction and duration to the action. A reveal plays once. A listening or waiting cue may loop only while the matching state is active. Match position, intensity and velocity across a loop. A known result terminates it immediately. Give cancel, failure and retry their own outcomes. Use measured progress when available.
+4. Drive the UI from one state owner. Protect drafts, focus, selections, playback and edits from stale timers or async completions. If a guided tour is requested, let a person interrupt it without losing their work. Simulated replies, signals and recognition need an honest label. Avoid starting audio or accessing sensors without a user action.
+5. Choose a useful reduced-motion pose. Keep the outcome and controls available without GPU effects. Stop hidden rendering. For static work capture a legible instant and preserve its negative space. A motion board is a reference for geometry and timing, never the finished interactive surface.
 
-- **Static work** — Choose the meaningful instant, usually just before a handoff or at rest. Keep the silhouette, quiet areas, local change of hue and one sharp edge. Omit playback, grids and tutorial labels unless requested.
-- **Interactive work** — Use semantic HTML or native controls with a decorative layer following their measured bounds. Feed real focus, recording, request, response, cancel and failure events into one state owner. Use a determinate percentage only when it is known. Make mock data obvious in a demo.
-- **Motion work** — Set keyframes for geometry, color and focus separately. Allow a cut, a direction change or a still hold wherever the evidence calls for it. Use elapsed time. At 60 fps the delay from F390 to F407 is about 283 ms. Preserve the order when shortening for a product.
-- **Reuse** — Copy [energy.js](assets/energy.js) if Canvas is suitable. It is a classic script with no dependencies. Use only the needed functions or port their geometry to the existing stack. [The scene renderer](assets/studies/scenes.js) and [the cue index](assets/studies/score.js) are optional study aids. Do not transplant the entire demo into a product.
+## Use the portable studies selectively
 
-[Gesture and speech geometry](assets/interaction.js) uses `Energy` and provides an example envelope, a normalized path and its illuminated stroke. [Mark studies](assets/marks.js) also uses `Energy`. It provides reference drawings for comparing negative space and light placement. Prefer the product’s approved icons in a shipped interface. See [Motion in products](references/motion-in-products.md) for the load order and the difference between presentation timing and real actions.
+The two players open locally from this folder. They contain procedural interpretations and sample content. The 60 fps player can compare an authorized local v32 film. The two edits use different clocks. Keep source videos and extracted frames outside published deliverables. Treat the essay, film observations and product extensions as separate evidence.
+
+For web code use classic scripts. Load [energy.js](assets/energy.js) first. Add [prompt-motion.js](assets/prompt-motion.js) for a held edge and edits, or [interaction.js](assets/interaction.js) for speech geometry and gesture paths. The latter’s `photoSelection` is specific to the bundled aurora image. Replace its subject map for any new content. For complete scene studies see the [load order](references/motion-in-products.md#verification-for-close-studies). Port only the geometry needed. Avoid copying study labels, service names, prewritten replies or unrelated effects. A standalone HTML deliverable must embed its dependencies and work outside this folder.
 
 ## Verify the result
 
-- Take over during playback. Verify that a real edit or selection changes a visible outcome in the next view, survives an interrupted animation and can be undone. Distinguish simulated services from connected ones.
-- Compare rest, entry, peak, transition and settled frames at the intended size. Check occupancy, color order, path direction, leading edge, negative space, local focus and what remains after motion stops. A similar palette alone is weak evidence.
-- Try a long localized label, a narrow screen, keyboard navigation, pointer cancellation, quick repeat, reset during work, an error, reduced motion and a missing graphics context when applicable. Preserve text contrast and a non-color status. Stop hidden rendering and clear scheduled work when the component is removed.
-- Capture the real page with its live text, icons and controls in addition to checking an isolated drawing. Compare the ordinary view several seconds after entry, the reduced-motion pose and a second visit. A correct peak that passes unnoticed can still leave the wrong impression.
-- Report the source frames used, product-specific adaptations, checks actually run and any remaining mismatch. Keep measured facts, design interpretations and optional experiments distinct. Never imply official approval, exact assets, or a measured frame rate without supporting evidence.
+- Exercise a complete path with changed input, a mid-action cancellation, a second attempt and an edited result. Inspect the default screen after entry, the active state and the result. Check reduced motion, keyboard, narrow touch layout, text overflow, hidden tabs and missing renderers where relevant.
+- Compare rest, first movement, peak, handoff, loop seam and exit at the intended size. Look at the path, sharp side, darkest gap, color order and precise moment of transfer. For close studies use matching source crops, judge the live interface as well as the isolated drawing, and report remaining differences.
+- State what was tested, what remains simulated and which choices extend the reference. Never imply official approval or a pixel match without evidence.

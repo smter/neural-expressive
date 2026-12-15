@@ -17,7 +17,7 @@ function createCanvas() {
   };
   return {getContext: () => ctx};
 }
-const code = readFileSync(resolve(__dirname, '../afterglow.js'), 'utf8');
+const code = readFileSync(resolve(__dirname, '../skills/google-ai-era-design/assets/opening/afterglow.js'), 'utf8');
 const model = runInNewContext(code + '\nAfterglow', {document:{createElement:createCanvas}, Math});
 function render(frame, texture = true) {
   let layers = [];

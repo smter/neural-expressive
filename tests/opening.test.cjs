@@ -4,7 +4,7 @@ const {readFileSync} = require('node:fs');
 const {runInNewContext} = require('node:vm');
 const {resolve} = require('node:path');
 
-const source = readFileSync(resolve(__dirname, '../opening.js'), 'utf8');
+const source = readFileSync(resolve(__dirname, '../skills/google-ai-era-design/assets/opening/opening.js'), 'utf8');
 const plane = {width:1920, height:1080};
 const opening = runInNewContext(source + '\nOpening', {DotSurface:plane});
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-7, `${a} vs ${b}`);

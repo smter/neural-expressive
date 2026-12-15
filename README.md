@@ -35,6 +35,8 @@ For a branch under review, copy or link the entire `skills/google-ai-era-design`
 
 > Add a voice note to the existing editor. Keep its typography and brand. Use a local rim on activation, hand off to a live waveform, show a transcript on stop, and include denial, cancel and reduced-motion states.
 
+The installed folder includes the [visual index](skills/google-ai-era-design/references/visual-index.md), [principles](skills/google-ai-era-design/references/design-principles.md), [30 fps opening](skills/google-ai-era-design/assets/opening/index.html) and [60 fps studies](skills/google-ai-era-design/assets/studies/index.html). Each player works from an extracted copy. No source film is included.
+
 ## Evidence and implementation
 
 | Question | Guide |

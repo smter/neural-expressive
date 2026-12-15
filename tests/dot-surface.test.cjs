@@ -4,7 +4,7 @@ const { readFileSync } = require('node:fs');
 const { runInNewContext } = require('node:vm');
 const { resolve } = require('node:path');
 
-const code = readFileSync(resolve(__dirname, '../dot-surface.js'), 'utf8');
+const code = readFileSync(resolve(__dirname, '../skills/google-ai-era-design/assets/opening/dot-surface.js'), 'utf8');
 const surface = runInNewContext(code + '\nDotSurface');
 const points = surface.points();
 

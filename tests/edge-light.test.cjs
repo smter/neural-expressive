@@ -28,7 +28,7 @@ function render(frame) {
     return pixels.slice(p, p+3);
   };
 }
-const code = readFileSync(resolve(__dirname, '../edge-light.js'), 'utf8');
+const code = readFileSync(resolve(__dirname, '../skills/google-ai-era-design/assets/opening/edge-light.js'), 'utf8');
 
 test('the floor splits into warm and cool shoulders before the sides light up', () => {
   const split = render(133);

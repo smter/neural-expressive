@@ -14,7 +14,7 @@ function preview() {
       calls.push([name, ...args]);
     };
   }});
-  const code = readFileSync(resolve(__dirname, '../preloader.js'), 'utf8');
+  const code = readFileSync(resolve(__dirname, '../skills/google-ai-era-design/assets/opening/preloader.js'), 'utf8');
   const scene = runInNewContext(code + '\nPreloader', {
     DotSurface: {...layer('field'), first:131, width:1920, height:1080},
     EdgeLight: layer('edges'), SparkFlight: layer('spark'),

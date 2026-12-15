@@ -76,14 +76,27 @@ test('each sparkle is a closed shape with four concave edges', () => {
 test('the skill is portable and its references and offline player resolve locally', () => {
   const refs = resolve(skill, 'references');
   const docs = [resolve(skill, 'SKILL.md'), ...readdirSync(refs).map(name => resolve(refs, name))];
-  const player = resolve(skill, 'assets/studies/index.html');
-  for (const doc of [...docs, player]) {
+  const players = ['studies', 'opening'].map(name => resolve(skill, 'assets', name, 'index.html'));
+  for (const doc of [...docs, ...players]) {
+    const player = players.includes(doc);
     const text = readFileSync(doc, 'utf8');
-    const pattern = doc === player ? /(?:href|src)="([^"]+)"/g : /\]\(([^)]+)\)/g;
+    const pattern = player ? /(?:href|src)="([^"]+)"/g : /\]\(([^)]+)\)/g;
     for (const [, link] of text.matchAll(pattern)) {
-      if (doc !== player && link.startsWith('https://')) continue;
+      if (!player && link.startsWith('https://')) continue;
       const path = resolve(dirname(doc), link.split('#')[0]);
       assert.ok(path.startsWith(skill + require('node:path').sep) && existsSync(path), link);
     }
+  }
+});
+
+test('each numbered board is reachable in the portable index and contains a full-width image', () => {
+  const index = readFileSync(resolve(skill,'references/visual-index.md'),'utf8');
+  const boards = readdirSync(resolve(skill,'assets')).filter(file => /^\d\d-.*\.png$/.test(file));
+  assert.ok(boards.length > 0);
+  for (const board of boards) {
+    assert.ok(index.includes(`(../assets/${board})`), board);
+    const png = readFileSync(resolve(skill,'assets',board));
+    assert.equal(png.toString('ascii',1,4), 'PNG');
+    assert.ok(png.readUInt32BE(16) >= 960 && png.readUInt32BE(20) >= 300, board);
   }
 });

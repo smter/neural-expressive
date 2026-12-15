@@ -2,6 +2,8 @@
 
 Source material is the [Google Design essay](https://design.google/library/google-ai-era-visual-identity) and the supplied *Google in the AI Era* full v32 reel. The essay explains intent. The timings below describe that edit alone. Frame numbers start at zero, both ends inclusive, 1920 × 1080 at 60 fps. For example F390 is 6.5 seconds in. Distances are approximate screen measurements. A cut or a change in sharpness does not establish a specific shader, physics law or easing curve.
 
+For the six-second *Limitless* v42 opening use the [separate 30 fps guide](opening.md). The [article interpretation](design-principles.md) explains which decisions transfer to new products.
+
 ## Shot log and design decisions
 
 | Frames | What to check | Transfer to another product |

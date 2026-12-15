@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {runInNewContext} = require('node:vm');
 const {resolve} = require('node:path');
-const code = readFileSync(resolve(__dirname, '../spark-flight.js'), 'utf8');
+const code = readFileSync(resolve(__dirname, '../skills/google-ai-era-design/assets/opening/spark-flight.js'), 'utf8');
 const {pose} = runInNewContext(code + '\nSparkFlight', {Math});
 
 test('the hold gives way to a slight squeeze and a slow reversal', () => {

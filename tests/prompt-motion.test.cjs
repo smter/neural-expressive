@@ -6,7 +6,7 @@ const {resolve} = require('node:path');
 
 const source = file => readFileSync(resolve(__dirname, '..', file), 'utf8');
 const energy = source('skills/google-ai-era-design/assets/energy.js');
-const {create, rimPoint} = runInNewContext(energy + '\n' + source('prompt-motion.js') + '\n({...PromptMotion, rimPoint: Energy.rimPoint})');
+const {create, rimPoint} = runInNewContext(energy + '\n' + source('skills/google-ai-era-design/assets/prompt-motion.js') + '\n({...PromptMotion, rimPoint: Energy.rimPoint})');
 
 test('focus picks up the current moving edge and finishes before the field settles', () => {
   const m = create();
