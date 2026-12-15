@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motion studies · Neural Expressive</title>
+  <link rel="stylesheet" href="studies.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div><p class="label">Neural Expressive &nbsp; / &nbsp; 60 fps</p><h1>Motion studies</h1></div>
+      <div class="picker"><input type="file" accept="video/*" id="file"><label for="file">Compare local film</label></div>
+    </header>
+    <div class="stage">
+      <figure><canvas width="1920" height="1080" aria-label="Procedural motion study"></canvas><figcaption>Procedural study · simplified artwork</figcaption></figure>
+      <figure hidden id="reference"><video muted playsinline preload="metadata" aria-label="Local v32 reference"></video><figcaption>Local reference <button id="clear">Remove</button></figcaption></figure>
+    </div>
+    <p role="status" id="status"></p>
+    <div class="transport">
+      <button id="play">Play</button>
+      <button id="prev" aria-label="Previous frame">−1</button>
+      <button id="next" aria-label="Next frame">+1</button>
+      <label>F <input id="frame" type="number" min="0" max="3000" value="938" aria-label="Frame number"></label>
+      <span id="time"></span>
+      <select id="speed" aria-label="Playback speed"><option value="0.25">¼×</option><option value="0.5" selected>½×</option><option value="1">1×</option></select>
+      <label><input id="loop" type="checkbox" checked> Loop chapter</label>
+    </div>
+    <input id="seek" type="range" min="0" max="3000" step="1" value="938" aria-label="Seek the whole film">
+    <div class="chapters"><select id="chapter" aria-label="Chapter"></select><p id="beat"></p></div>
+    <nav aria-label="Jump to a cue" id="cues"></nav>
+    <footer>Use ← → to step or enter a frame number. Match the 50-second full v32 edit. Video stays on this device. Pause to compare after seeking.</footer>
+  </main>
+  <img id="cts-aurora-bg" hidden src="../aurora.webp" alt="">
+  <script src="../energy.js"></script><script src="../material-glyphs.js"></script><script src="../marks.js"></script>
+  <script src="../interaction.js"></script>
+  <script src="../surfaces.js"></script><script src="score.js"></script><script src="scenes.js"></script><script src="player.js"></script>
+</body>
+</html>

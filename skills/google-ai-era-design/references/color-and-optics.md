@@ -1,12 +1,10 @@
-# Hue-Shifting Colors & 1 + 1 = 3 Chromatic Optics
+# Color, contact and focus
 
-Reference implementations for **hue-shift** gradients, the continuous spectral wheel, and interactive **1+1=3** additive intersections.
+## A palette for study
 
-![Hue-Shifted Vertical Pills & Continuous Spectral Ring](../assets/06-hue-shift-pills.png)
+![White tints compared with neighboring hue ramps](../assets/06-hue-shift-pills.png)
 
-## Case 10 — Hue-Shifted Vertical Pills vs. Linear Ramps
-
-Hold the core brand hue across the top 42% of the capsule, then rotate into its neighboring high-luminance hue across `68%–100%`:
+As the surface brightens, shift toward another hue so the bright region carries information. Give a component a recognizable base and reserve its brightest accent for the active edge. Compare it with a tint at the same size and on the same background. The stops below come from this prototype. They are working examples, not a published token set. In a new brand, choose a neighboring or complementary accent with similar visual separation and check text contrast independently.
 
 ```css
 .v-pill-blue   { background: linear-gradient(180deg, #3186ff 0%, #3d8aff 42%, #7199ff 68%, #a9a8ff 100%); }
@@ -15,19 +13,33 @@ Hold the core brand hue across the top 42% of the capsule, then rotate into its 
 .v-pill-green  { background: linear-gradient(180deg, #01af57 0%, #0fb36c 42%, #45bfb8 70%, #79c8ff 100%); }
 ```
 
-Pair a toggle (`data-cmode="hueshift"` vs `data-cmode="linear"`) so reviewers immediately see why straight white-interpolation (`#3186ff → #99c2ff`, `#fec802 → #fee792`) goes chalky while hue-shifting retains optical vibrancy.
+## From the G to a spectral ring · F384–454
 
-## Case 11 — Continuous Spectral Ring & 12 Orbiting Droplets
+Keep the center fixed. The approximate width changes from 353 at F389 to 403 at F390 and 612 at F406. Defocus and withdraw the crossbar, then switch to a closed annulus at F390. The color order changes in that cut. Keep the inner hole clean. Rotate the hue field clockwise with deceleration. The first blue satellite appears at F407, red follows at F409, then four groups develop. Recoil from F439. Avoid starting with all twelve dots in place.
 
-Render a `34px`-stroke circular ring using `ctx.createConicGradient(0, 0, 0)` with smooth transitional bridge stops (`#3186ff → #978eff → #ff60a8 → #fc423f → #fec802 → #01af57 → #34c3e8 → #3186ff`). Orbit 12 sized droplets (`r = 6..11px`) at `0.72×` the ring’s angular speed; accelerate orbital speed on pointer hover and apply a decaying radial spring pulse (`rr = d.r + ringPulse * 14`) on click.
+`Energy.orbit(ctx, x, y, frame, scale)` renders the ring from F390 onward. At scale 1 allow roughly 960 px square around the center. The demo uses a scale of 0.335 on a 320 px square. For another mark, select an anchor and geometric relationship that survives the cut. Preserve the small delay between the primary and secondary actions.
 
----
+## Stretch before defocus · F1284–1414
 
-![Interactive 1+1=3 Chromatic Intersection Lab](../assets/07-one-plus-one-equals-three.png)
+[Inspect the teal sequence](../assets/studies/index.html#F1284). Draw on `#000d11`. Start with a 220 px circle, then stretch it. Enlarge again to 962 × 450 and pull back about 9%. Let focus keep changing as the outer shape settles. Move the cyan highlight toward the right. Use a radial cap profile with a feathered transition to the straight edge, or a blurred duplicate behind a directional mask. Leave the left edge and any label sharp. A single global blur fails this check. After F1350, stagger a vertical column of shapes around the same centerline.
 
-## Case 12 — Interactive Draggable `1 + 1 = 3` Intersection Lab
+```js
+// Classic script assets/energy.js, using the study artboard and background
+ctx.fillStyle = '#000d11';
+ctx.fillRect(0, 0, 1920, 1080);
+Energy.capsule(ctx, 960, 540, 1349);
+const {width, height, spread} = Energy.focusPose(1349);
+```
 
-Physical alpha blending darkens overlapping colors. To achieve luminous **1+1=3** intersections at 60fps with zero WebGL overhead, duplicate the draggable `<circle>` inside a `<g clip-path="url(#clip-sq)">` clipped to the companion rounded square and fill the clipped duplicate with the unexpected third-hue radial gradient:
+The current renderer softens both color and alpha on a separate transparent layer. It does not require the sample background. [Inspect the cap](../assets/13-local-light.png) on a light ground and a dark one. `Energy.softSurface(ctx, sigma, axis, dx, paint)` draws around a translated origin. `axis` gives the sharp and soft endpoints as `[x0,y0,x1,y1]`, `dx` offsets the blurred exposure and `paint` receives the drawing context. Keep the artwork and blur inside its 1200 × 640 scratch layer. Put ink, focus indication and hit testing on a stable layer above it. Compare scan lines across the center using [the measurement notes](film.md). Width, height and focus have different keyframes.
+
+## 1 + 1 = 3
+
+![Interactive contact colors](../assets/07-one-plus-one-equals-three.png)
+
+For diffuse layers in an icon, [follow the hidden corner](icons-and-identity.md#trace-the-hidden-corner). The geometric study below uses a sharp boundary.
+
+Design a third, brighter hue that occupies just the intersection. Ordinary opacity mixing cannot guarantee the desired color. The demo uses a clipped duplicate of the moving path. For two independent fills and a designed contact, give the duplicate the same transform as the original. No light should remain when the paths separate. This is an art-directed overlap, not a physical lighting simulation.
 
 ```html
 <svg class="opo-svg" viewBox="0 0 220 180">
@@ -48,7 +60,7 @@ Physical alpha blending darkens overlapping colors. To achieve luminous **1+1=3*
 </svg>
 ```
 
-### Four authentic third-hue recipes
+### Four demo recipes
 
 | Companion Square | Draggable Sphere | Clipped Intersection (`1+1=3`) |
 | --- | --- | --- |
@@ -57,4 +69,4 @@ Physical alpha blending darkens overlapping colors. To achieve luminous **1+1=3*
 | Yellow `#ffe600` | Amber `#ffd026 → #ff9900` | Rose Pink Bloom `#ffd4f7 → #ffa2ea → #ffbf80` |
 | Mint `#aef5b7` | Green `#19c86d → #009444` | Electric Cyan `#96f2ff → #48d4ff → #17c694` |
 
-Synchronize `cx`/`cy` on both `.opo-circ` and `.opo-ix` during `pointermove` (with `setPointerCapture`) and lerp toward `(92, 82)` for **Collide & Ignite** or `(160, 114)` for **Separate**.
+Synchronize the positions of `.opo-circ` and `.opo-ix`. Use the SVG inverse screen transform for a letterboxed viewport. Capture and release pointer input, including cancellation. Supply keyboard-accessible collide and separate controls. Verify full separation, a thin overlap and a deep overlap for every pair. Use a unique ID prefix when rendering the example more than once.

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Google AI Era Design"
+  short_description: "Design AI interfaces, icon families and expressive motion"
+  brand_color: "#2369E8"
+  default_prompt: "Use $google-ai-era-design to design this flow from the final result back to the first action, with clear handoffs and edits I can verify."

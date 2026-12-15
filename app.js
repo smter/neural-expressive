@@ -50,175 +50,582 @@
   }
 
   // --------------------------------------------------------------------------
-  // 2. Adaptive Top Navigation & Active Chapter Highlighting
+  // 2. Section navigation
   // --------------------------------------------------------------------------
-  const topNav = document.getElementById("top-nav");
-  const chapPills = Array.from(document.querySelectorAll(".chap-pill"));
-  const sections = Array.from(document.querySelectorAll("section.act"));
-  const lightSectionIds = new Set(["act-products", "act-icons", "act-wordmark"]);
-
-  function updateNavOnScroll() {
-    const mid = window.scrollY + window.innerHeight * 0.32;
-    let currentId = "act-hero";
-    for (const sec of sections) {
-      if (sec.offsetTop <= mid) currentId = sec.id;
+  const chapters = Array.from(document.querySelectorAll(".chapter-pills a"));
+  const sections = chapters.map(link => document.querySelector(link.hash));
+  const menu = document.getElementById("chapter-menu");
+  const header = document.getElementById("top-nav");
+  function openMenu(open) {
+    menu.setAttribute("aria-expanded", String(open));
+    header.classList.toggle("menu-open", open);
+  }
+  menu.addEventListener("click", () => {
+    const opening = !header.classList.contains("menu-open");
+    openMenu(opening);
+    if (opening) chapters[0].focus({preventScroll: true});
+  });
+  document.addEventListener("click", event => {
+    if (header.classList.contains("menu-open") && !menu.contains(event.target)) openMenu(false);
+  });
+  header.addEventListener("focusout", event => {
+    if (!header.contains(event.relatedTarget)) openMenu(false);
+  });
+  header.addEventListener("keydown", event => {
+    if (event.key === "Escape" && header.classList.contains("menu-open")) {
+      openMenu(false);
+      menu.focus();
     }
-    chapPills.forEach((p) => p.classList.toggle("active", p.dataset.section === currentId));
-    if (topNav) topNav.classList.toggle("on-light", lightSectionIds.has(currentId));
+  });
+  function updateNavOnScroll() {
+    const current = sections.findLastIndex(section => section.getBoundingClientRect().top <= Math.max(header.offsetHeight + 1, innerHeight * 0.32));
+    chapters.forEach((link, index) => {
+      if (index === current) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
   }
   window.addEventListener("scroll", updateNavOnScroll, { passive: true });
+  window.addEventListener("resize", updateNavOnScroll);
   updateNavOnScroll();
 
   // --------------------------------------------------------------------------
-  // 3. ACT I — Hero Diamond Dot-Matrix Field (v0 f_017) & Prompt Choreography
-  // --------------------------------------------------------------------------
-  const heroSection = document.getElementById("act-hero");
-  const dotCanvas = document.getElementById("hero-dotfield");
-  let heroEnergyPulse = 0;
-
-  if (dotCanvas) {
-    const ctx = dotCanvas.getContext("2d");
-    let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let mouse = { x: 0.5, y: 0.5 };
-
-    function resizeDots() {
-      const rect = dotCanvas.getBoundingClientRect();
-      w = rect.width || window.innerWidth;
-      h = rect.height || window.innerHeight;
-      dotCanvas.width = Math.round(w * dpr);
-      dotCanvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Run continuous effects only on visible surfaces. Reduced motion paints a still
+  // on entry and on interaction, including after a live preference change.
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  function onStage(el, paint) {
+    let active = false, raf = 0;
+    function tick(ts) {
+      raf = 0;
+      if (!active || document.hidden) return;
+      const keepDrawing = paint(ts);
+      if (!motion.matches && keepDrawing !== false) raf = requestAnimationFrame(tick);
     }
-    resizeDots();
-    window.addEventListener("resize", resizeDots);
-    window.addEventListener("pointermove", (e) => {
-      mouse.x = e.clientX / Math.max(window.innerWidth, 1);
-      mouse.y = e.clientY / Math.max(window.innerHeight, 1);
-    }, { passive: true });
-
-    function renderDots(ts) {
-      const t = ts * 0.001;
-      heroEnergyPulse *= 0.965;
-      ctx.clearRect(0, 0, w, h);
-      const step = 28;
-      const cols = Math.ceil(w / step) + 1;
-      const rows = Math.ceil(h / step) + 1;
-      const cx = w * (0.5 + (mouse.x - 0.5) * 0.14);
-      const cy = h * (0.44 + (mouse.y - 0.5) * 0.12);
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = c * step;
-          const y = r * step;
-          const dx = x - cx;
-          const dy = y - cy;
-          const dist = Math.hypot(dx, dy);
-          const wave = Math.sin(dist * 0.014 - t * 1.9) * 0.5 + 0.5;
-          const radialFade = Math.max(0, 1 - dist / (Math.max(w, h) * 0.62));
-          const surge = heroEnergyPulse * Math.exp(-Math.pow((dist - (1 - heroEnergyPulse) * 460) / 90, 2));
-          const alpha = (0.08 + wave * 0.26 + surge * 0.72) * radialFade;
-          if (alpha < 0.03) continue;
-          const sz = 1.6 + wave * 2.2 + surge * 3.4;
-          const hueMix = (c / cols) * 0.6 + (r / rows) * 0.4;
-          const cr = Math.round(115 + hueMix * 82);
-          const cg = Math.round(92 + (1 - hueMix) * 70);
-          const cb = 255;
-          ctx.fillStyle = `rgba(${cr},${cg},${cb},${Math.min(alpha, 0.95).toFixed(3)})`;
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(Math.PI / 4);
-          ctx.fillRect(-sz * 0.5, -sz * 0.5, sz, sz);
-          ctx.restore();
-        }
-      }
-      requestAnimationFrame(renderDots);
+    function refresh() {
+      cancelAnimationFrame(raf);
+      if (active && !document.hidden) raf = requestAnimationFrame(tick);
     }
-    requestAnimationFrame(renderDots);
+    new IntersectionObserver(([entry]) => { active = entry.isIntersecting; refresh(); }).observe(el);
+    document.addEventListener("visibilitychange", refresh);
+    motion.addEventListener("change", refresh);
+    window.addEventListener("resize", refresh);
+    document.addEventListener("click", () => { if (motion.matches) refresh(); });
+    return refresh;
   }
 
-  // Hero prompt form & presets
+  const lights = LightDemos.mount(motion,Trip.state);
+
+  // One clock drives the opening, its controls, and the reveal of the real form.
+  const preview = document.getElementById("dot-preview");
+  const root = document.documentElement;
+  const dotClose = document.getElementById("dot-close");
+  const dotPlay = document.getElementById("dot-play");
+  const dotSeek = document.getElementById("dot-seek");
+  const dotFrame = document.getElementById("dot-frame");
+  const dotSpeed = document.getElementById("dot-speed");
+  const dotShape = document.getElementById("dot-shape");
+  const light = document.getElementById("dot-light");
+  const edge = document.getElementById("dot-edge");
+  const glow = document.getElementById("dot-glow");
+  const dotMode = document.getElementById("dot-mode");
+  const {impact, anchor, fps, last} = Preloader;
+  let first = 0;
+  dotSeek.min = first;
+  dotSeek.max = last;
+  let drawPreview, position = first, running = false, previousTick = null, dotRaf = 0;
+
+  function paintDots() {
+    const film = preview.classList.contains("film");
+    const projection = film && position < Opening.interactive
+      ? Opening.projection(position, preview.getBoundingClientRect(), promptForm.getBoundingClientRect())
+      : null;
+    if (film && (position >= Opening.start || position === first)) {
+      for (const [key, value] of Object.entries(Opening.reveal(position))) {
+        root.style.setProperty(`--intro-${key}`, value);
+      }
+    }
+    // Let the user type as soon as the overlay disappears. Title and nav
+    // finish fading in on the same clock, without painting hidden canvases.
+    if (film && !projection) {
+      if (preview.open) preview.close();
+      return;
+    }
+    const shape = dotShape.getAttribute("aria-pressed") === "true" ? "diamond" : "circle";
+    const instant = Math.min(position, last);
+    drawPreview(instant, {
+      mode: dotMode.value, shape, projection,
+      lit: light.getAttribute("aria-pressed") === "true",
+      showEdges: edge.getAttribute("aria-pressed") === "true",
+      showGlow: glow.getAttribute("aria-pressed") === "true",
+    });
+    const frame = Math.round(instant);
+    dotSeek.value = frame;
+    dotFrame.textContent = `F${frame}`;
+  }
+  function tickDots(now) {
+    if (!running || document.hidden) return;
+    if (preview.open && preview.classList.contains("film") && window.scrollY) window.scrollTo(0,0);
+    const elapsed = now - (previousTick ?? now);
+    previousTick = now;
+    const next = position + elapsed * fps * Number(dotSpeed.value) / 1000;
+    const film = preview.classList.contains("film");
+    if (film && next >= Opening.end) {
+      closeOpening();
+      return;
+    }
+    position = film ? next : first + (next - first) % (last - first + 1);
+    paintDots();
+    dotRaf = requestAnimationFrame(tickDots);
+  }
+  function syncDots() {
+    cancelAnimationFrame(dotRaf);
+    previousTick = null;
+    if (running && !document.hidden) dotRaf = requestAnimationFrame(tickDots);
+  }
+  function setDotPlayback(play) {
+    running = play;
+    dotPlay.dataset.playing = String(play);
+    dotPlay.setAttribute("aria-label", play ? "Pause" : "Play");
+    syncDots();
+  }
+  function seekDots(frame) {
+    setDotPlayback(false);
+    position = Math.max(first, Math.min(last, Math.round(frame)));
+    paintDots();
+  }
+  const endTour = document.getElementById("dot-end-tour");
+  let afterOpening = null;
+  function closeOpening() {
+    const next = afterOpening;
+    afterOpening = null;
+    endTour.hidden = true;
+    setDotPlayback(false);
+    root.classList.remove("opening");
+    if (!heroSection.classList.contains("energized")) updatePrompt("idle");
+    for (const key of Object.keys(Opening.reveal(0))) root.style.removeProperty(`--intro-${key}`);
+    preview.close();
+    if (next && reelActive) next();
+  }
+  // The public film plays once. The existing direct preview link keeps its
+  // transport controls for deterministic rendering checks outside the tour.
+  function showDots(withControls = false, next = null) {
+    if (preview.open) return;
+    if (running) closeOpening();
+    const surface = document.getElementById("dot-surface");
+    drawPreview ??= Preloader.createRenderer(surface);
+    preview.classList.toggle("film", !withControls);
+    dotClose.setAttribute("aria-label", withControls ? "Close film" : "Skip opening");
+    if (!withControls) {
+      afterOpening = next;
+      endTour.hidden = !next;
+      root.classList.add("opening");
+      window.scrollTo({top: 0, behavior: "instant"});
+      if (!heroSection.classList.contains("energized")) holdHeroRim();
+      dotMode.value = "full";
+      first = 0;
+      dotSeek.min = 0;
+      dotSpeed.value = "1";
+      for (const toggle of [dotShape, light, edge, glow]) toggle.setAttribute("aria-pressed", "true");
+    }
+    position = motion.matches ? anchor : first;
+    root.classList.remove("intro-pending");
+    preview.showModal();
+    // Start on the dialog itself. Tab still reaches Pause and Skip in order.
+    (withControls ? dotPlay : preview).focus({preventScroll: true});
+    paintDots();
+    setDotPlayback(!motion.matches);
+  }
+  endTour.addEventListener("click", () => stopReel());
+  document.getElementById("dot-open").addEventListener("click", () => {
+    if (reelActive) stopReel();
+    showDots();
+  });
+  dotClose.addEventListener("click", closeOpening);
+  preview.addEventListener("cancel", event => {
+    event.preventDefault();
+    if (reelActive) stopReel(); else closeOpening();
+  });
+  new ResizeObserver(() => {
+    if (preview.open && !running && preview.classList.contains("film")) paintDots();
+  }).observe(preview);
+  document.getElementById("dot-anchor").addEventListener("click", () => seekDots(anchor));
+  dotPlay.addEventListener("click", () => {
+    if (running) setDotPlayback(false);
+    else {
+      if (preview.classList.contains("film") && motion.matches && position === anchor) seekDots(0);
+      setDotPlayback(true);
+    }
+  });
+  dotMode.addEventListener("change", () => {
+    first = dotMode.value === "impact" ? impact : 0;
+    dotSeek.min = first;
+    // Keep a paused contact pose for a direct comparison of the two modes.
+    if (running || position < first) position = first;
+    paintDots();
+    syncDots();
+  });
+  dotSeek.addEventListener("input", () => seekDots(dotSeek.valueAsNumber));
+  for (const toggle of [dotShape, light, edge, glow]) {
+    toggle.addEventListener("click", () => {
+      toggle.setAttribute("aria-pressed", String(toggle.getAttribute("aria-pressed") !== "true"));
+      paintDots();
+    });
+  }
+  preview.addEventListener("keydown", event => {
+    if (preview.classList.contains("film") || event.target === dotSpeed || event.target === dotMode || event.metaKey || event.altKey || event.ctrlKey) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      seekDots(dotSeek.valueAsNumber + (event.key === "ArrowRight" ? 1 : -1));
+    }
+  });
+  document.addEventListener("visibilitychange", syncDots);
+  motion.addEventListener("change", () => {
+    if (!motion.matches || (!preview.open && !running)) return;
+    if (reelActive) stopReel();
+    else if (preview.classList.contains("film")) closeOpening();
+    else seekDots(anchor);
+  });
+  function openDotLink() {
+    if (reelActive) stopReel();
+    if (preview.open || running) closeOpening();
+    if (location.hash === "#preloader") showDots(true);
+    else if (location.hash && matchMedia("(pointer: coarse)").matches) {
+      // Mobile fragment navigation can be interrupted by a changing visual viewport.
+      const target = document.getElementById(location.hash.slice(1));
+      target?.scrollIntoView({behavior:"instant",block:"start"});
+    }
+  }
+  window.addEventListener("hashchange", openDotLink);
+
+  // 3. The opening and every interaction share one native text field.
+  const heroSection = document.getElementById("act-hero");
   const promptTheater = document.getElementById("prompt-theater");
   const promptForm = document.getElementById("hero-prompt-form");
   const promptInput = document.getElementById("hero-prompt-input");
+  const plus = document.getElementById("prompt-plus");
+  const mic = document.getElementById("hero-mic-btn");
+  const chatButton = document.getElementById("hero-chat-btn");
+  const send = document.getElementById("hero-submit-btn");
+  const stop = document.getElementById("prompt-stop");
+  const status = document.getElementById("prompt-status");
   const respCard = document.getElementById("hero-response-card");
   const respTag = document.getElementById("resp-tag");
   const respBody = document.getElementById("resp-body");
   const respSources = document.getElementById("resp-sources");
   const respClose = document.getElementById("resp-close");
+  const dotCanvas = document.getElementById("hero-dotfield");
+  const traceCanvas = document.getElementById("prompt-trace");
+  const waveCanvas = document.getElementById("prompt-wave");
+  const feedback = PromptMotion.create();
+  const voiceQuestion = "When is my flight?";
+  let pinned = false, composing = false, promptVoiceStart = 0, promptTimer;
+
+  // Change the backing store in the same frame as its repaint. Clearing it
+  // in ResizeObserver would erase the trace while the phone width expands.
+  function promptContext(canvas) {
+    const scale = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale);
+    const ctx = canvas.getContext("2d");
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+    return ctx;
+  }
+
+  function drawPromptWave(now) {
+    const ctx = promptContext(waveCanvas);
+    const w = waveCanvas.clientWidth, h = waveCanvas.clientHeight;
+    const seconds = motion.matches ? 1 : (now - promptVoiceStart) / 1000;
+    ctx.fillStyle = "#e0e9ff";
+    ctx.beginPath();
+    for (let x = w - 2; x > 1; x -= 6) {
+      const age = seconds - (1 - x / w) * 0.85;
+      const envelope = Energy.unit(age, 0, 0.22) * (1 - Energy.unit(age, 1, 1.45));
+      const amplitude = Math.abs(Math.sin(9 * age) * Math.cos(34 * age) + 0.24 * Math.sin(13 * age));
+      const taper = Math.exp(-4.2 * (2 * x / w - 1) ** 2);
+      const bar = 3 + (h - 3) * taper * envelope * Math.min(1, amplitude);
+      ctx.roundRect(x - 1.5, (h - bar) / 2, 3, bar, 1.5);
+    }
+    ctx.fill();
+  }
+
+  // Keep one native input. Its gradient follows the insertion point, including
+  // when a long line scrolls, without a second copy of the text on top.
+  const ink = document.createElement("canvas").getContext("2d");
+  function measureInk() {
+    const pos = promptInput.selectionStart;
+    const tint = !composing && pos > 0 && pos === promptInput.selectionEnd &&
+      document.activeElement === promptInput && promptTheater.dataset.state === "idle" && respCard.inert;
+    promptInput.classList.toggle("tinted", tint);
+    if (!tint) return;
+    const font = getComputedStyle(promptInput);
+    ink.font = `${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
+    ink.letterSpacing = font.letterSpacing;
+    const x = ink.measureText(promptInput.value.slice(0, pos)).width - promptInput.scrollLeft;
+    promptInput.style.setProperty("--ink-end", `${x}px`);
+  }
+  promptInput.addEventListener("scroll", measureInk);
+  promptInput.addEventListener("selectionchange", measureInk);
+  new ResizeObserver(measureInk).observe(promptInput);
+  document.fonts.ready.then(measureInk);
+
+  function paintHero(now) {
+    const on = heroSection.classList.contains("energized");
+    const pose = feedback.sample(now, motion.matches);
+    if (on) {
+      const ctx = promptContext(dotCanvas);
+      const w = dotCanvas.clientWidth, h = dotCanvas.clientHeight;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, 0.87 + pose.lift);
+      Energy.field(ctx, w, h, pose.phase, pose.hue, Math.max(12, Math.min(w / 78, h / 31)));
+      ctx.restore();
+      const color = `rgb(${Energy.mix(235, 196, pose.hue)} ${Energy.mix(102, 117, pose.hue)} ${Energy.mix(125, 232, pose.hue)})`;
+      promptInput.style.setProperty("--ink-color", color);
+    }
+    const trace = promptContext(traceCanvas);
+    // A rounded CSS pixel on each layer can put the bright line inside
+    // the mask on one side. Align the entire rim in fractional CSS pixels.
+    const bounds = traceCanvas.getBoundingClientRect();
+    const pill = promptForm.getBoundingClientRect();
+    if (bounds.width && bounds.height) {
+      trace.setTransform(traceCanvas.width / bounds.width, 0, 0, traceCanvas.height / bounds.height, 0, 0);
+      for (const edge of pose.outgoing ? [pose.outgoing, pose] : [pose]) {
+        Energy.ribbon(trace, pill.left - bounds.left + pill.width / 2, pill.top - bounds.top + pill.height / 2,
+          pill.width + 1, pill.height + 1, edge.head, edge.span, edge.alpha);
+      }
+    }
+    const state = promptTheater.dataset.state;
+    const voice = state === "voice" || state === "chat";
+    if (voice) drawPromptWave(now);
+    return pose.active || voice;
+  }
+  const refreshHero = onStage(dotCanvas, paintHero);
+  const surfaces = new ResizeObserver(refreshHero);
+  for (const canvas of [dotCanvas, traceCanvas, waveCanvas]) surfaces.observe(canvas);
+
+  function holdHeroRim() {
+    const now = performance.now();
+    feedback.cue("hold", now);
+    paintHero(now);
+  }
+  holdHeroRim();
+  feedback.cue("idle", performance.now());
+
+  function updatePrompt(cue) {
+    const state = promptTheater.dataset.state;
+    const length = Array.from(promptInput.value.trim()).length;
+    const editing = promptForm.contains(document.activeElement) && document.activeElement !== plus;
+    const on = pinned || state !== "idle" || (editing && respCard.inert);
+    const wasOn = heroSection.classList.contains("energized");
+    heroSection.classList.toggle("energized", on);
+    promptTheater.dataset.filled = String(length > 0);
+    send.disabled = !length || composing || state !== "idle";
+    mic.disabled = state !== "idle" || promptInput.value.trimEnd().length + 1 + voiceQuestion.length > promptInput.maxLength;
+    chatButton.disabled = state !== "idle";
+    stop.disabled = state === "idle";
+    stop.setAttribute("aria-label", state === "generating" ? "Stop generating" : "Stop voice demo");
+    measureInk();
+    if (on && !wasOn && cue !== "send") cue = "focus";
+    if (!on && (wasOn || cue)) cue = "idle";
+    if (cue) feedback.cue(cue, performance.now(), length);
+    refreshHero();
+  }
 
   const PRESET_REPLIES = {
     alaska: {
-      tag: "Gemini · Multimodal Imagination",
-      text: "March in Fairbanks brings crisp -12°C twilight skies, snowshoe trails across Chena Ridge, and peak emerald aurora borealis curtains around 1:30–2:30 AM over Birch Lake.",
-      sources: ["✦ Northern Lights Map", "✓ Packing List (6 items)", "◎ Birch Lake, AK"],
+      tag: "Imagine Alaska",
+      text: "Picture a trail through snow-covered spruce. At the edge of Birch Lake, you switch off your headlamp. A ribbon of green slowly unfolds across the sky.",
+      source: "Birch Lake, Alaska",
     },
     flight: {
-      tag: "Gmail · Live Synthesis",
-      text: "Your trip to Fairbanks (FAI) is set for March 15 to March 22. Denali Airways flight DA-418 departs Sunday at 11:30 AM—added to your Calendar.",
-      sources: ["✉ Booking Confirmation · Denali Airways", "◷ Calendar · Mar 15–22", "✦ 3 sources"],
+      tag: "Flight details",
+      text: "Your sample booking runs from March 15 to March 22. Flight DA-418 leaves for Fairbanks at 11:30 AM.",
+      source: "Sample booking · Denali Airways",
     },
     itinerary: {
-      tag: "Expedia · Agentic Planning",
-      text: "Day 1: Arrive Fairbanks & geothermal soak at Chena Hot Springs. Day 2: Guided snowshoe trek & aurora viewing camp. Day 3: Dog-sledding across Tanana Valley.",
-      sources: ["✦ Expedia Trip Draft", "☀ Aurora Kp-5 Forecast", "○ Shared with Angana"],
+      tag: "Three days in Fairbanks",
+      text: "Spend the first evening at Chena Hot Springs. The next day, try snowshoeing and stay out for the northern lights. Save the last morning for a dog sled ride.",
+      source: "Sample itinerary · Fairbanks, Alaska",
     },
   };
-
-  let heroGenTimer = null;
-  function runHeroPrompt(queryText) {
-    if (!promptTheater || !respCard) return;
-    const q = (queryText || "").trim() || "Help me imagine Alaska";
-    if (promptInput) promptInput.value = q;
-    clearTimeout(heroGenTimer);
-    heroEnergyPulse = 1;
-    if (heroSection) heroSection.classList.add("energized");
-    promptTheater.dataset.state = "generating";
+  function tripReply(query) {
+    return Trip.answer(query) || (/flight|gmail|航班|机票/i.test(query) ? PRESET_REPLIES.flight
+      : /itinerary|plan|行程|规划|计划/i.test(query) ? PRESET_REPLIES.itinerary
+      : /alaska|阿拉斯加/i.test(query) ? PRESET_REPLIES.alaska
+      : {tag:"Local preview",text:"Try asking about Alaska, your flight, your packing list or your itinerary."});
+  }
+  const trip = Trip.mount(lights,tripReply);
+  // The small composer keeps a real selection, IME and submit path of its own.
+  const dockForm = document.getElementById("dock-form");
+  const dockInput = dockForm.querySelector("input");
+  const dockAnswer = document.querySelector(".dock-answer");
+  const dockMic = document.getElementById("dock-mic");
+  let dictation;
+  function cancelDictation() {
+    clearTimeout(dictation);
+    dictation = null;
+    dockMic.setAttribute("aria-pressed", "false");
+    dockMic.setAttribute("aria-label", "Preview voice input");
+    dockAnswer.textContent = "";
+  }
+  dockMic.addEventListener("click", () => {
+    if (dictation) return cancelDictation();
+    const phrase = "What date is my flight?";
+    const draft = dockInput.value.trimEnd();
+    const value = draft ? `${draft} ${phrase}` : phrase;
+    if (value.length > dockInput.maxLength) {
+      dockAnswer.textContent = "Shorten the question to add a voice example.";
+      return;
+    }
+    dockMic.setAttribute("aria-pressed", "true");
+    dockMic.setAttribute("aria-label", "Cancel voice preview");
+    dockAnswer.textContent = "Simulating voice input…";
+    dictation = setTimeout(() => {
+      cancelDictation();
+      dockInput.value = value;
+      dockAnswer.textContent = "Voice example added.";
+      if (document.activeElement === dockMic) dockInput.focus({preventScroll:true});
+    }, 1380);
+  });
+  dockForm.addEventListener("keydown", event => {
+    if (event.key === "Escape" && dictation) cancelDictation();
+  });
+  dockInput.addEventListener("compositionstart", cancelDictation);
+  document.getElementById("dock-example").addEventListener("click", () => {
+    cancelDictation();
+    dockInput.value = "What date is my flight?";
+    dockInput.focus();
+  });
+  dockInput.addEventListener("input", cancelDictation);
+  dockForm.addEventListener("submit", event => {
+    event.preventDefault();
+    cancelDictation();
+    const query = dockInput.value.trim();
+    dockAnswer.textContent = !query ? "Type a question or use + for an example." :
+      tripReply(query).text;
+  });
+  function hideResponse() {
+    respCard.inert = true;
     respCard.classList.remove("visible");
+  }
+  function editPrompt() {
+    if (reelActive) stopReel();
+    clearTimeout(promptTimer);
+    hideResponse();
+    promptTheater.dataset.state = "idle";
+    status.textContent = "";
+    const answering = !heroSection.classList.contains("energized");
+    promptInput.focus({preventScroll:true});
+    updatePrompt(answering ? undefined : "settle");
+  }
+  function runHeroPrompt(queryText) {
+    const q = queryText.trim();
+    if (!q || composing) return;
+    clearTimeout(promptTimer);
+    hideResponse();
+    if (promptInput.value !== queryText) promptInput.value = queryText;
+    if (document.activeElement === send) promptInput.focus({preventScroll:true});
+    promptTheater.dataset.state = "generating";
+    status.textContent = "Thinking…";
+    updatePrompt("send");
     Sound.chord([440, 587.33, 880]);
-
-    const lower = q.toLowerCase();
-    const data = lower.includes("flight") || lower.includes("gmail")
-      ? PRESET_REPLIES.flight
-      : lower.includes("itinerary") || lower.includes("plan")
-      ? PRESET_REPLIES.itinerary
-      : lower.includes("alaska")
-      ? PRESET_REPLIES.alaska
-      : {
-          tag: "Gemini · AI Mode",
-          text: `Synthesizing across Search, Workspace, and Maps for “${q}” — luminous hue-shifted energy indicates active reasoning and softly recedes as your answer arrives.`,
-          sources: ["✦ AI Overview", "G Search Grounding", "⚡ Real-time synthesis"],
-        };
-
-    heroGenTimer = setTimeout(() => {
+    const data = tripReply(q);
+    promptTimer = setTimeout(() => {
+      if (document.activeElement === stop) promptInput.focus({preventScroll:true});
       promptTheater.dataset.state = "idle";
       respTag.textContent = data.tag;
       respBody.textContent = data.text;
-      respSources.innerHTML = data.sources.map((s) => `<span class="resp-src-pill">${s}</span>`).join("");
+      respSources.textContent = data.source || "";
+      respCard.firstElementChild.scrollTop = 0;
+      respCard.inert = false;
       respCard.classList.add("visible");
+      status.textContent = data.text;
+      updatePrompt("settle");
       Sound.chime(659.25, 0.35, 0.045);
-      setTimeout(() => { if (heroSection) heroSection.classList.remove("energized"); }, 1400);
     }, 1150);
   }
 
-  if (promptForm) {
-    promptForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      runHeroPrompt(promptInput ? promptInput.value : "");
-    });
-  }
-  document.querySelectorAll(".p-chip").forEach((chip) => {
-    chip.addEventListener("click", () => runHeroPrompt(chip.dataset.prompt));
+  promptForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if (promptTheater.dataset.state !== "idle" || composing) return;
+    if (reelActive) stopReel();
+    runHeroPrompt(promptInput.value);
   });
-  if (respClose && respCard) {
-    respClose.addEventListener("click", () => respCard.classList.remove("visible"));
+  promptForm.addEventListener("click", event => {
+    if (event.target === promptForm && promptTheater.dataset.state === "idle") promptInput.focus();
+  });
+  promptForm.addEventListener("focusin", () => updatePrompt());
+  promptForm.addEventListener("focusout", event => {
+    if (!promptForm.contains(event.relatedTarget)) queueMicrotask(() => updatePrompt());
+  });
+  promptInput.addEventListener("compositionstart", () => { composing = true; updatePrompt(); });
+  promptInput.addEventListener("compositionend", () => { composing = false; updatePrompt(); });
+  promptInput.addEventListener("input", () => {
+    if (reelActive) stopReel();
+    const interrupted = promptTheater.dataset.state !== "idle";
+    clearTimeout(promptTimer);
+    promptTheater.dataset.state = "idle";
+    status.textContent = "";
+    hideResponse();
+    updatePrompt(interrupted ? "settle" : "edit");
+  });
+  heroSection.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || event.isComposing || composing || event.keyCode === 229) return;
+    if (promptTheater.dataset.state !== "idle" || !respCard.inert) editPrompt();
+    else if (promptForm.contains(event.target)) event.target.blur();
+  });
+  document.querySelectorAll(".p-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      if (reelActive) stopReel();
+      runHeroPrompt(chip.dataset.prompt);
+      heroSection.scrollIntoView();
+    });
+  });
+  respClose.addEventListener("click", editPrompt);
+  stop.addEventListener("click", editPrompt);
+  plus.addEventListener("click", () => {
+    pinned = !pinned;
+    plus.setAttribute("aria-pressed", String(pinned));
+    updatePrompt();
+  });
+  function previewVoice(chat) {
+    if (reelActive) stopReel();
+    if (promptTheater.dataset.state !== "idle" || composing) return;
+    hideResponse();
+    promptVoiceStart = performance.now();
+    promptTheater.dataset.state = chat ? "chat" : "voice";
+    promptForm.querySelector(".prompt-voice span").textContent = chat ? "Chat demo" : "Voice demo";
+    status.textContent = chat ? "You · When is my flight?" : "Playing a simulated voice question";
+    updatePrompt("edit");
+    stop.focus({preventScroll:true});
+    if (chat) {
+      promptTimer = setTimeout(() => {
+        promptVoiceStart = performance.now();
+        status.textContent = "Demo · March 15 at 11:30 AM.";
+        promptTimer = setTimeout(finishVoice, 2400);
+      }, 2000);
+    } else {
+      promptTimer = setTimeout(finishVoice, 2160);
+    }
+    function finishVoice() {
+      if (!chat) {
+        const draft = promptInput.value.trimEnd();
+        promptInput.value = draft ? `${draft} ${voiceQuestion}` : voiceQuestion;
+      }
+      promptTheater.dataset.state = "idle";
+      if (document.activeElement === stop) promptInput.focus({preventScroll:true});
+      status.textContent = chat ? "Voice chat demo finished" : "Voice example ready to edit";
+      updatePrompt("edit");
+    }
   }
-  const heroMicBtn = document.getElementById("hero-mic-btn");
-  if (heroMicBtn) {
-    heroMicBtn.addEventListener("click", () => runHeroPrompt("What date is my flight to Fairbanks?"));
-  }
+  mic.addEventListener("click", () => previewVoice(false));
+  chatButton.addEventListener("click", () => previewVoice(true));
+  updatePrompt("idle");
 
   // --------------------------------------------------------------------------
-  // 4. ACT II — Borealis WebGL2 Shader (v1_sheet.png) with Canvas2D Fallback
+  // 4. ACT II — Borealis WebGL2 Shader (v1_sheet.png) with CSS fallback
   // --------------------------------------------------------------------------
   const borealisCanvas = document.getElementById("borealis-canvas");
   const borealisModeLabel = document.getElementById("borealis-mode-label");
@@ -226,26 +633,26 @@
   let borealisAuto = false;
 
   const BOREALIS_LABELS = {
-    horizon: "Horizon Pulse · Calm Presence",
-    crescent: "Orbital Crescent · Gathering Attention",
-    dome: "Luminous Dome · Active Synthesis",
-    auto: "Choreographed Cycle · Continuous Borealis",
+    horizon: "A quiet horizon",
+    crescent: "Light gathers along a curve",
+    dome: "A rising glow",
+    auto: "Light in motion",
   };
 
-  document.querySelectorAll("[data-bmode]").forEach((btn) => {
+  function setBorealis(mode) {
+    document.querySelectorAll("[data-bmode]").forEach(btn => {
+      const on = btn.dataset.bmode === mode;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+    borealisAuto = mode === "auto";
+    borealisTargetMode = {horizon:0, crescent:1, dome:2, auto:1}[mode];
+    document.getElementById("borealis-frame").dataset.mode = mode;
+    borealisModeLabel.textContent = BOREALIS_LABELS[mode];
+  }
+  document.querySelectorAll("[data-bmode]").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-bmode]").forEach((b) => {
-        b.classList.remove("active");
-        b.setAttribute("aria-selected", "false");
-      });
-      btn.classList.add("active");
-      btn.setAttribute("aria-selected", "true");
-      const m = btn.dataset.bmode;
-      borealisAuto = m === "auto";
-      if (m === "horizon") borealisTargetMode = 0;
-      else if (m === "crescent") borealisTargetMode = 1;
-      else if (m === "dome") borealisTargetMode = 2;
-      if (borealisModeLabel) borealisModeLabel.textContent = BOREALIS_LABELS[m] || "";
+      setBorealis(btn.dataset.bmode);
       Sound.chime(480 + borealisTargetMode * 70, 0.25, 0.04);
     });
   });
@@ -262,7 +669,13 @@
       }, { passive: true });
     }
 
-    if (gl) {
+    function fallback() {
+      borealisCanvas.hidden = true;
+      frameEl.classList.add("static-light");
+    }
+    borealisCanvas.addEventListener("webglcontextlost", fallback);
+    if (!gl) fallback();
+    else try {
       const vsSrc = `
         attribute vec2 aPos;
         varying vec2 vUv;
@@ -307,7 +720,7 @@
           float m12 = clamp(uMode - 1.0, 0.0, 1.0);
           float d = mix(mix(dHorizon, dCrescent, smoothstep(0.0, 1.0, m01)), dDome, smoothstep(0.0, 1.0, m12));
 
-          // Exact pixel-sampled Borealis colors from v1_sheet.png
+          // Borealis study palette
           vec3 deepNavy = vec3(0.094, 0.161, 0.412);     // #182969
           vec3 nightTop = vec3(0.066, 0.122, 0.335);
           vec3 skyCore  = vec3(0.671, 0.769, 0.957);     // #abc4f4
@@ -322,7 +735,7 @@
           // Sharp luminous rim right at d = 0
           float edgeRim = exp(-abs(d) * 32.0);
           // Interior smooth fill
-          float inside = smoothstep(0.015, -0.015, d);
+          float inside = 1.0 - smoothstep(-0.015, 0.015, d);
 
           // Subtle internal aurora waves inside the shape
           float sheen = sin(p.x * 2.6 - t * 0.7 + p.y * 1.8) * 0.5 + 0.5;
@@ -347,12 +760,14 @@
         const s = gl.createShader(type);
         gl.shaderSource(s, src);
         gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
         return s;
       }
       const prog = gl.createProgram();
       gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
       gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
       gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
       gl.useProgram(prog);
 
       const buf = gl.createBuffer();
@@ -375,12 +790,12 @@
         borealisCanvas.height = Math.max(2, Math.round(r.height * dpr));
         gl.viewport(0, 0, borealisCanvas.width, borealisCanvas.height);
       }
-      resizeGL();
-      window.addEventListener("resize", resizeGL);
+      new ResizeObserver(resizeGL).observe(borealisCanvas);
 
       function drawGL(ts) {
         const t = ts * 0.001;
-        if (borealisAuto) {
+        if (motion.matches) smoothMode = borealisTargetMode;
+        else if (borealisAuto) {
           const cycle = (Math.sin(t * 0.42 - 1.57) * 0.5 + 0.5) * 2.0;
           smoothMode += (cycle - smoothMode) * 0.04;
         } else {
@@ -394,9 +809,11 @@
         gl.uniform2f(uMouse, bPointer.x, bPointer.y);
         gl.uniform1f(uMode, smoothMode);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        requestAnimationFrame(drawGL);
       }
-      requestAnimationFrame(drawGL);
+      onStage(borealisCanvas, drawGL);
+    } catch (err) {
+      console.warn("Borealis switched to a still gradient", err);
+      fallback();
     }
   }
 
@@ -404,188 +821,229 @@
   // 5. ACT IIb — Conversational Cadence: Voice Wave, Teal Morph, Gmail Live
   // --------------------------------------------------------------------------
   const voiceCanvas = document.getElementById("voice-wave-canvas");
-  let voiceActive = true;
-  let voiceBurst = 0;
-  if (voiceCanvas) {
-    const vctx = voiceCanvas.getContext("2d");
-    const bars = 25;
-    const heights = new Array(bars).fill(6);
-
-    function drawVoice(ts) {
-      const t = ts * 0.0045;
-      voiceBurst *= 0.93;
-      const cw = voiceCanvas.width, ch = voiceCanvas.height;
-      vctx.clearRect(0, 0, cw, ch);
-      const gap = cw / bars;
-      const grad = vctx.createLinearGradient(0, 0, 0, ch);
-      grad.addColorStop(0, "#9798ff");
-      grad.addColorStop(0.5, "#3b82ff");
-      grad.addColorStop(1, "#1e6ef8");
-
-      for (let i = 0; i < bars; i++) {
-        const norm = (i - (bars - 1) / 2) / ((bars - 1) / 2);
-        const env = Math.exp(-norm * norm * 4.2);
-        const wave = voiceActive
-          ? (Math.sin(t * 1.8 + i * 0.65) * 0.5 + 0.5) * (0.55 + Math.cos(t * 2.4 - i * 0.4) * 0.45)
-          : 0.06;
-        const targetH = 5 + env * (34 * wave + voiceBurst * 26);
-        heights[i] += (targetH - heights[i]) * 0.22;
-        const bh = Math.max(4.5, heights[i]);
-        const bw = env > 0.25 ? 5.6 : 4.2;
-        const x = i * gap + (gap - bw) / 2;
-        const y = (ch - bh) / 2;
-        vctx.fillStyle = env < 0.14 ? "rgba(130, 152, 224, 0.42)" : grad;
-        vctx.beginPath();
-        vctx.roundRect(x, y, bw, bh, bw / 2);
-        vctx.fill();
-      }
-      requestAnimationFrame(drawVoice);
-    }
-    requestAnimationFrame(drawVoice);
-  }
   const vpToggle = document.getElementById("vp-toggle");
-  if (vpToggle) vpToggle.addEventListener("click", () => { voiceActive = !voiceActive; Sound.chime(voiceActive ? 540 : 340, 0.2, 0.04); });
   const vpBurst = document.getElementById("vp-burst");
-  if (vpBurst) vpBurst.addEventListener("click", () => { voiceActive = true; voiceBurst = 1.2; Sound.chime(680, 0.24, 0.045); });
+  const voiceStatus = document.getElementById("voice-status");
+  const voiceCtx = voiceCanvas.getContext("2d");
+  const voiceRim = document.getElementById("voice-rim");
+  const voicePill = voiceRim.parentElement;
+  let phrase = 0, lastVoiceTick = 0, sending = false, voiceTurn = .17;
+  let sendStart = 0;
 
-  // Teal Expressive Morph Blob (v0 f_028)
+  function drawVoice(ts) {
+    let playing = vpToggle.getAttribute("aria-pressed") === "true";
+    if (playing && !motion.matches) {
+      const advance = Math.min(64, ts - (lastVoiceTick || ts)) * .036;
+      phrase += advance;
+      voiceTurn = sending ? sendStart + Math.min(1,(phrase-16)/76) : voiceTurn + advance/111;
+    }
+    lastVoiceTick = ts;
+    if (sending && (phrase >= 92 || motion.matches)) {
+      playing = sending = false;
+      vpToggle.setAttribute("aria-pressed", "false");
+      voiceStatus.textContent = "Example sent";
+      phrase = 0;
+    }
+    const f = !playing ? 1786 : motion.matches ? 1807 : 1786 + phrase % 111;
+    voiceCtx.clearRect(0,0,1040,208);
+    Interaction.wave(voiceCtx, f, 520,104,1040);
+    const ctx = promptContext(voiceRim);
+    if (playing) {
+      const w = voicePill.clientWidth, h = voicePill.clientHeight;
+      ctx.translate(voiceRim.clientWidth/2,voiceRim.clientHeight/2);
+      Interaction.voiceRim(ctx,w,h,Math.min(.072*w,h/2),motion.matches ? .36 : voiceTurn);
+    }
+    return playing;
+  }
+  const refreshVoice = onStage(voiceCanvas, drawVoice);
+  new ResizeObserver(refreshVoice).observe(voicePill);
+  function startPhrase(play, submit) {
+    sendStart = voiceTurn;
+    sending = submit;
+    phrase = submit ? 16 : 0;
+    lastVoiceTick = 0;
+    vpToggle.setAttribute("aria-pressed",String(play));
+    voiceStatus.textContent = submit ? "Sending example…" : "";
+    refreshVoice();
+  }
+  vpToggle.addEventListener("click", () => startPhrase(vpToggle.getAttribute("aria-pressed") !== "true",false));
+  vpBurst.addEventListener("click", () => startPhrase(true,true));
+
+  // The compact demo advances only on request. All progress values are local examples.
   const tealCanvas = document.getElementById("teal-morph-canvas");
   const tpPctEl = document.getElementById("tp-pct");
-  let tealProgress = 53;
-  let tealBoostVel = 0;
-  if (tealCanvas) {
-    const tctx = tealCanvas.getContext("2d");
-    function drawTealMorph(ts) {
-      const t = ts * 0.0014;
-      tealBoostVel *= 0.94;
-      if (tealBoostVel > 0.05) {
-        tealProgress = (tealProgress + tealBoostVel) % 100;
-        if (tpPctEl) tpPctEl.textContent = `${Math.round(tealProgress)}% complete`;
-      }
-      const cw = tealCanvas.width, ch = tealCanvas.height;
-      tctx.clearRect(0, 0, cw, ch);
-      tctx.save();
-      tctx.translate(cw / 2, ch / 2);
-      tctx.rotate(t * 0.55);
-
-      // Outer cyan bloom
-      const glow = tctx.createRadialGradient(0, 0, 12, 0, 0, 92);
-      glow.addColorStop(0, "rgba(42, 245, 236, 0.55)");
-      glow.addColorStop(0.65, "rgba(18, 217, 208, 0.18)");
-      glow.addColorStop(1, "rgba(18, 217, 208, 0)");
-      tctx.fillStyle = glow;
-      tctx.fillRect(-110, -110, 220, 220);
-
-      // Morph smoothly between soft rounded square (v0 f_027) and plump 4-lobe clover (v0 f_028)
-      const morphAmt = 0.5 + 0.5 * Math.sin(t * 1.05);
-      const lobeAmp = 3.8 + morphAmt * 8.2 + tealBoostVel * 1.8;
-      const baseR = 58;
-
-      tctx.beginPath();
-      const pts = 120;
-      for (let i = 0; i <= pts; i++) {
-        const a = (i / pts) * Math.PI * 2;
-        const r = baseR + Math.cos(4 * a) * lobeAmp + Math.cos(8 * a) * (lobeAmp * 0.14);
-        const x = Math.cos(a) * r;
-        const y = Math.sin(a) * r;
-        if (i === 0) tctx.moveTo(x, y); else tctx.lineTo(x, y);
-      }
-      tctx.closePath();
-
-      const fillG = tctx.createRadialGradient(-14, -14, 8, 0, 0, 74);
-      fillG.addColorStop(0, "#7afff7");
-      fillG.addColorStop(0.45, "#19dfd6");
-      fillG.addColorStop(1, "#0aa59f");
-      tctx.fillStyle = fillG;
-      tctx.shadowColor = "rgba(18, 217, 208, 0.72)";
-      tctx.shadowBlur = 24;
-      tctx.fill();
-      tctx.lineWidth = 2.5;
-      tctx.strokeStyle = "rgba(196, 255, 252, 0.62)";
-      tctx.stroke();
-      tctx.restore();
-      requestAnimationFrame(drawTealMorph);
-    }
-    requestAnimationFrame(drawTealMorph);
-  }
   const tpBoostBtn = document.getElementById("tp-boost-btn");
-  if (tpBoostBtn) {
-    tpBoostBtn.addEventListener("click", () => {
-      tealBoostVel = 2.4;
-      Sound.chime(610, 0.25, 0.04);
-    });
+  const steps = [1541,1590,1650];
+  let step = 0, since = null;
+  const refreshPlan = onStage(tealCanvas, now => {
+    const ctx = tealCanvas.getContext("2d");
+    ctx.clearRect(0,0,480,480);
+    ctx.save(); ctx.translate(240,240);
+    if (step === steps.length) {
+      ctx.strokeStyle = "#86ffe0"; ctx.lineWidth = 14; ctx.lineCap = ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(-87,0); ctx.lineTo(-18,64); ctx.lineTo(90,-66); ctx.stroke();
+      ctx.restore(); return false;
+    }
+    since ??= now;
+    const target = steps[step];
+    const frame = motion.matches ? target : Math.min(target,(steps[step-1] ?? 1537)+(now-since)*0.06);
+    if (frame >= 1602) ctx.scale(1.4,1.4);
+    Surfaces.plan(ctx,frame); ctx.restore();
+    return frame < target;
+  });
+  function setProgress(index) {
+    step = index; since = null;
+    const done = step === steps.length;
+    tpPctEl.textContent = `${done ? 100 : Surfaces.planPose(steps[step]).percent}% complete`;
+    tpBoostBtn.textContent = done ? "Plan again" : "Continue planning";
+    refreshPlan();
   }
+  tpBoostBtn.addEventListener("click", () => {
+    setProgress((step+1) % (steps.length+1));
+    Sound.chime(610,0.25,0.04);
+  });
 
   // Gemini Live in Gmail phase transitions + Cadence Tab Controller
   const gmailStage = document.getElementById("gmail-live-stage");
   const cadTabs = Array.from(document.querySelectorAll(".cad-tab"));
-  const cadCards = Array.from(document.querySelectorAll("[data-cad-card]"));
-
-  function setCadenceState(state) {
-    cadTabs.forEach((tab) => {
-      const on = tab.dataset.cadence === state;
-      tab.classList.toggle("active", on);
-      tab.setAttribute("aria-selected", String(on));
-    });
-    cadCards.forEach((card) => {
-      const target = state === "receding" ? "responding" : state;
-      card.classList.toggle("active-cad", card.dataset.cadCard === target);
-    });
-    if (state === "listening") { voiceActive = true; voiceBurst = 0.9; borealisTargetMode = 0; borealisAuto = false; }
-    if (state === "thinking") { tealBoostVel = 2.0; borealisTargetMode = 1; borealisAuto = false; }
-    if (gmailStage) {
-      if (state === "responding") { gmailStage.dataset.phase = "responding"; borealisTargetMode = 2; borealisAuto = false; }
-      else if (state === "receding") { gmailStage.dataset.phase = "receding"; borealisTargetMode = 0; borealisAuto = false; }
-      else gmailStage.dataset.phase = "greeting";
-    }
-    Sound.chime(state === "receding" ? 392 : 523.25, 0.25, 0.04);
-  }
-  cadTabs.forEach((tab) => tab.addEventListener("click", () => setCadenceState(tab.dataset.cadence)));
-
+  const mailPlay = document.getElementById("mail-play");
   const glReplayBtn = document.getElementById("gl-replay-btn");
-  const glResetBtn = document.getElementById("gl-reset-btn");
-  if (glReplayBtn && gmailStage) {
-    glReplayBtn.addEventListener("click", () => {
-      gmailStage.dataset.phase = "greeting";
-      setTimeout(() => { gmailStage.dataset.phase = "responding"; }, 650);
-      setTimeout(() => { gmailStage.dataset.phase = "receding"; }, 2200);
-      Sound.chord([523.25, 659.25]);
+  const phases = [[2047,"inbox"],[2072,"opening"],[2158,"greeting"],[2232,"transcript"],
+    [2332,"review"],[2365,"scan"],[2399,"responding"],[2466,"receding"]];
+  let mailFrame = 2047, mailTick = 0, mailPlaying = false, inspectedMail = false;
+  function mailPhase(phase) {
+    if (gmailStage.dataset.phase === phase) return;
+    gmailStage.dataset.phase = phase;
+    cadTabs.forEach(tab => {
+      const on = tab.dataset.cadence === (phase === "review" ? "scan" : phase);
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-pressed", String(on));
     });
+    document.getElementById("gl-status").textContent = phase === "review" ? "Reviewing your request" : "Scanning your inbox";
   }
-  if (glResetBtn && gmailStage) {
-    glResetBtn.addEventListener("click", () => { gmailStage.dataset.phase = "greeting"; });
+  function mailPlayback(playing) {
+    mailTick = 0;
+    mailPlaying = playing;
+    mailPlay.dataset.playing = String(playing);
+    mailPlay.textContent = playing ? "Pause conversation" : mailFrame > 2047 && mailFrame < 2466 ? "Continue conversation" : "Play conversation";
+    if (playing) refreshMail();
   }
+  const questionLine = document.getElementById("gl-user-q");
+  const answerLine = document.querySelector("#gl-ai-a span:last-child");
+  const questionText = questionLine.textContent, answerText = answerLine.textContent;
+  function typeLine(el, text, progress) {
+    const str = text.slice(0,Math.ceil(text.length*progress));
+    if (str !== el.textContent) el.textContent = str;
+  }
+  const refreshMail = onStage(gmailStage, ts => {
+    if (!mailPlaying) return false;
+    mailFrame = motion.matches ? 2466 : mailFrame + Math.min(64,ts-(mailTick || ts))*.06;
+    mailTick = ts;
+    const [,phase] = phases.findLast(([f]) => f <= mailFrame);
+    mailPhase(phase);
+    if (phase === "transcript") typeLine(questionLine,questionText,Energy.unit(mailFrame,2232,2286));
+    if (phase === "responding") typeLine(answerLine,answerText,Energy.unit(mailFrame,2397,2445));
+    if (phase === "receding") { typeLine(answerLine,answerText,1); mailPlayback(false); }
+    return mailPlaying;
+  });
+  function inspectMail(phase) {
+    inspectedMail = true;
+    mailFrame = 2047;
+    mailPlayback(false);
+    typeLine(questionLine,questionText,1); typeLine(answerLine,answerText,1);
+    mailPhase(phase);
+  }
+  function playMail() {
+    inspectedMail = true;
+    mailFrame = 2047;
+    mailPlayback(true);
+  }
+  mailPlay.addEventListener("click", () => {
+    inspectedMail = true;
+    if (mailFrame >= 2466) mailFrame = 2047;
+    mailPlayback(!mailPlaying);
+  });
+  cadTabs.forEach(tab => tab.addEventListener("click", () => inspectMail(tab.dataset.cadence)));
+  glReplayBtn.addEventListener("click", playMail);
+  document.getElementById("gl-reset-btn").addEventListener("click", () => inspectMail("greeting"));
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    if (!motion.matches && !inspectedMail) playMail();
+  }, {threshold:.5}).observe(gmailStage);
 
-  // --------------------------------------------------------------------------
   // 6. ACT III — Products Light Bento (v2) & Dark Constellation (v0 f_012-14)
   // --------------------------------------------------------------------------
-  // Tile 1: AI Mode Morph
+  const further = document.getElementById("further-toggle");
+  further.addEventListener("click", () => {
+    const examples = document.getElementById(further.getAttribute("aria-controls"));
+    examples.hidden = !examples.hidden;
+    further.setAttribute("aria-expanded", String(!examples.hidden));
+  });
+
+  // Search
   const tileAiMode = document.getElementById("tile-aimode");
   const aiModePill = document.getElementById("aimode-pill");
   const amcCollapse = document.getElementById("amc-collapse");
   const amcSend = document.getElementById("amc-send");
   const amcInput = document.getElementById("amc-input");
-  if (tileAiMode && aiModePill) {
-    aiModePill.addEventListener("click", () => {
-      tileAiMode.dataset.expanded = "true";
-      Sound.chime(587.33, 0.26, 0.045);
-      if (amcInput) setTimeout(() => amcInput.focus(), 120);
-    });
+  const amcBar = document.getElementById("aimode-composer");
+  const amcStatus = tileAiMode.querySelector(".search-answer");
+  const storyTopics = [
+    [/flight|ticket|booking|gmail|机票|航班|邮件/i, "mail-story", "Open the booking", PRESET_REPLIES.flight.text],
+    [/pack|bag|行李|装备/i, "light-in-motion", "Packing list", "Pack warm layers, gloves and a headlamp for a night outside."],
+    [/trip|itinerary|fairbanks|plan|行程|规划/i, "itinerary", "View the itinerary", PRESET_REPLIES.itinerary.text],
+    [/aurora|lights?|sky|green|alaska|photo|circle|极光|天空|阿拉斯加|照片/i, "circle-story", "Explore the photo", "The green ribbon is the aurora borealis. Circle a detail to explore the scene."],
+    [/voice|audio|sound|speak|语音|声音/i, "voice-story", "Try voice", "Follow a spoken phrase as it turns from dots into bars."],
+    [/color|colour|颜色|色彩/i, "act-colors", "Explore color", "Mix two colors and watch the overlap change."],
+    [/icon|logo|mark|图标|标志/i, "act-icons", "See the marks", "Explore the shapes behind the product icons."],
+  ];
+  amcInput.addEventListener("input", () => amcStatus.replaceChildren());
+  function setSearchMode(open) {
+    tileAiMode.dataset.expanded = String(open);
+    aiModePill.setAttribute("aria-expanded", String(open));
+    amcBar.hidden = !open;
+    amcInput.placeholder = open ? "Ask anything" : "";
+    amcInput.setAttribute("aria-label", open ? "Ask AI Mode" : "Search");
+    amcStatus.replaceChildren();
+    (open ? amcInput : aiModePill).focus({preventScroll:true});
+    Sound.chime(open ? 587 : 440, 0.2, 0.035);
   }
-  function collapseAiMode() {
-    if (tileAiMode) tileAiMode.dataset.expanded = "false";
-    Sound.chime(440, 0.2, 0.035);
-  }
-  if (amcCollapse) amcCollapse.addEventListener("click", collapseAiMode);
-  if (amcSend) amcSend.addEventListener("click", () => {
-    if (amcInput && amcInput.value.trim()) amcInput.value = "";
-    collapseAiMode();
+  aiModePill.addEventListener("click", () => setSearchMode(true));
+  amcCollapse.addEventListener("click", () => setSearchMode(false));
+  tileAiMode.addEventListener("keydown", event => {
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.key === "Escape" && !amcBar.hidden) setSearchMode(false);
+    if (event.target === amcInput && event.key === "Enter") {
+      if (amcBar.hidden) setSearchMode(true);
+      else amcSend.click();
+    }
+  });
+  amcSend.addEventListener("click", () => {
+    if (!amcInput.value.trim()) return amcInput.focus();
+    const matches = storyTopics.filter(([pattern]) => pattern.test(amcInput.value));
+    const answer = document.createElement("div");
+    answer.textContent = Trip.answer(amcInput.value)?.text || matches[0]?.[3] || "No matching topic in this story. Try one of these examples.";
+    amcStatus.replaceChildren(answer);
+    for (const [, id, label] of matches.length ? matches : storyTopics.slice(0, 3)) {
+      const link = document.createElement("a");
+      link.href = `#${id}`;
+      link.textContent = label;
+      amcStatus.append(link);
+    }
+  });
+  onStage(aiModePill, ts => {
+    // The white gap travels with the reflection. The lens itself never rotates.
+    const phase = motion.matches ? 0 : (1 - Math.cos(ts / 1010)) / 2;
+    aiModePill.style.setProperty("--glint", `${-114 * phase}deg`);
   });
 
   // Tile 2: Luminous Arrow Launch
   const arrowPill = document.getElementById("luminous-arrow-pill");
   if (arrowPill) {
+    arrowPill.setAttribute("aria-label","View trip summary");
     arrowPill.addEventListener("click", () => {
+      trip.plan();
       arrowPill.classList.remove("launching");
       void arrowPill.offsetWidth;
       arrowPill.classList.add("launching");
@@ -600,6 +1058,9 @@
       void btn.offsetWidth;
       btn.classList.add("pulsing");
       Sound.chime(480 + idx * 90, 0.24, 0.04);
+      if (btn.dataset.app === "gmail") trip.watch();
+      if (btn.dataset.app === "calendar") trip.plan();
+      if (btn.dataset.app === "chat") document.querySelector(".gp-ib-txt").focus();
     });
   });
 
@@ -614,130 +1075,157 @@
     });
   });
 
-  // Tile 5: Search AI Mode Status Pill Cycler
-  const ssStatusText = document.getElementById("ss-status-text");
-  const ssStatusPill = document.getElementById("ss-status-pill");
-  const SS_STATES = ["Personalizing", "Searching", "Checking weather", "Ready"];
-  let ssIdx = 0;
-  function advanceSearchStatus() {
-    ssIdx = (ssIdx + 1) % SS_STATES.length;
-    if (ssStatusText) ssStatusText.textContent = SS_STATES[ssIdx];
+  const compactInput = document.querySelector(".gp-ib-txt");
+  const compactAnswer = document.querySelector(".gp-greet");
+  function setQuestion(text) {
+    compactInput.value = text;
+    compactInput.focus();
+    compactAnswer.classList.remove("answered");
+    compactAnswer.textContent = "What can I help with, Ryan?";
   }
-  setInterval(advanceSearchStatus, 2600);
-  if (ssStatusPill) ssStatusPill.addEventListener("click", () => { advanceSearchStatus(); Sound.chime(560, 0.2, 0.035); });
+  document.querySelector(".gp-menu").addEventListener("click",trip.plan);
+  document.querySelector(".gp-edit").addEventListener("click",() => setQuestion(""));
+  document.querySelector(".gp-ib-plus").addEventListener("click",() => setQuestion("What should I pack?"));
+  document.querySelector(".gp-ib-ic").addEventListener("click",() => setQuestion(voiceQuestion));
+  document.querySelectorAll(".gp-kb-row button").forEach(key => key.addEventListener("click",() => {
+    if (compactInput.value.length < compactInput.maxLength) setQuestion(compactInput.value+key.textContent.toLowerCase());
+  }));
+  for (const [selector,output] of [[".gp-input-bar",compactAnswer],[".hugo-bar",document.querySelector(".hugo-title")]]) {
+    const form = document.querySelector(selector);
+    form.addEventListener("submit",event => {
+      event.preventDefault();
+      const input = form.querySelector("input");
+      if (!input.value.trim()) return input.focus();
+      output.classList.add("answered");
+      output.textContent = tripReply(input.value).text;
+      output.scrollTop = 0;
+    });
+  }
+  const ssStatusText = document.getElementById("ss-status-text");
+  const topics = document.querySelectorAll(".ss-tabs button");
+  let topic = 0, ssIdx = 0;
+  function pickTopic(i) {
+    topic = i; ssIdx = 0;
+    topics.forEach((button,n) => button.setAttribute("aria-pressed",String(n===i)));
+    document.querySelector(".ss-query").textContent = ["When is my flight?","What’s left to pack?","What’s on my itinerary?"][i];
+    ssStatusText.textContent = "Personalizing";
+  }
+  topics.forEach((button,i) => button.addEventListener("click",() => pickTopic(i)));
+  document.querySelector(".ss-x").addEventListener("click",() => pickTopic(0));
+  document.getElementById("ss-status-pill").addEventListener("click",() => {
+    if (++ssIdx === 2) { [trip.watch,trip.packing,trip.plan][topic](); pickTopic(topic); }
+    else ssStatusText.textContent = "View result";
+    Sound.chime(560, 0.2, 0.035);
+  });
 
   // Tile 6b: Interactive Circle to Search (v0 f_033 + v2 right tile)
-  const ctsBg = document.getElementById("cts-aurora-bg");
+  const ctsSheet = document.getElementById("cts-sheet");
   const ctsDraw = document.getElementById("cts-draw-layer");
   const ctsFinder = document.getElementById("cts-finder");
   const ctsAutoBtn = document.getElementById("cts-auto-btn");
 
-  if (ctsBg) {
-    const bctx = ctsBg.getContext("2d");
-    function drawAuroraScene(ts) {
-      const t = ts * 0.001;
-      const w = ctsBg.width, h = ctsBg.height;
-      const sky = bctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, "#04121b");
-      sky.addColorStop(0.55, "#072a28");
-      sky.addColorStop(1, "#040d10");
-      bctx.fillStyle = sky;
-      bctx.fillRect(0, 0, w, h);
-
-      // Animated shimmering emerald & cyan aurora ribbons
-      for (let i = 0; i < 4; i++) {
-        bctx.save();
-        const gx = w * (0.25 + i * 0.18) + Math.sin(t * 0.7 + i) * 24;
-        const g = bctx.createRadialGradient(gx, h * 0.34, 8, gx, h * 0.42, 130);
-        g.addColorStop(0, i % 2 === 0 ? "rgba(42, 245, 152, 0.52)" : "rgba(72, 210, 255, 0.42)");
-        g.addColorStop(0.55, "rgba(1, 175, 118, 0.16)");
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        bctx.fillStyle = g;
-        bctx.fillRect(0, 0, w, h);
-        bctx.restore();
-      }
-
-      // Pine silhouettes + lakeshore watcher silhouette
-      bctx.fillStyle = "#030a0b";
-      for (let tIdx = 0; tIdx < 7; tIdx++) {
-        const tx = w * 0.72 + tIdx * 18;
-        const th = 95 + (tIdx % 3) * 32;
-        bctx.beginPath();
-        bctx.moveTo(tx, h - th);
-        bctx.lineTo(tx - 16, h);
-        bctx.lineTo(tx + 16, h);
-        bctx.closePath();
-        bctx.fill();
-      }
-      // Person silhouette standing at lakeshore
-      bctx.beginPath();
-      bctx.arc(w * 0.46, h * 0.78, 8, 0, Math.PI * 2);
-      bctx.fill();
-      bctx.fillRect(w * 0.46 - 9, h * 0.80, 18, 56);
-      requestAnimationFrame(drawAuroraScene);
-    }
-    requestAnimationFrame(drawAuroraScene);
-  }
-
   let ctsTrail = [];
-  let ctsDrawing = false;
+  let ctsDrawing = false, lassoFrame = 0, activePointer = null;
+  function stopLasso() {
+    cancelAnimationFrame(lassoFrame);
+    lassoFrame = 0;
+    activePointer = null;
+    ctsDrawing = false;
+    ctsTrail = [];
+    renderCtsTrail();
+  }
   function renderCtsTrail() {
     if (!ctsDraw) return;
     const dctx = ctsDraw.getContext("2d");
     dctx.clearRect(0, 0, ctsDraw.width, ctsDraw.height);
-    if (ctsTrail.length < 2) return;
-    const grad = dctx.createLinearGradient(0, 0, ctsDraw.width, ctsDraw.height);
-    grad.addColorStop(0, "#79c8ff");
-    grad.addColorStop(0.35, "#3186ff");
-    grad.addColorStop(0.68, "#a9a8ff");
-    grad.addColorStop(1, "#01f09b");
-    dctx.strokeStyle = grad;
-    dctx.lineWidth = 5;
-    dctx.lineCap = "round";
-    dctx.lineJoin = "round";
-    dctx.shadowColor = "#79c8ff";
-    dctx.shadowBlur = 16;
-    dctx.beginPath();
-    ctsTrail.forEach((p, i) => { if (i === 0) dctx.moveTo(p.x, p.y); else dctx.lineTo(p.x, p.y); });
-    dctx.stroke();
+    Interaction.trail(dctx, ctsTrail, ctsDraw.width);
   }
-
-  function lockCtsBoxFromTrail() {
-    if (!ctsFinder || !ctsDraw || ctsTrail.length < 5) return;
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (const p of ctsTrail) {
-      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
-      if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
-    }
-    const leftPct = Math.max(8, Math.min(60, (minX / ctsDraw.width) * 100));
-    const topPct = Math.max(12, Math.min(62, (minY / ctsDraw.height) * 100));
-    const wPct = Math.max(28, Math.min(82 - leftPct, ((maxX - minX) / ctsDraw.width) * 100));
-    const hPct = Math.max(24, Math.min(76 - topPct, ((maxY - minY) / ctsDraw.height) * 100));
-    ctsFinder.style.left = `${leftPct}%`;
-    ctsFinder.style.top = `${topPct}%`;
-    ctsFinder.style.width = `${wPct}%`;
-    ctsFinder.style.height = `${hPct}%`;
-    ctsFinder.classList.add("locked");
-    Sound.chord([587.33, 783.99]);
-    setTimeout(() => { ctsTrail = []; renderCtsTrail(); }, 520);
-  }
-
-  function runAutoCircleToSearch() {
-    if (!ctsDraw || !ctsFinder) return;
+  function clearSelection() {
+    stopLasso();
     ctsFinder.classList.remove("locked");
-    ctsTrail = [];
-    const cx = ctsDraw.width * 0.48, cy = ctsDraw.height * 0.42, rx = 74, ry = 66;
-    let step = 0;
-    const total = 34;
-    function tick() {
-      const a = (step / total) * Math.PI * 2 - Math.PI / 2;
-      ctsTrail.push({ x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry });
+    delete ctsSheet.dataset.subject;
+    for (const pick of photoPicks) pick.setAttribute("aria-pressed","false");
+    ctsSheet.setAttribute("aria-hidden","true");
+    ctsAutoBtn.textContent = "Play the gesture";
+  }
+  document.getElementById("cts-reset").addEventListener("click", () => {
+    clearSelection(); ctsAutoBtn.focus({preventScroll:true});
+  });
+  document.getElementById("circle-story").addEventListener("keydown", e => {
+    if (e.key === "Escape" && liveExample.hidden) clearSelection();
+  });
+
+  const photoPicks = document.querySelectorAll("[data-detail]");
+  const photoNotes = {
+    aurora: "The green curtains in the sky are the aurora borealis, also known as the northern lights.",
+    hiker: "A hiker stands at the water’s edge. Follow the narrow beam from their headlamp up into the sky.",
+    trees: "Spruce trees frame the right edge. Their silhouettes give the curtain of light a sense of scale.",
+    lake: "A layer of mist floats above the lake, just below the green light on the horizon.",
+    sky: "Faint stars show through the dark blue sky. Try circling the green band to their left.",
+  };
+  for (const pick of photoPicks) pick.addEventListener("click", () => {
+    setLive(false); clearSelection();
+    const [x,y,rx,ry] = {aurora:[.32,.32,.24,.21],trees:[.86,.44,.115,.23],hiker:[.485,.87,.092,.112]}[pick.dataset.detail];
+    ctsTrail = Array.from({length:48},(_,i) => ({
+      x:(x+rx*Math.cos(i*Math.PI/24))*ctsDraw.width,y:(y+ry*Math.sin(i*Math.PI/24))*ctsDraw.height,
+    }));
+    lockCtsBoxFromTrail();
+  });
+  function lockCtsBoxFromTrail() {
+    if (!ctsTrail.length) return;
+    const box = Interaction.photoSelection(ctsTrail,ctsDraw.width,ctsDraw.height);
+    for (const prop of ["left","top","width","height"]) ctsFinder.style[prop] = `${box[prop]*100}%`;
+    ctsSheet.dataset.subject = box.subject;
+    ctsSheet.classList.toggle("above",box.top+box.height/2>.56);
+    ctsSheet.querySelector("p").textContent = photoNotes[box.subject];
+    for (const pick of photoPicks) pick.setAttribute("aria-pressed",String(pick.dataset.detail===box.subject));
+    ctsFinder.classList.add("locked");
+    ctsSheet.setAttribute("aria-hidden","false");
+    ctsAutoBtn.textContent = "Replay the gesture";
+    stopLasso();
+  }
+
+  // This is a local state preview. No camera or microphone is requested.
+  const liveToggle = document.getElementById("live-toggle");
+  const liveExample = document.getElementById("live-example");
+  const liveCaption = document.getElementById("live-caption");
+  function setLive(active) {
+    if (active) {
+      stopLasso();
+      liveCaption.textContent = photoNotes[ctsSheet.dataset.subject] || "What makes the sky turn green?";
+    }
+    ctsSheet.hidden = active;
+    ctsFinder.hidden = active;
+    liveExample.hidden = !active;
+    liveToggle.setAttribute("aria-pressed",String(active));
+    liveToggle.textContent = active ? "Back to photo" : "Preview Live";
+    ctsDraw.parentElement.inert = active;
+  }
+  liveToggle.addEventListener("click", () => setLive(liveExample.hidden));
+  liveExample.addEventListener("keydown", e => {
+    if (e.key === "Escape") { setLive(false); liveToggle.focus({preventScroll:true}); }
+  });
+  for (const control of liveExample.querySelectorAll("[data-live]")) {
+    control.addEventListener("click", () => {
+      const active = control.getAttribute("aria-pressed") !== "true";
+      control.setAttribute("aria-pressed",String(active));
+      if (control.dataset.live === "text") liveCaption.hidden = !active;
+      if (control.dataset.live === "mute") liveExample.classList.toggle("muted",active);
+      if (control.dataset.live === "video") liveExample.classList.toggle("no-video",!active);
+    });
+  }
+  function runAutoCircleToSearch() {
+    setLive(false);
+    clearSelection();
+    const started = performance.now();
+    function tick(ts) {
+      const f = motion.matches ? 1915 : 1878 + (ts-started)*.023;
+      ctsTrail = Interaction.lasso(f,ctsDraw.width,ctsDraw.height);
       renderCtsTrail();
-      step++;
-      if (step <= total) requestAnimationFrame(tick);
+      if (f < 1915) lassoFrame = requestAnimationFrame(tick);
       else lockCtsBoxFromTrail();
     }
-    requestAnimationFrame(tick);
+    lassoFrame = requestAnimationFrame(tick);
   }
 
   if (ctsDraw) {
@@ -746,24 +1234,39 @@
       return { x: ((e.clientX - r.left) / r.width) * ctsDraw.width, y: ((e.clientY - r.top) / r.height) * ctsDraw.height };
     };
     ctsDraw.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary || e.button !== 0 || ctsDrawing) return;
+      clearSelection();
+      activePointer = e.pointerId;
       ctsDrawing = true;
       ctsTrail = [toCanvasPt(e)];
-      if (ctsFinder) ctsFinder.classList.remove("locked");
+
       ctsDraw.setPointerCapture(e.pointerId);
     });
     ctsDraw.addEventListener("pointermove", (e) => {
-      if (!ctsDrawing) return;
+      if (activePointer !== e.pointerId) return;
       ctsTrail.push(toCanvasPt(e));
       renderCtsTrail();
     });
-    ctsDraw.addEventListener("pointerup", () => {
-      if (!ctsDrawing) return;
-      ctsDrawing = false;
+    for (const type of ["pointercancel","lostpointercapture"]) ctsDraw.addEventListener(type, e => {
+      if (activePointer === e.pointerId) stopLasso();
+    });
+    ctsDraw.addEventListener("pointerup", e => {
+      if (activePointer !== e.pointerId) return;
+      ctsTrail.push(toCanvasPt(e));
       lockCtsBoxFromTrail();
     });
   }
-  if (ctsAutoBtn) ctsAutoBtn.addEventListener("click", runAutoCircleToSearch);
-  setTimeout(runAutoCircleToSearch, 900);
+  ctsAutoBtn.addEventListener("click", runAutoCircleToSearch);
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    if (!liveExample.hidden || ctsDrawing || lassoFrame || ctsFinder.classList.contains("locked")) return;
+    if (motion.matches) {
+      ctsTrail = Interaction.lasso(1909,ctsDraw.width,ctsDraw.height);
+      renderCtsTrail();
+    } else runAutoCircleToSearch();
+  }, {threshold: .55}).observe(ctsDraw);
+
 
   // Dark-Mode Floating AI Constellation (v0 f_012 - f_014)
   const m3Slider = document.getElementById("m3-pill-slider");
@@ -773,20 +1276,29 @@
     let sliding = false;
     function setSlider(clientX) {
       const r = m3Slider.getBoundingClientRect();
-      const pct = Math.max(18, Math.min(92, ((clientX - r.left) / r.width) * 100));
+      setIntensity((clientX - r.left) / r.width * 100);
+    }
+    function setIntensity(value) {
+      const pct = Math.max(18, Math.min(92, value));
       m3Fill.style.width = `${pct}%`;
       m3Div.style.left = `calc(${pct}% + 4px)`;
       document.documentElement.style.setProperty("--energy-intensity", (pct / 100).toFixed(2));
       m3Slider.setAttribute("aria-valuenow", String(Math.round(pct)));
     }
+    setIntensity(72);
+    document.querySelector('[data-action="energy"]').addEventListener("click",() => setIntensity(+m3Slider.getAttribute("aria-valuenow") > 70 ? 18 : 92));
+    m3Slider.addEventListener("keydown", e => {
+      const current = Number(m3Slider.getAttribute("aria-valuenow"));
+      const values = {Home:18, End:92, ArrowRight:current+2, ArrowUp:current+2, ArrowLeft:current-2, ArrowDown:current-2};
+      if (Object.hasOwn(values,e.key)) { e.preventDefault(); setIntensity(values[e.key]); }
+    });
+    m3Slider.addEventListener("pointercancel", () => { sliding = false; });
     m3Slider.addEventListener("pointerdown", (e) => { sliding = true; setSlider(e.clientX); m3Slider.setPointerCapture(e.pointerId); });
     m3Slider.addEventListener("pointermove", (e) => { if (sliding) setSlider(e.clientX); });
     m3Slider.addEventListener("pointerup", () => { sliding = false; });
   }
 
   const constRippleCanvas = document.getElementById("const-ripple-canvas");
-  const constOrb = document.getElementById("const-orb");
-  const constAnimateBtn = document.getElementById("const-animate-btn");
   const ripples = [];
   if (constRippleCanvas) {
     const rctx = constRippleCanvas.getContext("2d");
@@ -795,32 +1307,69 @@
       constRippleCanvas.width = rect.width || 800;
       constRippleCanvas.height = rect.height || 430;
     }
-    resizeRipples();
-    window.addEventListener("resize", resizeRipples);
-    function spawnRipple() {
-      ripples.push({ r: 46, alpha: 0.9 });
+    new ResizeObserver(resizeRipples).observe(constRippleCanvas);
+    function spawnRipple(source) {
+      if (!motion.matches) { ripples.push({ r: 46, alpha: 0.9, source }); refreshRipples(); }
       Sound.chime(520, 0.32, 0.045);
     }
-    if (constOrb) constOrb.addEventListener("click", spawnRipple);
-    if (constAnimateBtn) constAnimateBtn.addEventListener("click", () => { spawnRipple(); setTimeout(spawnRipple, 220); });
+    const stage = document.getElementById("const-stage");
+    const orb = document.getElementById("const-orb");
+    const feedback = document.getElementById("const-feedback");
+    const localImage = document.getElementById("orb-file");
+    let imageURL;
+    localImage.addEventListener("change", () => {
+      const file = localImage.files[0];
+      if (!file || !["image/png","image/jpeg","image/webp"].includes(file.type)) return;
+      if (imageURL) URL.revokeObjectURL(imageURL);
+      imageURL = URL.createObjectURL(file);
+      orb.style.background = `center / cover url("${imageURL}")`;
+      feedback.textContent = `Local preview · ${file.name}`;
+    });
+    function toggle(button) {
+      const active = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed",String(active));
+      return active;
+    }
+    const actions = {
+      create:trip.create, templates:trip.generate, project:trip.plan,
+      tune:() => m3Slider.focus(),
+      entrance:() => { if (!motion.matches) orb.animate([{opacity:0,scale:'.65'},{opacity:1,scale:'1'}],{duration:700,easing:'ease-out'}); },
+      favorite:el => { feedback.textContent = toggle(el) ? "Trip marked as a favorite" : "Removed from favorites"; },
+      microphone:() => setQuestion(voiceQuestion),
+      loading:el => { el.style.animationPlayState = toggle(el) ? "paused" : "running"; },
+      image:() => localImage.click(),
+      animate:el => {
+        const active = toggle(el);
+        stage.classList.toggle("pulsing",active);
+        feedback.textContent = active ? "Pulse on" : "Pulse off";
+      },
+      generate:trip.generate,
+    };
+    stage.querySelectorAll("button").forEach(el => el.addEventListener("click", () => {
+      feedback.textContent = el.getAttribute("aria-label") || el.textContent.trim();
+      spawnRipple(el);
+      actions[el.dataset.action]?.(el);
+    }));
 
     function drawRipples() {
       const cw = constRippleCanvas.width, ch = constRippleCanvas.height;
       rctx.clearRect(0, 0, cw, ch);
+      if (!ripples.length) return false;
+      const stage = constRippleCanvas.getBoundingClientRect();
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
+        const box = rp.source.getBoundingClientRect();
         rp.r += 5.5;
         rp.alpha *= 0.965;
         if (rp.alpha < 0.02) { ripples.splice(i, 1); continue; }
         rctx.beginPath();
-        rctx.arc(cw * 0.5, ch * 0.44, rp.r, 0, Math.PI * 2);
+        rctx.arc(box.x - stage.x + box.width/2, box.y - stage.y + box.height/2, rp.r, 0, Math.PI * 2);
         rctx.strokeStyle = `rgba(121, 200, 255, ${rp.alpha.toFixed(3)})`;
         rctx.lineWidth = 2.5;
         rctx.stroke();
       }
-      requestAnimationFrame(drawRipples);
     }
-    requestAnimationFrame(drawRipples);
+    const refreshRipples = onStage(constRippleCanvas, drawRipples);
   }
 
   // --------------------------------------------------------------------------
@@ -832,18 +1381,27 @@
     btn.addEventListener("click", () => {
       document.querySelectorAll(".pm-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      if (fourPills) fourPills.dataset.cmode = btn.dataset.cmode;
+      fourPills.dataset.cmode = btn.dataset.cmode;
+      const tints = {blue:"#99c2ff", red:"#fca6a4", yellow:"#fee792", green:"#8ad9b1"};
+      fourPills.querySelectorAll(".v-pill-card").forEach(card => {
+        const stops = card.dataset.tokens.match(/#[a-f0-9]{6}/gi);
+        const values = btn.dataset.cmode === "linear" ? [stops[0], tints[card.dataset.hue]] : stops;
+        card.querySelector(".v-pill-hex").textContent = [values[0], values.at(-1)].join(" → ");
+        card.querySelector(".v-pill-dot").style.background = values.at(-1);
+      });
+      document.querySelectorAll(".pm-btn").forEach(b => b.setAttribute("aria-pressed",String(b === btn)));
       if (pillsReadout) {
         pillsReadout.textContent = btn.dataset.cmode === "linear"
-          ? "Linear hex interpolation → desaturated, chalky pastel midtones"
-          : "Google Hue-Shifted → vibrant neighboring spectrum luminance";
+          ? "Tint · a lighter version of the same base"
+          : "Hue shift · change hue as the ramp brightens";
       }
       Sound.chime(btn.dataset.cmode === "hueshift" ? 620 : 380, 0.24, 0.04);
     });
   });
   document.querySelectorAll(".v-pill-card").forEach((card) => {
     card.addEventListener("click", () => {
-      if (pillsReadout) pillsReadout.textContent = card.dataset.tokens || "";
+      if (pillsReadout) pillsReadout.textContent = fourPills.dataset.cmode === "linear"
+        ? card.querySelector(".v-pill-hex").textContent : card.dataset.tokens;
       Sound.chime(560, 0.2, 0.035);
     });
   });
@@ -852,69 +1410,15 @@
   const ringCanvas = document.getElementById("spectral-ring-canvas");
   if (ringCanvas) {
     const sctx = ringCanvas.getContext("2d");
-    let ringSpeed = 0.45;
-    let ringPulse = 0;
-    let angle = 0;
-    const droplets = [
-      { a: -1.57, r: 108, sz: 11, c: "#18ba5a" },
-      { a: -1.02, r: 108, sz: 6.5, c: "#13c694" },
-      { a: -0.78, r: 112, sz: 6, c: "#43c9f5" },
-      { a: -0.18, r: 112, sz: 11, c: "#2f85ff" },
-      { a: 0.08, r: 112, sz: 6.5, c: "#687bff" },
-      { a: 0.56, r: 114, sz: 6, c: "#9a95ff" },
-      { a: 1.15, r: 112, sz: 6, c: "#f969ab" },
-      { a: 1.32, r: 110, sz: 6.5, c: "#ff5c8a" },
-      { a: 1.78, r: 109, sz: 10.5, c: "#fc3e3a" },
-      { a: 2.75, r: 112, sz: 11, c: "#fec802" },
-      { a: 2.48, r: 114, sz: 6, c: "#ffe02b" },
-      { a: 2.28, r: 114, sz: 6, c: "#d4ec48" },
-    ];
-    ringCanvas.addEventListener("pointerenter", () => { ringSpeed = 1.6; });
-    ringCanvas.addEventListener("pointerleave", () => { ringSpeed = 0.45; });
-    ringCanvas.addEventListener("click", () => { ringPulse = 1; Sound.chord([523.25, 659.25, 783.99]); });
-
-    function drawRing() {
-      angle += 0.012 * ringSpeed;
-      ringPulse *= 0.92;
-      const cw = ringCanvas.width, ch = ringCanvas.height;
-      const cx = cw / 2, cy = ch / 2;
-      sctx.clearRect(0, 0, cw, ch);
-
-      // Continuous hue-shifted conic ring
-      sctx.save();
-      sctx.translate(cx, cy);
-      sctx.rotate(angle);
-      const conic = sctx.createConicGradient(0, 0, 0);
-      conic.addColorStop(0.00, "#3186ff");
-      conic.addColorStop(0.14, "#978eff");
-      conic.addColorStop(0.24, "#ff60a8");
-      conic.addColorStop(0.36, "#fc423f");
-      conic.addColorStop(0.55, "#fec802");
-      conic.addColorStop(0.75, "#01af57");
-      conic.addColorStop(0.89, "#34c3e8");
-      conic.addColorStop(1.00, "#3186ff");
-
-      sctx.beginPath();
-      sctx.arc(0, 0, 74 + ringPulse * 5, 0, Math.PI * 2);
-      sctx.lineWidth = 34;
-      sctx.strokeStyle = conic;
-      sctx.stroke();
-      sctx.restore();
-
-      // Orbiting satellite droplets
-      for (const d of droplets) {
-        const a = d.a + angle * 0.72;
-        const rr = d.r + ringPulse * 14;
-        const x = cx + Math.cos(a) * rr;
-        const y = cy + Math.sin(a) * rr;
-        sctx.beginPath();
-        sctx.arc(x, y, d.sz, 0, Math.PI * 2);
-        sctx.fillStyle = d.c;
-        sctx.fill();
-      }
-      requestAnimationFrame(drawRing);
+    function drawRing(f) {
+      sctx.clearRect(0,0,320,320);
+      Energy.orbit(sctx,160,160,f,0.335);
     }
-    requestAnimationFrame(drawRing);
+    drawRing(430);
+    ringCanvas.addEventListener("click", () => {
+      playStudy(ringCanvas,390,454,drawRing);
+      Sound.chord([523.25, 659.25, 783.99]);
+    });
   }
 
   // Interactive Draggable "1 + 1 = 3" Chromatic Intersection Lab (img3.webp)
@@ -941,8 +1445,8 @@
 
   opoState.forEach((st) => {
     const toSvgPt = (e) => {
-      const r = st.svg.getBoundingClientRect();
-      return { x: ((e.clientX - r.left) / r.width) * 220, y: ((e.clientY - r.top) / r.height) * 180 };
+      const point = new DOMPoint(e.clientX,e.clientY);
+      return point.matrixTransform(st.svg.getScreenCTM().inverse());
     };
     st.svg.addEventListener("pointerdown", (e) => {
       st.dragging = true;
@@ -958,18 +1462,21 @@
       st.tx = pt.x; st.ty = pt.y;
       setPairPos(st, pt.x, pt.y);
     });
-    st.svg.addEventListener("pointerup", () => { st.dragging = false; });
+    st.svg.addEventListener("lostpointercapture", () => {
+      st.dragging = false;
+      st.tx = st.cx; st.ty = st.cy;
+    });
   });
 
   function animateOpo() {
     for (const st of opoState) {
       if (!st.dragging && (Math.abs(st.tx - st.cx) > 0.2 || Math.abs(st.ty - st.cy) > 0.2)) {
-        setPairPos(st, st.cx + (st.tx - st.cx) * 0.14, st.cy + (st.ty - st.cy) * 0.14);
+        const t = motion.matches ? 1 : 0.14;
+        setPairPos(st, Energy.mix(st.cx, st.tx, t), Energy.mix(st.cy, st.ty, t));
       }
     }
-    requestAnimationFrame(animateOpo);
   }
-  requestAnimationFrame(animateOpo);
+  onStage(document.getElementById("one-plus-one-lab"), animateOpo);
 
   const btnOpoCollide = document.getElementById("opo-collide");
   const btnOpoSeparate = document.getElementById("opo-separate");
@@ -981,184 +1488,92 @@
   }
   if (btnOpoSeparate) {
     btnOpoSeparate.addEventListener("click", () => {
-      opoState.forEach((st) => { st.tx = 160; st.ty = 114; });
+      opoState.forEach((st) => { st.tx = 168; st.ty = 130; });
       Sound.chime(360, 0.22, 0.035);
     });
   }
 
   // --------------------------------------------------------------------------
-  // 8. ACT V — Bioluminescent 3x5 Icons Bento (Exact v3/f_004.png Grid!)       
-  // --------------------------------------------------------------------------
-  const ICONS_15 = [
-    {
-      name: "Google Cloud",
-      desc: "Four-color foundational platform · Fluid hue-shifted loop",
-      glow: "rgba(49, 134, 255, 0.85)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-cl-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fc423f"/><stop offset="35%" stop-color="#fec802"/><stop offset="68%" stop-color="#01af57"/><stop offset="100%" stop-color="#3186ff"/></linearGradient></defs><path d="M22 46h23a12 12 0 002.4-23.8A16 16 0 0016.8 25 11 11 0 0022 46z" fill="none" stroke="url(#ic-cl-g)" stroke-width="9" stroke-linejoin="round"/></svg>`,
-    },
-    {
-      name: "Slides",
-      desc: "Single hue: Periwinkle · Overlapping sheets ignite violet",
-      glow: "rgba(169, 168, 255, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-sl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6092ff"/><stop offset="100%" stop-color="#9e87ff"/></linearGradient></defs><rect x="10" y="18" width="22" height="28" rx="9" fill="#c7d8ff" opacity="0.85"/><rect x="17" y="14" width="26" height="36" rx="11" fill="#89a8ff" opacity="0.9"/><rect x="24" y="10" width="28" height="44" rx="13" fill="url(#ic-sl)"/><path d="M35 25l10 7-10 7V25z" fill="#fff"/></svg>`,
-    },
-    {
-      name: "Gemini",
-      desc: "Foundational intelligence · Luminous 4-hue radiant star",
-      glow: "rgba(121, 200, 255, 0.95)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-gem" x1="12%" y1="12%" x2="88%" y2="88%"><stop offset="0%" stop-color="#fc423f"/><stop offset="30%" stop-color="#fec802"/><stop offset="62%" stop-color="#01af57"/><stop offset="100%" stop-color="#3186ff"/></linearGradient></defs><path d="M32 6c2 15 11 24 26 26-15 2-24 11-26 26-2-15-11-24-26-26 15-2 24-11 26-26z" fill="url(#ic-gem)"/></svg>`,
-    },
-    {
-      name: "Google Keep",
-      desc: "Single hue: Gold · Rose-pink filament blooms from within",
-      glow: "rgba(255, 182, 232, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><radialGradient id="ic-kp" cx="50%" cy="68%" r="65%"><stop offset="0%" stop-color="#ffd0f4"/><stop offset="42%" stop-color="#ffaaec"/><stop offset="72%" stop-color="#fec802"/><stop offset="100%" stop-color="#f3a600"/></radialGradient></defs><rect x="25" y="43" width="14" height="11" rx="5.5" fill="#ea9300"/><circle cx="32" cy="28" r="17" fill="url(#ic-kp)"/><rect x="27" y="38" width="10" height="7" rx="3.5" fill="#fff"/></svg>`,
-    },
-    {
-      name: "Pixel Utility",
-      desc: "Single hue: Electric Blue · Luminous beam emitter",
-      glow: "rgba(49, 134, 255, 0.85)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a8c9ff"/><stop offset="50%" stop-color="#3186ff"/><stop offset="100%" stop-color="#2260e8"/></linearGradient></defs><path d="M21 12h22v8l-5 6v24a6 6 0 01-12 0V26l-5-6v-8z" fill="url(#ic-fl)"/><circle cx="32" cy="34" r="3.5" fill="#0b1b4a"/></svg>`,
-    },
-    {
-      name: "Google Drive",
-      desc: "Multi-plane intersections spark additive third hues",
-      glow: "rgba(1, 175, 87, 0.85)",
-      svg: `<svg viewBox="0 0 64 64"><path d="M24 14h16l14 24H38z" fill="#01af57"/><path d="M10 38l14-24 8 14-14 24z" fill="#3186ff"/><path d="M18 52l8-14h28l-8 14z" fill="#fec802"/><circle cx="24" cy="38" r="6" fill="#79c8ff" opacity="0.65"/></svg>`,
-    },
-    {
-      name: "Calendar",
-      desc: "Blue sheets cross paths to ignite luminous violet",
-      glow: "rgba(169, 168, 255, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-cal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3186ff"/><stop offset="100%" stop-color="#8c9eff"/></linearGradient></defs><rect x="16" y="10" width="32" height="12" rx="6" fill="#9bc3ff"/><rect x="12" y="15" width="40" height="38" rx="11" fill="url(#ic-cal)"/><text x="32" y="42" text-anchor="middle" fill="#fff" font-family="Outfit,sans-serif" font-weight="600" font-size="20">31</text></svg>`,
-    },
-    {
-      name: "Google G (AI Era)",
-      desc: "Anchor mark · Seamless hue-shifted 4-color fluid blend",
-      glow: "rgba(255, 168, 120, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-g-top" x1="10%" y1="0%" x2="90%" y2="80%"><stop offset="0%" stop-color="#fec802"/><stop offset="45%" stop-color="#fc423f"/><stop offset="100%" stop-color="#ff5e95"/></linearGradient><clipPath id="ic-g-clip"><path d="M54 32.6c0-1.9-.2-3.7-.5-5.4H32v10.2h12.3c-.5 2.9-2.2 5.4-4.7 7-2 1.4-4.7 2.2-7.6 2.2-5.9 0-10.9-4-12.7-9.4-.5-1.4-.7-2.9-.7-4.5s.2-3.1.7-4.5c1.8-5.4 6.8-10.2 12.7-10.2 3.4 0 6.4 1.2 8.8 3.4l6.6-6.6C43.4 10.3 38.2 8 32 8 23.1 8 15.3 13.6 11.5 21.3 9.9 23.7 9 27.3 9 31.1s.9 7.4 2.5 10.6C15.3 49.4 23.1 55 32 55c6.2 0 11.4-2 15.2-5.6 4.5-4.1 6.8-10.2 6.8-16.8z"/></clipPath></defs><g clip-path="url(#ic-g-clip)"><rect x="4" y="4" width="56" height="56" fill="#3186ff"/><ellipse cx="14" cy="34" rx="22" ry="24" fill="#fec802"/><ellipse cx="32" cy="10" rx="28" ry="18" fill="url(#ic-g-top)"/><ellipse cx="26" cy="54" rx="26" ry="18" fill="#01af57"/><ellipse cx="52" cy="36" rx="22" ry="22" fill="#3186ff"/></g></svg>`,
-    },
-    {
-      name: "Pixel Watch",
-      desc: "Unified hardware contour · Periwinkle halo bezel",
-      glow: "rgba(169, 168, 255, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-wt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3186ff"/><stop offset="100%" stop-color="#a9a8ff"/></linearGradient></defs><rect x="22" y="6" width="20" height="52" rx="10" fill="url(#ic-wt)"/><circle cx="32" cy="32" r="15" fill="#131c42" stroke="#8fb6ff" stroke-width="2.5"/><path d="M32 32l-7-4M32 32l8-5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`,
-    },
-    {
-      name: "Google Fit",
-      desc: "Energetic 4-color overlapping ribbon heart",
-      glow: "rgba(255, 99, 161, 0.85)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-fit" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3186ff"/><stop offset="45%" stop-color="#01af57"/><stop offset="72%" stop-color="#fec802"/><stop offset="100%" stop-color="#fc423f"/></linearGradient></defs><path d="M32 52S12 39 12 24a11 11 0 0120-6.2A11 11 0 0152 24c0 15-20 28-20 28z" fill="url(#ic-fit)"/></svg>`,
-    },
-    {
-      name: "Workspace Sheets",
-      desc: "Translucent angled cards · Additive cyan edge",
-      glow: "rgba(121, 200, 255, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><rect x="13" y="16" width="16" height="32" rx="5" transform="skewY(-12)" fill="#4f6eff"/><rect x="24" y="18" width="16" height="32" rx="5" transform="skewY(-12)" fill="#3186ff"/><rect x="35" y="20" width="16" height="32" rx="5" transform="skewY(-12)" fill="#79c8ff"/></svg>`,
-    },
-    {
-      name: "Health Pulse",
-      desc: "Red + Blush · Bioluminescent heartbeat trace",
-      glow: "rgba(255, 99, 161, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="11" fill="#ffc4d9"/><path d="M12 34h10l5-12 8 20 5-8h12" fill="none" stroke="#fc3636" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    },
-    {
-      name: "Google Chat",
-      desc: "Emerald + Cyan · Iconic smile writes on collision",
-      glow: "rgba(121, 200, 255, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-ch" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#01af57"/><stop offset="100%" stop-color="#5cd9c4"/></linearGradient></defs><path d="M20 15h24c8 0 12 5 12 12s-4 12-12 12H26l-9 7v-7.5C11 36.8 8 32.5 8 27c0-7 4-12 12-12z" fill="url(#ic-ch)"/><path d="M23 27c2.4 3.4 5.2 4.8 9 4.8s6.6-1.4 9-4.8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg>`,
-    },
-    {
-      name: "Pixel Weather",
-      desc: "Warm Gold + Rose halo · Soft dimensional cloud",
-      glow: "rgba(254, 200, 2, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><radialGradient id="ic-sun" cx="45%" cy="45%" r="55%"><stop offset="0%" stop-color="#fff07a"/><stop offset="70%" stop-color="#fec802"/><stop offset="100%" stop-color="#ff9944"/></radialGradient></defs><circle cx="29" cy="30" r="16" fill="url(#ic-sun)"/><path d="M30 46h18a8 8 0 001.5-15.8A10 10 0 0031 32a7 7 0 00-1 14z" fill="#ffffff" opacity="0.95"/></svg>`,
-    },
-    {
-      name: "Google Maps",
-      desc: "Hue-shifted 4-color beacon pin",
-      glow: "rgba(1, 175, 87, 0.9)",
-      svg: `<svg viewBox="0 0 64 64"><defs><linearGradient id="ic-mp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fc423f"/><stop offset="35%" stop-color="#fec802"/><stop offset="68%" stop-color="#01af57"/><stop offset="100%" stop-color="#3186ff"/></linearGradient></defs><path d="M32 10c-10 0-18 8-18 18 0 12.5 18 27 18 27s18-14.5 18-27c0-10-8-18-18-18z" fill="url(#ic-mp)"/><circle cx="32" cy="27" r="7" fill="#000"/></svg>`,
-    },
-  ];
+  // 8. One painter for the small icons, inspectable marks and final cuts.
+  function drawMark(canvas,name,progress=1) {
+    const ctx = canvas.getContext("2d");
+    const size = canvas.width;
+    ctx.clearRect(0,0,size,size);
+    Marks.draw(ctx,name,size/2,size/2,size*.86,progress);
+  }
+  document.querySelectorAll("canvas[data-mark]").forEach(canvas => drawMark(canvas,canvas.dataset.mark));
 
+  // Restartable demonstrations share the same frame clock and resting poses as the study player.
+  const playing = new Map();
+  function playStudy(canvas, start, end, draw, speed = 1) {
+    cancelAnimationFrame(playing.get(canvas));
+    const origin = performance.now();
+    function tick(ts) {
+      const frame = motion.matches ? end : Math.min(end, start + Math.floor(Math.max(0,ts-origin)*0.06*speed));
+      draw(frame);
+      if (frame < end) playing.set(canvas, requestAnimationFrame(tick));
+      else playing.delete(canvas);
+    }
+    tick(origin);
+  }
+  const chatStudy = document.getElementById("chat-study");
+  const drawChat = frame => Studies.draw(chatStudy.getContext("2d"),frame);
+  drawChat(2535);
+  function replayChat() { playStudy(chatStudy,2525,2572,drawChat,0.55); }
+
+  const macroChat = document.getElementById("macro-chat");
+  macroChat.addEventListener("click", replayChat);
+  document.getElementById("smile-play").addEventListener("click",replayChat);
   const centerGrid = document.getElementById("ib-center-grid");
   const icInspector = document.getElementById("ic-inspector-badge");
-  const iconButtons = [];
-
-  if (centerGrid) {
-    ICONS_15.forEach((ic, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "bento-icon-btn";
-      btn.style.setProperty("--ic-glow", ic.glow);
-      btn.setAttribute("aria-label", ic.name);
-      btn.innerHTML = ic.svg;
-      const ignite = () => {
-        btn.classList.add("ignited");
-        if (icInspector) icInspector.textContent = `${ic.name} — ${ic.desc}`;
-        setTimeout(() => btn.classList.remove("ignited"), 680);
-      };
-      btn.addEventListener("pointerenter", () => {
-        if (icInspector) icInspector.textContent = `${ic.name} — ${ic.desc}`;
-      });
-      btn.addEventListener("click", () => {
-        ignite();
-        Sound.chime(440 + (idx % 5) * 65, 0.24, 0.04);
-      });
-      centerGrid.appendChild(btn);
-      iconButtons.push(btn);
-    });
-  }
-
-  // Macro cards ignition
-  function triggerMacro(id, cls = "igniting") {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.classList.remove(cls);
-    void el.offsetWidth;
-    el.classList.add(cls);
-    setTimeout(() => el.classList.remove(cls), 950);
-  }
-  const macroChat = document.getElementById("macro-chat");
-  const macroDocs = document.getElementById("macro-docs");
-  const macroKeep = document.getElementById("macro-keep");
-  const macroGmail = document.getElementById("macro-gmail");
-  if (macroChat) macroChat.addEventListener("click", () => { triggerMacro("macro-chat", "pulse"); Sound.chime(500, 0.28, 0.04); });
-  if (macroDocs) macroDocs.addEventListener("click", () => { triggerMacro("macro-docs"); Sound.chime(560, 0.28, 0.04); });
-  if (macroKeep) macroKeep.addEventListener("click", () => { triggerMacro("macro-keep"); Sound.chime(640, 0.28, 0.04); });
-  if (macroGmail) macroGmail.addEventListener("click", () => { triggerMacro("macro-gmail"); Sound.chime(600, 0.28, 0.04); });
-
-  function runBioluminescentWave() {
-    Sound.chord([440, 554.37, 659.25, 880]);
-    triggerMacro("macro-chat", "pulse");
-    setTimeout(() => triggerMacro("macro-docs"), 180);
-    iconButtons.forEach((btn, idx) => {
-      const row = Math.floor(idx / 3);
-      const col = idx % 3;
-      const delay = (row + col) * 75;
-      setTimeout(() => {
-        btn.classList.add("ignited");
-        setTimeout(() => btn.classList.remove("ignited"), 580);
-      }, delay);
-    });
-    setTimeout(() => triggerMacro("macro-keep"), 340);
-    setTimeout(() => triggerMacro("macro-gmail"), 520);
-  }
+  const markLarge = document.getElementById("mark-large");
   const btnIconWave = document.getElementById("btn-icon-wave");
-  if (btnIconWave) btnIconWave.addEventListener("click", runBioluminescentWave);
-
-  const btnSil = document.getElementById("btn-silhouette");
-  const iconsBento = document.getElementById("icons-bento");
-  if (btnSil && iconsBento) {
-    btnSil.addEventListener("click", () => {
-      const on = iconsBento.classList.toggle("silhouette");
-      btnSil.setAttribute("aria-pressed", String(on));
-      Sound.chime(on ? 380 : 580, 0.2, 0.035);
+  const iconPanel = document.getElementById("icons-bento");
+  const markModes = iconPanel.querySelectorAll(".mark-modes button");
+  const marks = Object.keys(Marks.notes);
+  let markIndex = 1, cycling = false, markAge = 0, markLast = 0;
+  function showIcon(next) {
+    markIndex = next;
+    const name = marks[markIndex];
+    icInspector.firstElementChild.textContent = name;
+    icInspector.lastElementChild.textContent = Marks.notes[name];
+    Array.from(centerGrid.children).forEach((el,i) => el.setAttribute("aria-pressed",String(i === markIndex)));
+    markAge = 0; markLast = 0;
+    drawMark(markLarge,name);
+  }
+  function setCycling(on) {
+    cycling = on;
+    btnIconWave.textContent = on ? "Pause icons" : motion.matches ? "Next icon" : "Play the icons";
+  }
+  const refreshMark = onStage(markLarge,ts => {
+    markAge += Math.min(60,ts-(markLast || ts)); markLast = ts;
+    if (motion.matches) { setCycling(false); drawMark(markLarge,marks[markIndex]); return false; }
+    if (cycling && markAge >= 1400) showIcon((markIndex+1)%marks.length);
+    if (markAge < 660) drawMark(markLarge,marks[markIndex],Energy.unit(markAge,0,585));
+    return cycling || markAge<610;
+  });
+  marks.forEach((name,i) => {
+    const button=document.createElement("button");
+    button.type="button"; button.setAttribute("aria-label",name); button.title=name;
+    const canvas=document.createElement("canvas");
+    canvas.width=canvas.height=160; canvas.setAttribute("aria-hidden","true");
+    button.append(canvas); centerGrid.append(button); drawMark(canvas,name);
+    button.addEventListener("click", () => { setCycling(false); showIcon(i); refreshMark(); });
+  });
+  showIcon(1); setCycling(false);
+  function runBioluminescentWave() {
+    if (motion.matches) showIcon((markIndex+1)%marks.length);
+    else { setCycling(!cycling); if (cycling) showIcon((markIndex+1)%marks.length); }
+    refreshMark();
+  }
+  btnIconWave.addEventListener("click", runBioluminescentWave);
+  for (const mode of markModes) {
+    mode.addEventListener("click", () => {
+      iconPanel.dataset.view = mode.dataset.view;
+      for (const option of markModes) option.setAttribute("aria-pressed", String(option === mode));
     });
   }
 
-  // --------------------------------------------------------------------------
   // 9. ACT VI — Wordmark Evolution (v4_sheet.png) & Fluid Gradient G Finale
   // --------------------------------------------------------------------------
   const WORDMARK_ERAS = [
@@ -1167,7 +1582,7 @@
     { year: "1999", name: "Catull Serif · Beveled Google!", cls: "wm-era-2", letters: [["G","#1d58d8"],["o","#d82418"],["o","#e9b90c"],["g","#1d58d8"],["l","#209e24"],["e","#d82418"],["!","#1d58d8"]] },
     { year: "2010", name: "Flat Catull · Lightened Classic Serif", cls: "wm-era-3", letters: [["G","#1963e8"],["o","#db3226"],["o","#f4b400"],["g","#1963e8"],["l","#0f9d58"],["e","#db3226"]] },
     { year: "2015", name: "Product Sans · Geometric Flat Mark", cls: "wm-era-4", letters: [["G","#4285f4"],["o","#ea4335"],["o","#fbbc05"],["g","#4285f4"],["l","#34a853"],["e","#ea4335"]] },
-    { year: "2026", name: "Google Sans Flex · Brightened AI Era", cls: "wm-era-5", letters: [["G","#2f84fd"],["o","#fb3f3b"],["o","#fcbc00"],["g","#2f84fd"],["l","#01af57"],["e","#fb3f3b"]] },
+    { year: "2026", name: "AI era", cls: "wm-era-5", letters: [["G","#2f84fd"],["o","#fb3f3b"],["o","#fcbc00"],["g","#2f84fd"],["l","#01af57"],["e","#fb3f3b"]] },
   ];
 
   const wmDisplay = document.getElementById("wm-display");
@@ -1201,15 +1616,15 @@
     const capY = first.y + first.h * 0.21;
     const xHeightY = first.y + first.h * 0.42;
     const baseY = first.y + first.h * 0.77;
-    const padX = Math.max(36, first.x - 48);
+    const padX = Math.max(16, first.x - 48);
     const endX = Math.min(w - 36, last.x + last.w + 48);
 
     let svg = `
       <line x1="${padX}" y1="${capY.toFixed(1)}" x2="${endX}" y2="${capY.toFixed(1)}" stroke="#3186ff" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>
       <line x1="${padX}" y1="${xHeightY.toFixed(1)}" x2="${endX}" y2="${xHeightY.toFixed(1)}" stroke="#01af57" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
       <line x1="${padX}" y1="${baseY.toFixed(1)}" x2="${endX}" y2="${baseY.toFixed(1)}" stroke="#fc423f" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>
-      <text x="${padX}" y="${(capY - 10).toFixed(1)}" fill="#2b6be0" font-family="JetBrains Mono,monospace" font-size="11">CAP HEIGHT · HAND-REFINED GOOGLE SANS FLEX TERMINALS</text>
-      <text x="${padX}" y="${(baseY + 48).toFixed(1)}" fill="#d93025" font-family="JetBrains Mono,monospace" font-size="11">BASELINE · BRIGHTENED AI ERA PALETTE (#2F84FD · #FB3F3B · #FCBC00 · #01AF57)</text>
+      <text x="${padX}" y="${(capY - 10).toFixed(1)}" fill="#2b6be0" font-family="JetBrains Mono,monospace" font-size="11">${w < 520 ? "CAP HEIGHT" : "CAP HEIGHT · APPROXIMATE GUIDE"}</text>
+      <text x="${padX}" y="${(baseY + 48).toFixed(1)}" fill="#d93025" font-family="JetBrains Mono,monospace" font-size="11">${w < 700 ? "BASELINE" : "BASELINE · APPROXIMATE GUIDE"}</text>
     `;
     boxes.forEach((b, idx) => {
       const cx = b.x + b.w * 0.5;
@@ -1231,13 +1646,19 @@
     });
     wmXraySvg.innerHTML = svg;
   }
-  window.addEventListener("resize", syncWordmarkXray);
+  new ResizeObserver(syncWordmarkXray).observe(wmWrap);
 
+  let wmSwap;
   function renderWordmarkEra(idx, animate = true) {
+    clearTimeout(wmSwap);
     const era = WORDMARK_ERAS[idx];
     if (!era || !wmDisplay) return;
     currentEra = idx;
-    wmSteps.forEach((s) => s.classList.toggle("active", Number(s.dataset.era) === idx));
+    wmSteps.forEach(s => {
+      const selected = Number(s.dataset.era) === idx;
+      s.classList.toggle("active", selected);
+      s.setAttribute("aria-pressed", String(selected));
+    });
     if (wmYear) wmYear.textContent = era.year;
     if (wmEraName) wmEraName.textContent = era.name;
     if (wmWrap) wmWrap.dataset.era = String(idx);
@@ -1247,9 +1668,9 @@
       wmDisplay.innerHTML = era.letters.map(([ch, col]) => `<span style="color:${col}">${ch}</span>`).join("");
       requestAnimationFrame(syncWordmarkXray);
     };
-    if (!animate) { apply(); return; }
+    if (!animate || motion.matches) { apply(); return; }
     wmDisplay.classList.add("morphing");
-    setTimeout(() => {
+    wmSwap = setTimeout(() => {
       apply();
       wmDisplay.classList.remove("morphing");
       setTimeout(syncWordmarkXray, 220);
@@ -1259,6 +1680,7 @@
 
   wmSteps.forEach((step) => {
     step.addEventListener("click", () => {
+      clearInterval(wmAutoTimer);
       renderWordmarkEra(Number(step.dataset.era), true);
       Sound.chime(420 + Number(step.dataset.era) * 55, 0.22, 0.035);
     });
@@ -1285,6 +1707,7 @@
       const next = wmWrap.dataset.xray !== "true";
       wmWrap.dataset.xray = String(next);
       wmXrayBtn.setAttribute("aria-pressed", String(next));
+      if (next) clearInterval(wmAutoTimer);
       if (next && currentEra !== 5) renderWordmarkEra(5, true);
       if (next) setTimeout(syncWordmarkXray, 40);
       Sound.chime(next ? 660 : 440, 0.2, 0.035);
@@ -1296,209 +1719,165 @@
 
   // Grand Finale: Interactive Fluid Gradient G + Sizzle Morph Replay (v0 f_043-f_049)
   const finaleCanvas = document.getElementById("finale-g-canvas");
-  let finalePhase = 4; // 0=Chat, 1=Gmail, 2=Gemini, 3=Cloud, 4=Fluid G
-  let finaleMorphT = 1;
-  let finaleMouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
-
-  if (finaleCanvas) {
-    const fctx = finaleCanvas.getContext("2d");
-    finaleCanvas.addEventListener("pointermove", (e) => {
-      const r = finaleCanvas.getBoundingClientRect();
-      finaleMouse.tx = (e.clientX - r.left) / r.width;
-      finaleMouse.ty = (e.clientY - r.top) / r.height;
-    }, { passive: true });
-
-    // Exact Google G vector path centered in 420x420
-    function traceGoogleG(ctx, cx, cy, R) {
-      const thick = R * 0.38;
-      const rOut = R;
-      const rIn = R - thick;
-      const gapAngle = -0.68;
-      const barHalf = thick * 0.48;
-      ctx.beginPath();
-      // Outer arc from ~0 rad clockwise around to gapAngle
-      ctx.arc(cx, cy, rOut, -0.02, Math.PI * 2 + gapAngle, false);
-      // Inner arc back
-      ctx.arc(cx, cy, rIn, Math.PI * 2 + gapAngle, 0.14, true);
-      ctx.closePath();
-      // Crossbar of G
-      ctx.rect(cx - 2, cy - barHalf, rOut + 1, barHalf * 2);
-    }
-
-    function drawFluidG(ts) {
-      const t = ts * 0.001;
-      finaleMouse.x += (finaleMouse.tx - finaleMouse.x) * 0.08;
-      finaleMouse.y += (finaleMouse.ty - finaleMouse.y) * 0.08;
-      finaleMorphT = Math.min(1, finaleMorphT + 0.045);
-
-      const cw = finaleCanvas.width, ch = finaleCanvas.height;
-      const cx = cw / 2, cy = ch / 2;
-      fctx.clearRect(0, 0, cw, ch);
-
-      const scale = 0.84 + 0.16 * (1 - Math.pow(1 - finaleMorphT, 3));
-      fctx.save();
-      fctx.translate(cx, cy);
-      fctx.scale(scale, scale);
-      fctx.translate(-cx, -cy);
-
-      if (finalePhase === 4) {
-        // Authentic Google G silhouette with open upper-right gap (-0.72 rad to 0 rad) & fluid 4-hue light field
-        fctx.save();
-        const R = 132;
-        const thick = 46;
-        const rMid = R - thick / 2;
-        const gapTop = -0.72; // ~1:30 upper-right red terminal
-        const rot = (finaleMouse.x - 0.5) * 0.65 + Math.sin(t * 0.75) * 0.1;
-
-        // Continuous fluid hue-shifted conic gradient matching v0_part1 row 2 & v0_part2 finale
-        const cg = fctx.createConicGradient(rot, cx, cy);
-        cg.addColorStop(0.00, "#3186ff"); // 3 o'clock electric blue
-        cg.addColorStop(0.14, "#2486ff"); // bottom-right blue
-        cg.addColorStop(0.27, "#01af57"); // bottom green
-        cg.addColorStop(0.42, "#24be4e"); // bottom-left lime-green
-        cg.addColorStop(0.51, "#fec802"); // 9 o'clock golden yellow
-        cg.addColorStop(0.61, "#ff7c1c"); // upper-left orange-coral blend
-        cg.addColorStop(0.72, "#fc423f"); // top vivid red
-        cg.addColorStop(0.86, "#ff4d6d"); // top-right red-pink hue shift
-        cg.addColorStop(1.00, "#3186ff");
-
-        // Draw outer circular G arc FROM 0.0 (3 o'clock) clockwise TO 2*PI + gapTop (1:30), leaving upper-right open!
-        fctx.beginPath();
-        fctx.arc(cx, cy, rMid, -0.02, Math.PI * 2 + gapTop, false);
-        fctx.lineWidth = thick;
-        fctx.lineCap = "butt";
-        fctx.strokeStyle = cg;
-        fctx.stroke();
-
-        // Horizontal crossbar of G (centered vertically at cy, clipped flush to outer circle R)
-        const barH = thick * 0.86;
-        const barG = fctx.createLinearGradient(cx - 2, cy, cx + R, cy);
-        barG.addColorStop(0, "#3186ff");
-        barG.addColorStop(0.65, "#428eff");
-        barG.addColorStop(1, "#5c9cff");
-        fctx.fillStyle = barG;
-        fctx.fillRect(cx - 2, cy - barH * 0.46, R + 2, barH);
-
-        // Trim outer circular bound so crossbar meets outer radius flush
-        fctx.globalCompositeOperation = "destination-in";
-        fctx.beginPath();
-        fctx.arc(cx, cy, R, 0, Math.PI * 2);
-        fctx.fill();
-        // Add subtle cursor-reactive soft specular bloom over the G
-        fctx.globalCompositeOperation = "source-atop";
-        const mx = cx + (finaleMouse.x - 0.5) * 140;
-        const my = cy + (finaleMouse.y - 0.5) * 140;
-        const spec = fctx.createRadialGradient(mx, my, 8, mx, my, 120);
-        spec.addColorStop(0, "rgba(255, 255, 255, 0.28)");
-        spec.addColorStop(1, "rgba(255, 255, 255, 0)");
-        fctx.fillStyle = spec;
-        fctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-        fctx.restore();
-      } else if (finalePhase === 0) {
-        // Chat bubble icon
-        const g = fctx.createLinearGradient(cx - 90, cy - 90, cx + 90, cy + 90);
-        g.addColorStop(0, "#01af57"); g.addColorStop(1, "#79c8ff");
-        fctx.fillStyle = g;
-        fctx.beginPath();
-        fctx.roundRect(cx - 96, cy - 72, 192, 134, 67);
-        fctx.fill();
-        fctx.beginPath();
-        fctx.strokeStyle = "#fff"; fctx.lineWidth = 14; fctx.lineCap = "round";
-        fctx.arc(cx, cy - 12, 34, 0.22 * Math.PI, 0.78 * Math.PI);
-        fctx.stroke();
-      } else if (finalePhase === 1) {
-        // Gmail M icon
-        fctx.lineWidth = 34; fctx.lineCap = "round"; fctx.lineJoin = "round";
-        fctx.strokeStyle = "#3186ff"; fctx.beginPath(); fctx.moveTo(cx - 86, cy + 68); fctx.lineTo(cx - 86, cy - 52); fctx.stroke();
-        fctx.strokeStyle = "#01af57"; fctx.beginPath(); fctx.moveTo(cx + 86, cy + 68); fctx.lineTo(cx + 86, cy - 52); fctx.stroke();
-        const rg = fctx.createLinearGradient(cx - 86, cy - 52, cx + 86, cy + 20);
-        rg.addColorStop(0, "#fc423f"); rg.addColorStop(0.55, "#ff5576"); rg.addColorStop(1, "#fec802");
-        fctx.strokeStyle = rg;
-        fctx.beginPath(); fctx.moveTo(cx - 86, cy - 52); fctx.lineTo(cx, cy + 16); fctx.lineTo(cx + 86, cy - 52); fctx.stroke();
-      } else if (finalePhase === 2) {
-        // Gemini 4-point luminous star
-        const sg = fctx.createLinearGradient(cx - 110, cy - 110, cx + 110, cy + 110);
-        sg.addColorStop(0, "#fc423f"); sg.addColorStop(0.32, "#fec802"); sg.addColorStop(0.65, "#01af57"); sg.addColorStop(1, "#3186ff");
-        fctx.fillStyle = sg;
-        fctx.beginPath();
-        fctx.moveTo(cx, cy - 118);
-        fctx.quadraticCurveTo(cx + 12, cy - 12, cx + 118, cy);
-        fctx.quadraticCurveTo(cx + 12, cy + 12, cx, cy + 118);
-        fctx.quadraticCurveTo(cx - 12, cy + 12, cx - 118, cy);
-        fctx.quadraticCurveTo(cx - 12, cy - 12, cx, cy - 118);
-        fctx.fill();
-      } else if (finalePhase === 3) {
-        // Google Cloud loop
-        const clg = fctx.createLinearGradient(cx - 100, cy - 60, cx + 100, cy + 80);
-        clg.addColorStop(0, "#fc423f"); clg.addColorStop(0.35, "#fec802"); clg.addColorStop(0.68, "#01af57"); clg.addColorStop(1, "#3186ff");
-        fctx.strokeStyle = clg; fctx.lineWidth = 34; fctx.lineJoin = "round"; fctx.lineCap = "round";
-        fctx.beginPath();
-        fctx.arc(cx - 48, cy + 16, 46, Math.PI * 0.5, Math.PI * 1.55);
-        fctx.arc(cx + 4, cy - 16, 56, Math.PI * 1.1, Math.PI * 1.95);
-        fctx.arc(cx + 58, cy + 18, 44, Math.PI * 1.55, Math.PI * 0.5);
-        fctx.closePath();
-        fctx.stroke();
-      }
-
-      fctx.restore();
-      requestAnimationFrame(drawFluidG);
-    }
-    requestAnimationFrame(drawFluidG);
+  const finaleCtx = finaleCanvas.getContext("2d");
+  const buffer = document.createElement("canvas");
+  buffer.width = 960; buffer.height = 540;
+  function drawFinale(f, angle = 0) {
+    Studies.draw(buffer.getContext("2d"), f, angle);
+    const side = 330;
+    finaleCtx.drawImage(buffer, (960-side)/2, (540-side)/2, side, side, 0,0,420,420);
   }
-
-  let finaleTimers = [];
+  drawFinale(2840);
+  finaleCanvas.addEventListener("pointermove", event => {
+    if (playing.has(finaleCanvas) || motion.matches) return;
+    const rect = finaleCanvas.getBoundingClientRect();
+    drawFinale(2840, ((event.clientX - rect.left) / rect.width - 0.5) * 0.65);
+  });
+  finaleCanvas.addEventListener("pointerleave", () => {
+    if (!playing.has(finaleCanvas)) drawFinale(2840);
+  });
   function replayFinaleSequence() {
-    finaleTimers.forEach(clearTimeout);
-    finaleTimers = [];
-    [0, 1, 2, 3, 4].forEach((ph, idx) => {
-      finaleTimers.push(setTimeout(() => {
-        finalePhase = ph;
-        finaleMorphT = 0;
-        Sound.chime(440 + idx * 75, 0.25, 0.04);
-      }, idx * 540));
+    playStudy(finaleCanvas,2573,2840,drawFinale);
+    Sound.chime(460,0.25,0.04);
+  }
+  document.getElementById("finale-replay-btn").addEventListener("click",replayFinaleSequence);
+  document.getElementById("finale-morph-box").addEventListener("click",replayFinaleSequence);
+
+  for (const control of document.querySelectorAll(".ib-card[id^='macro-'], #spectral-ring-canvas, #finale-morph-box")) {
+    control.tabIndex = 0;
+    control.setAttribute("role","button");
+    if (control.title) control.setAttribute("aria-label",control.title);
+    control.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); control.click(); }
     });
   }
-  const finaleReplayBtn = document.getElementById("finale-replay-btn");
-  const finaleBox = document.getElementById("finale-morph-box");
-  if (finaleReplayBtn) finaleReplayBtn.addEventListener("click", replayFinaleSequence);
-  if (finaleBox) finaleBox.addEventListener("click", replayFinaleSequence);
 
   // --------------------------------------------------------------------------
   // 10. Auto Reel Choreographer (Guided Live Tour through All 6 Acts)
   // --------------------------------------------------------------------------
   const btnReel = document.getElementById("btn-reel");
-  let reelActive = false;
+  const playStory = document.getElementById("play-story");
+  let reelActive = false, tourPrompt = false;
+  function tourUI(playing) {
+    reelActive = playing;
+    btnReel.setAttribute("aria-pressed",String(playing));
+    btnReel.title = playing ? "Stop the tour" : "Play the tour";
+    btnReel.setAttribute("aria-label",btnReel.title);
+    playStory.textContent = playing ? "Stop the tour" : "Play the full story";
+  }
   let reelTimers = [];
 
   function stopReel() {
-    reelActive = false;
+    tourUI(false);
+    if (afterOpening) {
+      afterOpening = null;
+      closeOpening();
+    }
     reelTimers.forEach(clearTimeout);
     reelTimers = [];
-    if (btnReel) {
-      btnReel.setAttribute("aria-pressed", "false");
-      btnReel.querySelector("span:last-child").textContent = "Auto Reel";
+    clearInterval(wmAutoTimer);
+    if (tourPrompt && promptInput.value === "Help me imagine Alaska") {
+      clearTimeout(promptTimer);
+      promptTheater.dataset.state = "idle";
+      status.textContent = "";
+      promptInput.value = "";
+      hideResponse();
+      updatePrompt("settle");
     }
+    tourPrompt = false;
+    stopLasso();
+    mailPlayback(false);
+    setCycling(false);
+    playing.forEach(id => cancelAnimationFrame(id));
+    playing.clear();
+    drawFinale(2840);
+  }
+
+  function visitAct(id) {
+    const section = document.getElementById(id);
+    const focus = innerWidth <= 800 && ({
+      "circle-story": section.querySelector(".cts-phone"),
+      "mail-story": section.querySelector(".gl-phone"),
+      "icons-bento": section.querySelector(".mark-focus")
+    })[id];
+    (focus || section).scrollIntoView({block:focus ? "center" : "start"});
   }
 
   function startReel() {
-    reelActive = true;
-    if (btnReel) {
-      btnReel.setAttribute("aria-pressed", "true");
-      btnReel.querySelector("span:last-child").textContent = "Stop Reel";
+    if (reelActive) return;
+    if (preview.open || running) closeOpening();
+    tourUI(true);
+    showDots(false, playChapters);
+    if (motion.matches) {
+      // A short still gives reduced-motion readers the same starting point.
+      reelTimers.push(setTimeout(() => { if (afterOpening && !running) closeOpening(); },1200));
     }
-    const steps = [
-      { t: 0, fn: () => { document.getElementById("act-hero")?.scrollIntoView({ behavior: "smooth" }); runHeroPrompt("Help me imagine Alaska"); } },
-      { t: 3600, fn: () => { document.getElementById("act-borealis")?.scrollIntoView({ behavior: "smooth" }); borealisAuto = true; setCadenceState("responding"); } },
-      { t: 7200, fn: () => { document.getElementById("act-products")?.scrollIntoView({ behavior: "smooth" }); runAutoCircleToSearch(); if (tileAiMode) tileAiMode.dataset.expanded = "true"; } },
-      { t: 11200, fn: () => { document.getElementById("act-colors")?.scrollIntoView({ behavior: "smooth" }); opoState.forEach((st) => { st.tx = 92; st.ty = 82; }); } },
-      { t: 14800, fn: () => { document.getElementById("act-icons")?.scrollIntoView({ behavior: "smooth" }); runBioluminescentWave(); } },
-      { t: 18400, fn: () => { document.getElementById("act-wordmark")?.scrollIntoView({ behavior: "smooth" }); playWordmarkEvolution(); setTimeout(replayFinaleSequence, 3200); } },
-      { t: 24800, fn: () => stopReel() },
-    ];
-    steps.forEach((s) => reelTimers.push(setTimeout(s.fn, s.t)));
+  }
+  function playChapters() {
+    // Walk the same reading order as the page. On narrow screens the
+    // examples stack, so advance again before skipping to the next heading.
+    let at = 0;
+    function hold(ms, visit) {
+      reelTimers.push(setTimeout(visit, at));
+      at += ms;
+    }
+    hold(1450, () => heroSection.scrollIntoView());
+    hold(3200, () => {
+      if (!promptInput.value && promptTheater.dataset.state === "idle") {
+        tourPrompt = true;
+        runHeroPrompt("Help me imagine Alaska");
+      }
+    });
+    hold(2600, () => visitAct("act-borealis"));
+    const available = innerHeight - header.offsetHeight;
+    for (const scene of document.querySelectorAll(".light-scene")) {
+      const intro = scene.previousElementSibling;
+      const last = scene.lastElementChild;
+      const needsScroll = last.getBoundingClientRect().bottom - intro.getBoundingClientRect().top > available + 20;
+      const includesPlan = last.dataset.light === "plan";
+      hold(includesPlan && !needsScroll ? 5600 : 3400, () => intro.scrollIntoView());
+      if (needsScroll) {
+        hold(includesPlan ? 5300 : 2500, () => last.scrollIntoView({block:"end"}));
+      }
+    }
+    hold(3300, () => visitAct("borealis-frame"));
+    hold(2200, () => visitAct("act-products"));
+    hold(3100, () => visitAct("search-story"));
+    hold(4050, () => {
+      visitAct("voice-story");
+      if (vpToggle.getAttribute("aria-pressed") === "true") startPhrase(true,false);
+    });
+    hold(4100, () => { visitAct("circle-story"); runAutoCircleToSearch(); });
+    hold(2600, () => setLive(true));
+    hold(8500, () => { setLive(false); visitAct("mail-story"); playMail(); });
+    hold(2600, () => visitAct("act-colors"));
+    hold(2600, () => visitAct("chroma"));
+    hold(3000, () => { visitAct("one-plus-one-lab"); opoState.forEach(st => { st.tx = 92; st.ty = 82; }); });
+    hold(2700, () => { visitAct("act-icons"); replayChat(); });
+    hold(4300, () => { visitAct("icons-bento"); if (!cycling) runBioluminescentWave(); });
+    hold(1900, () => { setCycling(false); visitAct("act-wordmark"); });
+    hold(5250, () => { visitAct("wm-stage-card"); playWordmarkEvolution(); });
+    hold(5400, () => { visitAct("finale-stage"); replayFinaleSequence(); });
+    hold(0, stopReel);
   }
 
   if (btnReel) {
-    btnReel.addEventListener("click", () => { if (reelActive) stopReel(); else startReel(); });
+    for (const control of [btnReel,playStory]) control.addEventListener("click", () => {
+      if (reelActive) stopReel(); else startReel();
+    });
+    function takeControl(event) {
+      if (!reelActive) return;
+      if (event.type !== "wheel" && [btnReel,playStory,dotPlay,dotClose,endTour].some(el => el.contains(event.target)) &&
+          (event.type === "pointerdown" || ["Enter"," ","Tab"].includes(event.key))) return;
+      if (afterOpening && event.key === "Tab") return;
+      stopReel();
+    }
+    document.addEventListener("pointerdown",takeControl,true);
+    document.addEventListener("keydown",takeControl,true);
+    document.addEventListener("wheel",takeControl,{passive:true});
+    document.addEventListener("visibilitychange", () => { if (document.hidden && reelActive) stopReel(); });
   }
+
+  if (!location.hash && !motion.matches && window.scrollY === 0) startReel();
+  else openDotLink();
 })();

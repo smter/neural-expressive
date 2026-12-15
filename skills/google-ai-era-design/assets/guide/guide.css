@@ -1,0 +1,127 @@
+:root { color: #19202a; background: #fff; font: 16px/1.55 system-ui, sans-serif; --blue:#1055bf; --quiet:#596373; }
+* { box-sizing:border-box }
+body { width:min(1460px,92%); margin:auto; padding-bottom:48px }
+header, strong, .row, #options, nav button { display:flex; align-items:center; gap:9px }
+header { padding:21px 0; border-bottom:1px solid #e4e8ed; justify-content:space-between }
+strong { letter-spacing:-.5px; font-size:19px; font-weight:570 }
+button { font:inherit; font-size:14px; background:#f2f5f9; color:inherit; padding:8px 16px; border:0; border-radius:30px; cursor:pointer }
+button:hover { background:#e4edfc; color:var(--blue) }
+:focus-visible { outline:3px solid #517bce; outline-offset:2px }
+main { display:grid; gap:clamp(32px,5vw,80px); grid-template-columns:225px minmax(0,1fr); padding:34px 0 }
+h1,h2,p,figure { margin:0 }
+h1 { margin-bottom:16px; font-size:22px; letter-spacing:-.03em; font-weight:570 }
+nav { display:grid; gap:1px }
+nav button { width:100%; background:transparent; padding:8px 13px; line-height:1.5; text-align:left; white-space:nowrap }
+nav span { color:var(--quiet); font-size:11px; font-variant-numeric:tabular-nums; min-width:19px }
+nav button[aria-current=true] { background:#e7efff; color:var(--blue); font-weight:600 }
+.row { color:var(--blue); font-size:13px; font-variant-numeric:tabular-nums; font-weight:550 }
+.row span { margin-right:auto }
+.row button { width:38px; height:38px; padding:9px }
+.row svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-linejoin:round; stroke-linecap:round; stroke-width:1.8 }
+h2 { font-size:clamp(28px,3.2vw,52px); font-weight:550; line-height:1.17; letter-spacing:-.045em; margin:17px 0 14px }
+p { max-width:47em; color:var(--quiet); text-wrap:pretty }
+#options { margin:21px 0 18px; flex-wrap:wrap; gap:7px }
+#options button[aria-pressed=true] { background:#185bc4; color:white }
+img, iframe { display:block; width:100%; border:0; border-radius:18px }
+iframe { background:#101115; height:clamp(780px,96vh,1040px) }
+#ambient { position:relative; margin:20px 0 14px; border-radius:16px; background:#05060b; color:#f2f4ff; overflow:hidden }
+#folds { display:block; width:100%; height:clamp(180px,24vw,310px) }
+#ambient div { position:absolute; inset:16px 16px auto 22px; display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:14px }
+#toggle { background:#ffffff18; font-size:13px; flex:none }
+#toggle:hover { background:#ffffff2b; color:white }
+footer { color:var(--quiet); font-size:13px; margin-top:18px }
+[hidden] { display:none!important }
+@media(max-width:900px){
+  header { padding:13px 0 } strong { font-size:17px }
+  main { display:block; padding:18px 0 } aside { margin-bottom:10px }
+  h1 { font-size:19px; margin-bottom:9px } h2 { margin-top:9px }
+  nav { display:flex; overflow:auto; gap:4px; padding:4px 2px 10px } nav button { width:auto; padding:7px 12px }
+  p { font-size:15px } #options { margin:14px 0 } #options button { padding:8px 13px }
+  img,iframe { border-radius:11px }
+}
+
+/* The image belongs to the work. Only the editor carries the accent. */
+#revision { margin:24px 0; padding:clamp(14px,2vw,25px); border-radius:24px; color:#f6f8ff; background:#0c141e; color-scheme:dark; font-size:15px }
+#revision :focus-visible { outline-color:#9dccff }
+.cut-head,.cut-actions,.cut-compare,.cut-meta { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.cut-head { margin-bottom:18px }
+.cut-head h3 { font-size:19px; letter-spacing:-.02em; margin:0; font-weight:550 }
+#cutVersion,#cutStatus,#cueTarget,.cut-head a { color:#afbed1; font-size:13px }
+.cut-head a { margin-left:auto; color:#a7d3ff; text-underline-offset:4px }
+.cut-work { display:grid; grid-template-columns:1.35fr 1fr; gap:clamp(14px,2vw,28px) }
+.cut-frame { min-height:287px; padding:16px; border-radius:14px; display:flex; flex-direction:column; justify-content:space-between; align-items:center; gap:38px;
+  background:linear-gradient(#0004,transparent 36%,#00111b22 55%,#000915b8),url('../aurora.webp') center 62% /cover }
+.cut-meta { width:100%; justify-content:space-between; font-size:12px; font-variant-numeric:tabular-nums }
+.cut-meta span { padding:3px 10px; border-radius:12px; background:#071424b8 }
+#cutCaption { color:white; text-align:center; font-size:clamp(17px,1.55vw,22px); font-weight:550; text-shadow:0 1px 4px #001,0 1px 12px #000; margin:0 0 6%; max-width:95%; overflow-wrap:anywhere; text-wrap:balance }
+.cut-tools { min-width:0; display:flex; flex-direction:column; justify-content:space-between; gap:20px }
+#revision button { background:transparent; color:#d6e3ed; min-height:42px; font-size:14px }
+#revision button:disabled { opacity:.52; cursor:default }
+#revision button:enabled:hover { background:#243345 }
+#cueList { display:grid; gap:5px }
+#cueList button { display:flex; gap:14px; text-align:start; align-items:baseline; padding:16px 12px; border-radius:14px; overflow-wrap:anywhere; line-height:1.5 }
+#cueList span { font-variant-numeric:tabular-nums; font-size:12px; color:#a6b6ca; flex:none }
+#revision button[aria-pressed=true] { background:#203953; color:#e5f1ff }
+#cueList button[aria-pressed=true] span { color:#a4cfff; font-weight:650 }
+.cut-actions { justify-content:space-between }
+#revision #cutAction { background:#acd2ff; color:#062f58; font-weight:600; padding-inline:21px }
+#revision #cutAction:enabled:hover { background:#c6e0ff }
+#cueTarget { display:block; margin:4px 0 12px; font-variant-numeric:tabular-nums }
+.cue-field { position:relative; isolation:isolate; padding:1px; border-radius:14px; background:#50667c }
+.cue-field::before { content:''; position:absolute; inset:0; z-index:-1; opacity:.4; border-radius:inherit; background:linear-gradient(120deg,#6686fc,#95efff,#b5a2ff,#f6bbfb,#6686fc) 100% 0 /220% 100% }
+#cueText { display:block; width:100%; resize:vertical; padding:12px; border:0; border-radius:13px; font:inherit; font-size:16px; background:#131f30; color:inherit; line-height:1.5 }
+@media(prefers-reduced-motion:no-preference){
+  .arriving .cue-field::before { animation:cue-arrival 850ms ease-out }
+  @keyframes cue-arrival { 0% {background-position:0 0; opacity:.3} 25% {opacity:1; box-shadow:-6px 0 22px #698cff66} 100% {box-shadow:8px 0 20px #c9a6ff00} }
+}
+.cut-compare { margin-top:12px; gap:5px }
+#cutStatus { margin-top:16px }
+@media(max-width:1100px){.cut-work { grid-template-columns:1fr 1fr }}
+@media(max-width:690px){
+  .cut-work { grid-template-columns:minmax(0,1fr) }
+  .cut-frame { min-height:185px; padding:11px }
+  #cueList button { padding:11px }
+  .cut-head h3 { font-size:17px }
+  .cut-tools { gap:12px }
+}
+
+/* The guide line sits outside the artwork so it never enters a badge proof. */
+#anatomy { margin:24px 0; display:grid; grid-template-columns:minmax(0,1.4fr) minmax(266px,1fr); gap:18px 28px; align-items:center }
+.proof { border-radius:22px; padding:14px; color:#eff5ff; background:#101624; --well:#242e41; --active:#d9e5ff; --on-active:#102749; --ink:brightness(0) invert(1) }
+.proof.light { background:#f1f5fc; color:#202c40; --well:#e3eaf6; --active:#164ea9; --on-active:white; --ink:brightness(0) }
+.proof-head, .badge-row, .badge-row span, #tones, .sheet-heading, .sheet-checks, .sheet-checks label { display:flex; align-items:center }
+.proof-head, .sheet-heading { justify-content:space-between; gap:6px; flex-wrap:wrap }
+#tones { background:var(--well); border-radius:28px; padding:3px }
+.proof button { background:transparent; color:inherit; font-size:13px; padding:8px 11px; line-height:1.35 }
+.proof button:hover { text-decoration:underline }
+.proof button[aria-pressed=true] { background:var(--active); color:var(--on-active) }
+#paper { border:1px solid currentColor; padding-inline:14px }
+#sheets { display:block; width:100%; height:clamp(260px,23vw,360px); cursor:grab; touch-action:none; user-select:none }
+#sheets:active { cursor:grabbing }
+.proof[data-tone=gray] .artwork { filter:grayscale(1) }
+.proof[data-tone=ink] .artwork { filter:var(--ink) }
+#seam { color:#13284a }
+.light[data-tone=ink] #seam { color:white }
+/* Paint the draggable diagram independently so the outline never re-rasterizes the badges. */
+#sheets { transform:translateZ(0) }
+.badge-row { justify-content:space-evenly; gap:6px; font-size:12px; padding-block:6px; font-variant-numeric:tabular-nums }
+.badge-row span { gap:8px }
+#sheetTools { display:grid; gap:16px; font-size:14px; accent-color:var(--blue) }
+.sheet-heading h3 { margin:0; font-size:19px; font-weight:570; letter-spacing:-.02em }
+.sheet-slider { display:grid; grid-template-columns:1fr auto; align-items:center }
+#sheetTools output { color:var(--blue); font-variant-numeric:tabular-nums }
+#sheetTools input[type=range] { grid-column:1/-1; width:100%; margin:0; height:30px; cursor:pointer }
+.sheet-checks { gap:5px 18px; flex-wrap:wrap }
+.sheet-checks label { gap:7px; cursor:pointer; min-height:34px }
+.sheet-checks input { width:17px; height:17px; margin:0 }
+#part { color:white; background:#185bc4; min-height:42px }
+#part:hover { background:#104595 }
+#sheetNote { grid-column:1/-1; font-size:14px; max-width:60em }
+@media(max-width:1060px){ .proof button { padding:8px; font-size:12px } }
+@media(max-width:720px){
+  #anatomy { grid-template-columns:minmax(0,1fr); margin-top:16px }
+  #sheets { height:clamp(194px,60vw,284px) }
+  #sheetTools { gap:9px }
+  .proof { padding:10px; border-radius:16px }
+  .badge-row span { gap:5px }
+}

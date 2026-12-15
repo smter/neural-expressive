@@ -1,12 +1,36 @@
-# WebGL2 Borealis Shader & Product Bentos
+# Product surfaces, selection and atmospheric light
 
-Reference implementations for the ambient **WebGL2 Borealis** shader, the 6-tile light **Products Bento**, interactive **Circle to Search**, and the dark **Kinetic Energy Constellation**.
+## One active control · F455–835
 
-![WebGL2 Borealis Luminous Dome](../assets/03-borealis-dome.png)
+![Dark control constellation](../assets/05-constellation.png)
 
-## Case 6 — Real-Time WebGL2 Borealis Shader
+Carry a circle from the orbit through the green, red, blue and yellow groups. In the grid, delay the corner-radius change across neighboring cells. At F643 switch to a dark field. A star, a mic and a generating control each take the central highlight in turn. These are separate objects. Carry the blue fill through F782, contract the moving crest around F786 and let a narrower rim take over as the body darkens. The badge change has its own timing. Keep the rest of the controls quiet and readable.
 
-Use a full-quad GLSL fragment shader blending three signed-distance shapes (`dHorizon`, `dCrescent`, `dDome`) via a smoothed uniform `uMode` (`0 → 2`) over deep navy `#182969`. Add a Fresnel-like optical rim (`exp(-abs(d) * 32.0)`), soft outer halo (`exp(-max(d, 0.0) * 9.5)`), and **1-LSB filmic noise dithering** to eliminate 8-bit gradient banding:
+For actual tools, map the sequence to focus, recording and processing. Keep hit targets stationary. Give hover and keyboard focus equivalent visibility. Use an explicit active ID. On narrow screens reflow the controls and derive the pulse origin from current bounds. A manual control for intensity needs arrow keys, Home, End and an exposed value matching the drawn position.
+
+## Images and shared lower edges · F995–1283
+
+Preserve the subject's center and rounded window as the aspect ratio changes. Establish the next dominant color before its detail. The red wash lasts F1026–1027 and the violet one F1059–1060. In a production gallery, use the image's placeholder color until decode and skip rapid flashes. Keep the previous image or show a labeled retry on failure.
+
+From F1119 the button, round watch, list and map share a blue lower rim. Draw a short gradient clipped to each object's own outline. Vary thickness with control height. Mask upper and side edges. Test on a circle and a wide capsule, then place them next to each other. The gaps should stay dark. There is no shared backdrop glow between components.
+
+## Composer and subject continuity · F1668–2046
+
+![Three selections with results and the follow-up view](../assets/04-products-bento.png)
+
+Keep the Search text still as attention moves to AI Mode. Compare the opening in the lens and the large spark on its upper right. Let the colored reflection fade before it completes the circumference. Expand a pill into a composer, focus the input and return focus to the opener on collapse. Reserve space for the close and submit actions. The voice sequence follows [energy and cadence](energy-and-cadence.md).
+
+The aurora travels from a tilted image through a post into selection, results and Live. Keep one subject landmark visible through changes of scale. In a real search tool, preserve the crop and selection when opening results.
+
+1. Separate the image, transparent gesture layer and persistent bounds. Map client coordinates to canvas pixels. Cancel autoplay before capturing a pointer. Avoid intercepting normal scrolling outside the drawing surface.
+2. In the F1884 example, draw a white lead counterclockwise from the right. On a user gesture follow their actual direction. Transform its extrema into percentages at release. Keep the corners inside the viewport, with an equivalent keyboard action for the example.
+3. At F1915 hold white corners on the rectangular region while the trail clears. A subtle colored halo is an optional enhancement. Cancel outstanding clear timers and animation frames on a new selection. Remove the trail on cancellation. Under reduced motion reveal the complete selection directly.
+
+## Optional Borealis experiment
+
+![Horizon, crescent and dome in the demo](../assets/03-borealis-dome.png)
+
+The shader extends the conversational metaphor. It is independent of the edited aurora scene. Use only if the product needs a larger atmospheric surface. Drive the effect with one mode and one time uniform. The fragment body below expects `vUv`, `uRes`, `uMouse`, `uMode` and `uTime` in a WebGL 1 style shader. Assign a precision and declare the uniforms in the host. Use increasing `smoothstep` edges, a signed distance for the inside and a small static dither for shallow ramps.
 
 ```glsl
 float sdRoundBox(vec2 p, vec2 b, float r) {
@@ -35,7 +59,7 @@ void main() {
 
   float outerHalo = exp(-max(d, 0.0) * 9.5) * 0.75 + exp(-max(d, 0.0) * 2.8) * 0.18;
   float edgeRim   = exp(-abs(d) * 32.0);
-  float inside    = smoothstep(0.015, -0.015, d);
+  float inside    = 1.0 - smoothstep(-0.015, 0.015, d);
   float depthGrad = clamp(-d * 1.65, 0.0, 1.0);
   vec3 bodyCol    = mix(mix(periwink, midBlue, smoothstep(0.0, 0.55, depthGrad)), skyCore, smoothstep(0.28, 0.92, depthGrad));
 
@@ -46,42 +70,4 @@ void main() {
 }
 ```
 
-Sync `borealisTargetMode` to the conversational cadence tabs (`0` Listening/Receding, `1` Thinking, `2` Responding) so shader geometry and UI cards breathe as one system.
-
----
-
-![Light Products Bento — AI Mode, Gemini Phone & Circle to Search](../assets/04-products-bento.png)
-
-## Case 7 — AI Mode Pill ↔ Expanded Composer Morph
-
-- **Collapsed pill**: Wrap `.aimode-face` over a blurred rotating 4-color conic glow (`inset: -4px; filter: blur(10px)`). On hover, raise opacity `0.48 → 0.95` and scale `1.05` with `--ease-spring`.
-- **Expanded state (`data-expanded="true"`)**: Swap to a white `24px`-radius composer with `popIn` spring scale (`0.88 → 1`) while shifting the tile’s bottom radial ambient wash from sky-periwinkle to rose-periwinkle (`rgba(169,168,255,0.56)` + `rgba(255,160,214,0.62)`).
-
-## Case 8 — Interactive Circle to Search Lasso & 4-Color Viewfinder
-
-Layer two `<canvas>` elements inside a mobile viewport: an animated procedural aurora scene underneath and a `touch-action: none` pointer-drawing canvas on top.
-
-1. Capture pointer points on `pointerdown` / `pointermove` and stroke a glowing gradient path (`#79c8ff → #3186ff → #a9a8ff → #01f09b`, `shadowBlur = 16`).
-2. On `pointerup`, compute the trail’s `[minX, maxX, minY, maxY]`, clamp percentages inside the viewport, and spring-lock `.cts-finder` onto that bounding box.
-3. Surround the 4 white rounded corner brackets with a masked 4-color conic glow ring:
-
-```css
-.cts-finder-glow {
-  position: absolute; inset: -6px; border-radius: 22px; padding: 5px;
-  background: conic-gradient(from var(--ai-angle), #fc423f 0deg, #fec802 85deg, #01af57 175deg, #3186ff 270deg, #fc423f 360deg);
-  filter: blur(12px); opacity: 0.72;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-  animation: spinAI 5s linear infinite;
-}
-```
-
----
-
-![Dark Kinetic Energy Controls Constellation](../assets/05-constellation.png)
-
-## Case 9 — Dark Kinetic Energy Constellation
-
-- **M3 Pill Slider**: Build a `44px`-tall capsule track (`#17275c`) with a live fill bar (`#2b7cff → #4d95ff`) and vertical `4px` pill divider (`#9bc3ff`). Dragging updates `--energy-intensity` on `:root`, scaling the central Gemini orb’s `box-shadow` blur (`calc(70px * var(--energy-intensity))`) and stage radial wash in real time.
-- **Concentric Energy Ripples**: Clicking the central orb or `Animate` button pushes `{ r: 46, alpha: 0.9 }` rings onto a full-stage `<canvas>`, expanding `r += 5.5` with `alpha *= 0.965`.
-- **`Generating` Laser Pill**: Anchor a `4px` horizontal gradient bar (`transparent → #3186ff → #9fd4ff → #fff → #3186ff → transparent`) at `bottom: -2px` sweeping left-to-right under the capsule.
+Link a horizon to listening or receding, a crescent to processing and a dome to answering. Keep the mode label and active controls synchronized. Check shader compilation and linking. Fall back to a static CSS gradient if the context is absent or lost. Cap backing-store resolution where needed, stop work outside the viewport and show a stable pose for reduced motion. Measure performance on the target device before making any frame-rate claim.

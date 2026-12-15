@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual studies · Neural Expressive</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header>
+    <strong><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12Q10 10 12 1Q14 10 23 12Q14 14 12 23Q10 14 1 12" fill="#4382ff"/></svg> Neural Expressive</strong>
+    <button id="language" type="button">中文</button>
+  </header>
+  <main>
+    <aside><h1 id="title">Visual studies</h1><nav id="topics"></nav></aside>
+    <article>
+      <div class="row"><span id="number"></span><button id="previous" type="button"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg></button><button id="next" type="button"><svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button></div>
+      <section aria-live="polite"><h2 id="subject"></h2><p id="note"></p></section>
+      <div id="options"></div>
+      <section id="ambient" hidden>
+        <canvas id="folds" aria-hidden="true"></canvas>
+        <div><span id="caption"></span><button id="toggle" type="button"></button></div>
+      </section>
+      <section id="revision" hidden aria-labelledby="cutTitle">
+        <div class="cut-head">
+          <h3 id="cutTitle"></h3><span id="cutVersion"></span>
+          <a id="cutExport"></a>
+        </div>
+        <div class="cut-work">
+          <div class="cut-frame">
+            <div class="cut-meta"><span id="cutTime"></span><span id="cutView"></span></div>
+            <div id="cutCaption" dir="auto"></div>
+          </div>
+          <div class="cut-tools">
+            <div id="cueList"></div>
+            <div id="cueEdit" hidden>
+              <label id="cueTarget" for="cueText"></label>
+              <div class="cue-field"><textarea id="cueText" rows="3" maxlength="80" dir="auto"></textarea></div>
+              <div class="cut-compare"><button id="cutOriginal" type="button"></button><button id="cutDraft" type="button"></button></div>
+            </div>
+            <div class="cut-actions"><button type="button" id="cutBack"></button><button type="button" id="cutAction"></button></div>
+          </div>
+        </div>
+        <div id="cutStatus" role="status"></div>
+      </section>
+      <section id="anatomy" hidden aria-labelledby="subject">
+        <div class="proof" data-tone="color">
+          <div class="proof-head">
+            <div role="group" id="tones">
+              <button type="button" data-tone="color" aria-pressed="true"></button>
+              <button type="button" data-tone="gray" aria-pressed="false"></button>
+              <button type="button" data-tone="ink" aria-pressed="false"></button>
+            </div>
+            <button type="button" id="paper"></button>
+          </div>
+          <svg id="sheets" viewBox="-46 -38 92 76" role="img" aria-labelledby="sheetTitle">
+            <title id="sheetTitle"></title>
+            <defs>
+              <rect id="sheet" x="-18" y="-14" width="36" height="28" rx="8"/>
+              <use id="rear" href="#sheet" x="-10" y="-9"/>
+              <clipPath id="face"><use href="#sheet"/></clipPath>
+              <linearGradient id="transmission" x2="0" y2="1">
+                <stop stop-color="#d1a2ff"/><stop offset=".52" stop-color="#ac95ff"/><stop offset="1" stop-color="#55beff"/>
+              </linearGradient>
+              <filter id="softCopy" filterUnits="userSpaceOnUse" x="-80" y="-68" width="160" height="136" color-interpolation-filters="sRGB">
+                <feGaussianBlur stdDeviation="1.5"/>
+              </filter>
+              <g id="audioClip">
+                <use href="#rear" fill="#77e7f7"/>
+                <use href="#sheet" fill="#1868fa"/>
+                <g clip-path="url(#face)">
+                  <g filter="url(#softCopy)"><use href="#rear" fill="url(#transmission)"/></g>
+                </g>
+                <path id="waveInk" stroke="white" stroke-width="2.35" stroke-linecap="round" d="M-8 -1v2 M-4 -4v8 M0 -7v14 M4 -3v6 M8 -1.5v3"/>
+              </g>
+            </defs>
+            <g id="pair">
+              <use class="artwork" href="#audioClip"/>
+              <use id="seam" href="#rear" fill="none" stroke="currentColor" stroke-width=".32" stroke-dasharray="1.05 1.05"/>
+            </g>
+          </svg>
+          <div class="badge-row" aria-hidden="true">
+            <span><svg width="18" height="18"><use class="artwork" href="#audioClip"/></svg>18 px</span>
+            <span><svg width="29" height="29"><use class="artwork" href="#audioClip"/></svg>29 px</span>
+            <span><svg width="33" height="33"><use class="artwork" href="#audioClip"/></svg>33 px</span>
+          </div>
+        </div>
+        <form id="sheetTools">
+          <div class="sheet-heading"><h3 id="sheetHeading"></h3><button type="reset" id="sheetReset"></button></div>
+          <div class="sheet-slider"><label for="offsetX" id="offsetXLabel"></label><output for="offsetX"></output><input id="offsetX" type="range" min="-48" max="48" value="-10"></div>
+          <div class="sheet-slider"><label for="offsetY" id="offsetYLabel"></label><output for="offsetY"></output><input id="offsetY" type="range" min="-40" max="40" value="-9"></div>
+          <div class="sheet-slider"><label for="soft" id="softLabel"></label><output for="soft"></output><input id="soft" type="range" min="0" max="3" step="0.1" value="1.5"></div>
+          <div class="sheet-checks">
+            <label><input type="checkbox" id="guideLine"><span id="guideLabel"></span></label>
+            <label><input type="checkbox" id="symbol" checked><span id="symbolLabel"></span></label>
+          </div>
+          <button type="button" id="part"></button>
+        </form>
+        <p id="sheetNote" role="status"></p>
+      </section>
+      <figure><img id="board" alt=""><div id="study" hidden></div></figure>
+      <footer id="source"></footer>
+    </article>
+  </main>
+  <script src="../energy.js"></script>
+  <script src="../ambient-field.js"></script>
+  <script src="boards.js"></script>
+  <script src="revision.js"></script>
+  <script src="anatomy.js"></script>
+  <script src="guide.js"></script>
+</body>
+</html>

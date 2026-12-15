@@ -1,76 +1,84 @@
-# Bioluminescent Icons, Wordmark X-Ray & Fluid Gradient G
+# Icons and identity
 
-Reference implementations for the 3×5 **bioluminescence** icon bento, macro ignition cards, wordmark evolution with sub-pixel X-Ray alignment, and the cursor-reactive **Fluid Gradient G**.
+## Begin with the silhouette
 
-![Bioluminescent 3×5 Icons Bento & Macro Cards](../assets/08-icons-bento.png)
+Put adjacent tools side by side at their smallest intended size. Choose a detail for each that survives a glance, such as a broken ring, a cut in a feather or a folded corner. Align apparent weight, corner softness and stroke endings across the family. Vary the outer silhouettes. Keep approved product marks intact.
 
-## Case 13 — Bioluminescent 3×5 Icons Bento & Macro Cards
+![Seventeen marks in original color, grayscale and solid ink, with enlarged details](../assets/08-icons-bento.png)
 
-### Layout & dominant-hue hierarchy
+The [17 drawings](../assets/marks.js) share a 100-unit optical box. Compare three views of the same resting pose over the same background.
 
-- Reserve full 4-color fluid blends for foundational platform anchors (**Google G**, **Gemini**, **Cloud**, **Maps**, **Fit**).
-- Assign individual tools a single dominant hue with a luminous **1+1=3** internal bloom: **Calendar** (blue sheets → violet overlap), **Keep** (gold bulb → white-rose filament bloom), **Docs** (electric blue → periwinkle corner fold), **Chat** (emerald → sky-cyan contour), **Gmail** (crimson → hot-pink fold), **Slides** (periwinkle layered sheets).
-- Arrange a 3-column white-framed bento (`1fr 1.38fr 1fr`): left column hosts Macro Chat + Macro Docs (`#040d33`), center tall card hosts the 3×5 grid on pure `#000000`, right column hosts Macro Keep (`#260318`) + Macro Gmail (`#290303`).
+- **Original** shows the dominant hue of each tool. Choose a brighter partner and the intermediate hue by eye. Inspect blue turning toward cyan or violet and red toward warm pink. Save white for a detail that needs clear contrast. A platform identity may carry a wider palette.
+- **Grayscale** preserves the light and dark values. Look for a white symbol disappearing into a highlight. Move or narrow the highlight first.
+- **Silhouette** merges all painted shapes into one ink, including white symbols. Preserve actual transparency. Isolate the artwork before flattening it. Check the hole in the pin against the printed date. This diagnoses dependence on interior detail. If single-color delivery is needed, cut an essential ridge or symbol out of a dedicated version and test it again.
 
-### Key SVG craft pitfalls
+## Give the light a source
 
-1. **Padded `viewBox` for radial glows**: Whenever an SVG contains a soft radial halo circle (such as Keep’s outer bloom), pad the coordinate frame (`viewBox="-20 -20 220 220"` around a `0..180` icon) so opacity reaches `0` inside the viewport with zero hard clip edges.
-2. **Self-drawing internal details**: Animate Docs text lines and Chat smiles with `stroke-dasharray: 70` transitioning `stroke-dashoffset: 70 → 0` triggered simultaneously with shape collision.
-3. **Diagonal bioluminescent wave**: Stagger ignition across a 3-column grid by `(Math.floor(idx / 3) + (idx % 3)) * 75ms`, scaling each icon `1.22` with `drop-shadow(0 0 18px var(--ic-glow))`.
-4. **Silhouette monochrome test**: Support a toggle applying `filter: grayscale(1) brightness(1.25) contrast(1.15)` across the bento to verify every silhouette stands on its own under Android/iOS monochrome theming.
+The [essay principles](design-principles.md) describe bright hue partners, distinctive outlines and a new color where surfaces meet. These are practical ways to apply those ideas to original artwork. Pick the simplest treatment that explains the object. A repeated pale upper-left corner can make an entire set look lit by an unrelated external lamp.
 
----
+![Audio clips, lamp, pencil, sound level and bookmark](../assets/icon-sources.svg)
 
-![Wordmark Evolution & Sub-Pixel Glyph Craft X-Ray](../assets/09-wordmark-xray.png)
+Read the [editable SVG](../assets/icon-sources.svg) from left to right. The examples share a 100-unit grid. Each example places the accent differently.
 
-## Case 14 — Wordmark Timeline & Sub-Pixel `Glyph Craft X-Ray`
+| Source | Draw | Check |
+| --- | --- | --- |
+| Overlap | Let the back sheet reveal a third hue inside the front sheet. | Its straight edge turns where the hidden corner turns. |
+| Emitter | Center a short radial falloff on the sun or filament. | Move the source and the brightest point together. |
+| Action | Concentrate the accent where a pen touches paper or a tick exits a ring. | One gesture reveals the detail and leaves a complete still mark. |
+| Shared band | Clip a single warm stripe to the whole waveform. Vary bar heights in the clip while the gradient stays in group coordinates. | The stripe crosses the bars at one height. Five bright caps would suggest five separate lights. |
+| Solid shape | Keep a strong single path in the host's ink. | A plain control stays legible beside more expressive tools. |
 
-Render each letter of the wordmark inside its own `<span>` (`G`, `o`, `o`, `g`, `l`, `e`) so era switches morph smoothly across typography styles (1998 3D extruded → 1998 Baskerville → 1999 beveled Catull `Google!` → 2010 flat Catull → 2015 Product Sans → 2026 brightened `Google Sans Flex` / `Outfit`).
+## Trace the hidden corner
 
-### Dynamic sub-pixel X-Ray overlay
+[Move the audio clips](../assets/guide/index.html#20-icon-anatomy). Compare the small proofs at 18, 29 and 33 CSS pixels. These are example sizes. Use the target product’s actual dimensions for delivery.
 
-Compute X-Ray guides directly from live `getBoundingClientRect()` glyph metrics relative to the stage container—and re-run on `document.fonts.ready`, era switch, and `resize`—so construction circles always hug the rendered glyphs regardless of viewport width:
+![Compare a fixed ramp with a shaped contact, then separate both sheets](../assets/20-icon-anatomy.png)
 
-```js
-const wr = wmWrap.getBoundingClientRect();
-const boxes = Array.from(wmDisplay.querySelectorAll("span")).map((sp) => {
-  const r = sp.getBoundingClientRect();
-  return { ch: sp.textContent, color: sp.style.color, x: r.left - wr.left, y: r.top - wr.top, w: r.width, h: r.height };
-});
-const capY = boxes[0].y + boxes[0].h * 0.21;
-const xHeightY = boxes[0].y + boxes[0].h * 0.42;
-const baseY = boxes[0].y + boxes[0].h * 0.77;
-// Place baseline caption at (baseY + 48) so it clears the lowercase "g" descender cleanly
-```
+Hide the foreground symbol. Can you trace the hidden corner of the back sheet from the color inside the front one? A horizontal ramp across the front often lights its entire left edge even where the back sheet ended halfway down.
 
----
+1. Offset the two shapes so a side and the lower edge of the rear sheet both end inside the front. Leave enough front color beyond them for the transition to finish.
+2. Draw the rear sheet and the opaque front face. Reuse the **exact** rear outline as a third, independently colored layer. Keep the rear and this copy on one transform. Use the front geometry for its clip. Give repeated SVG instances distinct IDs.
+3. Soften **only the copy**, leave enough filter space for the feather, then clip the result with the sharp front. Reversing the order can leak color around the outer silhouette. In a raster renderer, soften an isolated layer and apply the front mask last.
+4. Paint the foreground symbol last. Move it with its face and clip. Keep part of the turn visible around it. A single-axis color ramp works because the shape already supplies both edges.
 
-![Cursor-Reactive Fluid Gradient G Finale](../assets/10-fluid-gradient-g.png)
+Keep holes in the visible artwork. When a solid face hides a perforation completely, blurring the perforated copy can produce a stray dark spot inside the glow. Try a solid duplicate with the same outer contour for the diffuse light alone. Preserve any intentional cutouts in the front mask and the visible part of the rear sheet.
 
-## Case 15 — Cursor-Reactive Fluid Gradient G
+The [live drawing](../assets/guide/index.html#20-icon-anatomy) reuses `#rear` for both the visible sheet and the filtered copy. The [controls](../assets/guide/anatomy.js) update that shared geometry. The dashed guide belongs only to the enlarged view.
 
-Draw the circular ring starting at **3 o’clock (`-0.02 rad`)** clockwise around to **~1:30 (`2π - 0.72 rad`)** so the upper-right opening of the letter `G` remains crisp and open, trim the horizontal crossbar flush to the outer circle with `destination-in`, and layer a cursor-tracking specular bloom via `source-atop`:
+The coverage is `front alpha × softened rear light mask`. Color is a separate choice. A hard contact uses [the unsoftened intersection](color-and-optics.md). For a soft edge the falloff can cross the rear contour slightly. Test full separation beyond its reach. Leftover light there usually means an unmasked gradient or a drifting copy.
 
-```js
-const R = 132, thick = 46, rMid = R - thick / 2, gapTop = -0.72;
-const rot = (mouse.x - 0.5) * 0.65 + Math.sin(t * 0.75) * 0.1;
-const cg = ctx.createConicGradient(rot, cx, cy);
-cg.addColorStop(0.00, "#3186ff"); cg.addColorStop(0.27, "#01af57");
-cg.addColorStop(0.51, "#fec802"); cg.addColorStop(0.61, "#ff7c1c");
-cg.addColorStop(0.72, "#fc423f"); cg.addColorStop(0.86, "#ff4d6d");
-cg.addColorStop(1.00, "#3186ff");
+## Inspect the delivered size
 
-ctx.beginPath();
-ctx.arc(cx, cy, rMid, -0.02, Math.PI * 2 + gapTop, false);
-ctx.lineWidth = thick; ctx.lineCap = "butt"; ctx.strokeStyle = cg; ctx.stroke();
+- **Family.** Hide labels briefly and compare the three views at the intended size. A small toolbar, sidebar and photo badge may need different optical drawings. Preserve the primary contour, characteristic angle, negative space and wordmark. Simplify fine textures and open counters before increasing contrast. Keep control hit areas independent of artwork size.
+- **Balance.** Try a few positions at the same width. Two matching circles can read as eyes. Try offsetting two equal reels vertically before changing their diameters. Check that each visible hole reads cleanly instead of peeking over the body by a fraction of a pixel. Leave room for the lens and judge the complete silhouette against the wordmark. Fit the offsets to this composition.
+- **Background.** Compare light, dark and high-contrast image crops. Move a busy edge across the key cutout. If a pointer breaks apart, try a quieter placement or a local backing behind the whole mark. Keep the opening transparent.
+- **Movement.** Shift the rear sheet along each axis, then diagonally. Freeze at closest contact, maximum separation and return. Inspect corners, clipping and the letter or glyph. Derive light from the moving shapes every frame.
+- **Operation.** Preview one identifying gesture on focus or hover when useful. With reduced motion and on touch, keep the complete resting icon and the same action. Verify the control name, visible focus and activation without hover.
 
-const barH = thick * 0.86;
-ctx.fillStyle = "#3186ff";
-ctx.fillRect(cx - 2, cy - barH * 0.46, R + 2, barH);
+## Match the host controls
 
-ctx.globalCompositeOperation = "destination-in";
-ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+Start with an approved icon for the intended service and size. Compare the contour, internal openings and alignment in a single color before adding light. A generic conversation symbol can have square corners where the intended mark uses two overlapping rounded bubbles. On the phone dock, inspect the separated handset, the three clear seams around the browser center and the indicator beside the lens. Treat these as specific identity details. Preserve the host product’s own geometry when transferring the animation.
 
-ctx.globalCompositeOperation = "source-atop";
-// Paint subtle white radial specular sheen centered on cursor position
-```
+For an HTML button, the [included Rounded paths](../assets/material-glyphs.js) include `close` and `arrow_upward` from the editable search example. Set the path's `d` to `MaterialGlyphs.paths.close` or `MaterialGlyphs.paths.arrow_upward` with SVG `viewBox="0 -960 960 960"` and `fill="currentColor"`. Keep its own accessible name on the button. For Canvas use `MaterialGlyphs.draw(ctx, name, centerX, centerY, size, color)`. Include the [Apache license](../assets/MATERIAL-LICENSE.txt) when redistributing these symbols. If the host already uses a matching set, inherit that set and verify stroke, counter and alignment beside the text.
+
+## Release one defining detail · F2525–2572
+
+Trace the Chat smile twice. The macro uses a rounded leading tip with concentrated light and a decelerating right end. At F2542 cut to the full icon with a partially drawn smile. It starts at about 64% of its final white span. Narrow the cyan band into the overlap, settle the green layers and remove the hot spot. Compare F2525, F2529, F2541, F2542, F2547 and F2565 in [the player](../assets/studies/index.html#F2525).
+
+For another product use the same staging on a fold, underline, check or filament. Use a normalized SVG `pathLength="1"`, `stroke-dasharray="1"` and animate `stroke-dashoffset` toward zero. Horizontally measured spans do not map linearly to arc length. For exact timing, sample positions along the actual path, find the nearest point for each measured horizontal span, and drive a separate tip at that location. A direct click can replay the gesture. The resting icon must already communicate its action.
+
+## Maintain the optical axis · F2573–2779
+
+The demo holds each mark for 1.4 seconds in its automatic cycle. In the film the initial Cloud holds 15 frames. Gmail, Maps, Drive, Gemini, Docs, Home, Calendar and Sheets hold 33, 26, 19, 13, 11, 10, 8 and 7 frames. Then 13 five-frame cuts end at F2779. Consult [the cue index](../assets/studies/score.js) for order. Keep the center still while changing outer dimensions. Compare the round hole of a pin with the triangular hole of a drive. Use this rhythm in an opt-in reel. Keep navigation targets still and avoid automatic rapid cuts in a working product.
+
+## Resolve an identity · F262–454 and F2780–3000
+
+Start close enough to see the arc and crossbar as color surfaces. Cut to the whole glyph and hold its center. Follow [color and optics](color-and-optics.md) for the closure. At the end, reverse the scale direction. The G contracts by roughly 11% while color returns inside the path. Stop on the mark. The film cuts to black at F2940. The demo keeps the final mark available for interaction, with a small optional pointer-driven hue offset that resets on exit.
+
+![The settling mark and the two-scale smile](../assets/10-fluid-gradient-g.png)
+
+## Type and optical guides
+
+![Type comparison and approximate guides](../assets/09-wordmark-xray.png)
+
+The timeline is an extra typography study with substitute fonts. It is not evidence of the original font files or of a historical sequence in the film. For a product, inherit the installed type scale, test long strings and non-Latin text, and avoid synthetic logo typography. Align measurement guides to rendered bounds after fonts load and on resize. If you estimate cap height, x-height or baseline from line boxes, label those guides approximate. Shorten guide labels on narrow screens and keep descenders clear. Cancel autoplay and pending swaps when the user selects a different master.

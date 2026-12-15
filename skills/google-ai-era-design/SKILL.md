@@ -1,67 +1,60 @@
 ---
 name: google-ai-era-design
-description: Implement Google’s AI Era visual language—energy glow, hue-shifted color ramps, 1+1=3 additive overlaps, WebGL2 Borealis auras, conversational cadence UI, bioluminescent SVG icons, and fluid wordmark marks. Use when building luminous AI prompt bars, aurora ambient shaders, expressive product bentos, hue-shifted color labs, or animated single-hue icon systems.
+description: Design, implement or critique a Google AI Era–inspired interface, visual system or motion study. Use for Google Design page composition, expressive AI interactions, agent handoffs, editable results, luminous prompts, folded spark fields, voice, selection, icon families, optical sizing, layered marks and frame comparisons. Includes annotated boards and offline renderers. General Material component setup alone is outside this scope.
 ---
 
-# Google AI Era Design System
+# Google AI Era design
 
-Build interfaces in Google’s AI Era visual language: **energy** gives invisible computation a calm, legible presence across obsidian (`#000000`) and crisp gallery (`#f3f5f8` / `#ffffff`) surfaces.
+**Design the last frame first.** Show a real object in the user’s product after the light fades. Someone who missed the animation should be able to tell what changed, where the work lives and what they can do next. Keep the host’s language, brand, type scale and controls. Choose an original subject when the brief is open.
 
-## Leading vocabulary
+Read [the design principles](references/design-principles.md) and open one or two relevant images in the [visual index](references/visual-index.md). For direct frame jumps use the [bilingual guide](assets/guide/index.html). All paths are relative to this skill. Distinguish the essay’s ideas, observed film poses and independent product choices. Timings, roles and palette examples are local decisions.
 
-Anchor every visual and motion choice to five concepts:
+## Design one sequence
 
-- **Energy**: Luminous translucent layers and responsive gradients that appear when computation is active and recede once results settle.
-- **Hue-shift**: Rotating a color into its neighboring spectrum as luminance rises (blue → periwinkle, red → warm pink, yellow → rose, green → electric cyan), replacing chalky linear white-mixing.
-- **1+1=3**: Two translucent planes intersecting into an unexpected bright third hue rather than darkening.
-- **Cadence**: The four-phase conversational rhythm—**idle** (calm pulse) → **listening** (gathering presence) → **thinking** (shifting morph) → **responding & receding** (answer sharpens, aura withdraws).
-- **Bioluminescence**: App icons carry one dominant hue and ignite from within as shapes collide, writing signature details (fold lines, smiles, filaments) onto the surface.
+Answer these questions while designing and again with the result in front of you. Use the actual content and actions. Skip questions outside the brief.
 
-## Universal tokens (single source of truth)
+1. **Where is the person looking?** Protect that text, image or control. Keep navigation stable. Let the items people need to compare look distinct.
+2. **What happened?** Identify the event that warrants feedback. Point from the source to the next useful surface only when it is ready.
+3. **Who takes the next step?** Distinguish preparing a draft, submitting it, delegating work and waiting for a human decision. Label each actor and action clearly.
+4. **When should it go quiet?** End each cue with its own operation. An artifact can be saved while work continues. Pause a blocked operation’s motion while a person decides.
+5. **What remains with motion off, on a phone or on return?** Find the changed value, its source and the next action. Match the product’s actual storage lifetime.
 
-Reuse these pixel-sampled tokens verbatim across every branch:
+For an editorial page, introduce one subject and a reason to care. Let the reader try it before explaining its light and geometry. For a showcase, place the promise beside a usable product. Keep task controls inside the device and reachable on a narrow viewport.
 
-| Role | Core Stop | Mid Shift | High-Luminance Shift |
-| --- | --- | --- | --- |
-| Blue → Periwinkle | `#3186ff` | `#7199ff` | `#a9a8ff` |
-| Red → Warm Pink | `#fc423f` | `#ff5576` | `#ff63a1` |
-| Yellow → Rose Pink | `#fec802` | `#ffbb9b` | `#ffb6e8` |
-| Green → Electric Cyan | `#01af57` | `#45bfb8` | `#79c8ff` |
-| Borealis Sky / Rim / Core | `#182969` | `#94b6f5` | `#abc4f4` |
-| Aurora Teal Surface / Morph | `#0f2825` | `#12d9d0` | `#7afff7` |
-| 2026 Brightened Wordmark | `#2f84fd` (G/g) | `#fb3f3b` (o/e) | `#fcbc00` (o) · `#01af57` (l) |
+## Route by task
 
-### Motion & surface invariants
+| Need | Inspect first | Then use |
+| --- | --- | --- |
+| A workspace, reading surface or library | [Conversation](assets/02-cadence.png) · [Saved mix](assets/18-soundscape.png) | [Layout and reading](references/layout-and-reading.md) |
+| Point, edit, compare or apply | [Selection](assets/04-products-bento.png) · [Try the caption editor](assets/guide/index.html#19-revision) | [Interaction and agency](references/interaction-and-agency.md) |
+| Delegation, approval or partial success | [Progress](assets/14-mobile.png) · [Result](assets/17-outcome.png) | [Product workflows](references/product-workflows.md) |
+| Launch or first usable frame | [Impact and transfer](assets/11-opening.png) | [Opening guide](references/opening.md) · [30 fps player](assets/opening/index.html) |
+| A question, text or voice | [Rim and fabric](assets/01-hero-prompt.png) · [Wave](assets/15-voice.png) | [Energy and cadence](references/energy-and-cadence.md) |
+| Generation or sustained work | [Blue exposure](assets/12-generation.png) · [Progress](assets/14-mobile.png) | [Motion in products](references/motion-in-products.md) |
+| Flowing diamond backdrop | [Live folds](assets/guide/index.html#18-soundscape) | [Timing](references/energy-and-cadence.md#ambient-folds) · [Renderer](assets/ambient-field.js) |
+| A button, watch or phone | [Local contours](assets/13-local-light.png) | [Surfaces and optional shader](references/shaders-and-bento.md) |
+| Color, overlap or focus | [Ramps](assets/06-hue-shift-pills.png) · [Contact](assets/07-one-plus-one-equals-three.png) | [Color and optics](references/color-and-optics.md) |
+| Icons or small brand marks | [Three views](assets/08-icons-bento.png) · [Move the layers](assets/guide/index.html#20-icon-anatomy) | [Icons and identity](references/icons-and-identity.md) · [Five examples](assets/icon-sources.svg) |
+| Type or an identity reveal | [Guides](assets/09-wordmark-xray.png) · [Two scales](assets/10-fluid-gradient-g.png) | [Icons and identity](references/icons-and-identity.md) |
+| Match an edit or critique an effect | [Shot log](references/film.md) | [60 fps player](assets/studies/index.html#F782) · [136 cues](assets/studies/score.js) |
+| Review a product flow | [Follow one change](assets/18-soundscape.png) | [Product review](references/product-review.md) |
 
-- **Curves**: `--ease-expressive: cubic-bezier(0.22, 1, 0.36, 1)` for reveals and morphs; `--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1)` for tactile rebounds.
-- **Typography**: Pair a geometric display face (`Outfit` or `Google Sans Flex`) with a crisp sans body (`Plus Jakarta Sans`) and monospace token labels (`JetBrains Mono`).
-- **Vector iconography**: Render every UI control icon (mic, tune, spark, link, close) as inline stroke/fill `<svg>` so styling stays uniform across OSes.
-- **Tight optical bounds**: Wrap glow halos and conic laser rings inside a dedicated shell tightly hugging the interactive capsule, keeping chips and sibling controls outside the ring.
-- **Adaptive chrome**: Switch floating glass navigation between dark and light surface styles via scroll position, preserving explicit high-contrast fills on primary pill buttons across both modes.
+## Build the interaction
 
-## Pick the branch references you need
+1. Place the real content, actions and result first. Preserve native input, visible focus and recognizable icon silhouettes. A bright spot can imply a button. Remove false targets. Keep editing, comparison and reading steady.
+2. Give a utility one local cue. Give a conversation more room. Sample the current pose at handoff. Carry position and velocity through the turn, including when an actor’s hue changes. Separate the thin highlight, folded marks and soft falloff. Keep ink sharp. See [lifetimes and renderer choices](references/motion-in-products.md#choose-a-lifetime).
+3. Play a reveal once. Loop the smallest live signal while its operation runs, joining position, intensity and velocity. Use measured progress when available. A quiet ambient field may drift independently while visible. Stop hidden rendering and provide a still pose for reduced motion.
+4. Derive feedback from the same facts as the controls. Keep the artifact, current activity and next decision distinct. Preserve successful steps on partial failure and retry only the failed step. Protect drafts, focus, edits and playback from stale callbacks. Let people interrupt a tour. Label simulations and wait for user action before playing audio or using sensors.
 
-Load only the sibling reference files that match the components you are building:
+## Use the portable studies selectively
 
-- **Glowing prompt bars, dot-matrix wave fields, or conversational cadence (voice waveform, teal expressive morph, Gemini Live blur-to-sharp & aura recede)** → [`references/energy-and-cadence.md`](references/energy-and-cadence.md)
-- **WebGL2 Borealis aurora shaders, light-mode AI product bentos, interactive Circle-to-Search lasso, or dark kinetic control constellations** → [`references/shaders-and-bento.md`](references/shaders-and-bento.md)
-- **Hue-shifted gradient pills, continuous spectral rings with orbiting droplets, or draggable `1+1=3` additive intersection physics** → [`references/color-and-optics.md`](references/color-and-optics.md)
-- **Bioluminescent single-hue SVG icons, 3×5 icon bentos, wordmark evolution timelines with sub-pixel X-Ray grids, or the cursor-reactive Fluid Gradient G** → [`references/icons-and-identity.md`](references/icons-and-identity.md)
+The two players open locally. The 60 fps player accepts an authorized local v32 film. The two edits use different clocks. Keep source videos and extracted frames outside published deliverables.
 
-## Build & verify workflow
+For the bundled web renderers use classic scripts. Load [energy.js](assets/energy.js) first. Add [prompt-motion.js](assets/prompt-motion.js) for a held edge and edits, or [interaction.js](assets/interaction.js) for speech geometry and gesture paths. Its `photoSelection` maps only the bundled aurora image. Replace that map for new content. See the [scene load order](references/motion-in-products.md#verification-for-close-studies). Port only the geometry needed. A standalone HTML deliverable must embed its dependencies and work outside this folder.
 
-1. **Select branches** from the map above and read every matching reference file before writing markup.
-2. **Define the token block** in `:root` plus `@property` angle registrations (`--beam-angle`, `--ai-angle`) for GPU-smooth conic border animations.
-3. **Implement surfaces and physics** following the exact geometry formulas and pitfalls documented in each loaded reference.
-4. **Audit live in a headless or CDP-attached browser** across both idle and active states (expanded composers, generating states, shader modes, overlays, and light/dark nav transitions).
+## Verify the result
 
-## Completion criteria
-
-Every item below must pass in the live rendered page before finishing:
-
-- Zero uncaught exceptions or console errors during initial render and every interactive state transition.
-- Every conic laser border and aura halo hugs its target capsule tightly without stretching across sibling chips or drawers.
-- Primary navigation buttons maintain legible contrast on both obsidian dark and crisp light sections.
-- Every WebGL2 or Canvas2D optical gradient shows zero visible banding (filmic dither applied) and runs smoothly at 60fps with retina DPR scaling.
-- Every radial SVG halo uses a padded `viewBox` so outer bloom fades to zero alpha with no rectangular clip edge.
-- Dynamic overlays (X-Ray guides, Circle-to-Search brackets) compute coordinates from live `getBoundingClientRect()` bounds with clean descender clearance.
+- For a product, [exercise the relevant path](references/product-review.md). Change a value, interrupt, retry and check the downstream result. Compare the outcome with all light layers off. Keep static work legible in its chosen pose.
+- For an icon family, compare the smallest use in color, grayscale and solid ink. [Trace the light](references/icons-and-identity.md#trace-the-hidden-corner) to a physical edge or a meaningful source. Check the real background and the fully separated pose when layers move.
+- For motion, compare rest, first movement, peak, handoff, loop seam and exit at the intended size. Look at the path, sharp side, darkest gap, color order and moment of transfer. For close studies compare matching source crops as well as the live interface.
+- State what was tested, what remains simulated and which choices extend the reference. Never imply official approval or a pixel match without evidence.
