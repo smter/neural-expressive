@@ -29,6 +29,7 @@ Open one or two relevant boards at native size. Pick a specific behavior to tran
 | --- | --- |
 | Focus | [05 · Competing controls](../assets/05-constellation.png) shows one bright action. [13 · Different outlines](../assets/13-local-light.png) separates a clipped lower highlight from a locally blurred end. |
 | Hue | [06 · Tint and hue shift](../assets/06-hue-shift-pills.png) compares two ramps. [07 · Contact](../assets/07-one-plus-one-equals-three.png) shows the extra hue disappearing when the shapes part. |
+| Icon construction | [20 · Icon anatomy](../assets/20-icon-anatomy.png) compares an unrelated ramp with a clipped layer. [Drag both sheets](../assets/guide/index.html#20-icon-anatomy) or inspect [five editable SVG examples](../assets/icon-sources.svg). |
 | Identity | [08 · Icons](../assets/08-icons-bento.png) compares color, grayscale and one ink at the same size. [09 · Type](../assets/09-wordmark-xray.png) shows approximate guides. [10 · Two scales](../assets/10-fluid-gradient-g.png) shows the contraction and the smile. Reuse the optical ideas with the host’s own marks. |
 | Atmosphere | [03 · Three horizon shapes](../assets/03-borealis-dome.png) is a shader experiment. Try it when the horizon itself is the subject. Keep large moving areas away from sustained reading. |
 

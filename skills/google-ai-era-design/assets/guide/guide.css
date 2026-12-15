@@ -84,3 +84,44 @@ footer { color:var(--quiet); font-size:13px; margin-top:18px }
   .cut-head h3 { font-size:17px }
   .cut-tools { gap:12px }
 }
+
+/* The guide line sits outside the artwork so it never enters a badge proof. */
+#anatomy { margin:24px 0; display:grid; grid-template-columns:minmax(0,1.4fr) minmax(266px,1fr); gap:18px 28px; align-items:center }
+.proof { border-radius:22px; padding:14px; color:#eff5ff; background:#101624; --well:#242e41; --active:#d9e5ff; --on-active:#102749; --ink:brightness(0) invert(1) }
+.proof.light { background:#f1f5fc; color:#202c40; --well:#e3eaf6; --active:#164ea9; --on-active:white; --ink:brightness(0) }
+.proof-head, .badge-row, .badge-row span, #tones, .sheet-heading, .sheet-checks, .sheet-checks label { display:flex; align-items:center }
+.proof-head, .sheet-heading { justify-content:space-between; gap:6px; flex-wrap:wrap }
+#tones { background:var(--well); border-radius:28px; padding:3px }
+.proof button { background:transparent; color:inherit; font-size:13px; padding:8px 11px; line-height:1.35 }
+.proof button:hover { text-decoration:underline }
+.proof button[aria-pressed=true] { background:var(--active); color:var(--on-active) }
+#paper { border:1px solid currentColor; padding-inline:14px }
+#sheets { display:block; width:100%; height:clamp(260px,23vw,360px); cursor:grab; touch-action:none; user-select:none }
+#sheets:active { cursor:grabbing }
+.proof[data-tone=gray] .artwork { filter:grayscale(1) }
+.proof[data-tone=ink] .artwork { filter:var(--ink) }
+#seam { color:#13284a }
+.light[data-tone=ink] #seam { color:white }
+/* Paint the draggable diagram independently so the outline never re-rasterizes the badges. */
+#sheets { transform:translateZ(0) }
+.badge-row { justify-content:space-evenly; gap:6px; font-size:12px; padding-block:6px; font-variant-numeric:tabular-nums }
+.badge-row span { gap:8px }
+#sheetTools { display:grid; gap:16px; font-size:14px; accent-color:var(--blue) }
+.sheet-heading h3 { margin:0; font-size:19px; font-weight:570; letter-spacing:-.02em }
+.sheet-slider { display:grid; grid-template-columns:1fr auto; align-items:center }
+#sheetTools output { color:var(--blue); font-variant-numeric:tabular-nums }
+#sheetTools input[type=range] { grid-column:1/-1; width:100%; margin:0; height:30px; cursor:pointer }
+.sheet-checks { gap:5px 18px; flex-wrap:wrap }
+.sheet-checks label { gap:7px; cursor:pointer; min-height:34px }
+.sheet-checks input { width:17px; height:17px; margin:0 }
+#part { color:white; background:#185bc4; min-height:42px }
+#part:hover { background:#104595 }
+#sheetNote { grid-column:1/-1; font-size:14px; max-width:60em }
+@media(max-width:1060px){ .proof button { padding:8px; font-size:12px } }
+@media(max-width:720px){
+  #anatomy { grid-template-columns:minmax(0,1fr); margin-top:16px }
+  #sheets { height:clamp(194px,60vw,284px) }
+  #sheetTools { gap:9px }
+  .proof { padding:10px; border-radius:16px }
+  .badge-row span { gap:5px }
+}

@@ -62,7 +62,9 @@ Run `node --test tests/*.test.cjs` with Node 22 or newer. The tests use built-in
 
 ## Visual studies
 
-[Browse 19 annotated boards and jump to related frames](skills/google-ai-era-design/assets/guide/index.html) in English or Chinese. These are captures of the prototype and code studies. The film stays local.
+[Browse 20 annotated boards and jump to related frames](skills/google-ai-era-design/assets/guide/index.html) in English or Chinese. These are captures of the prototype and code studies. The film stays local.
+
+Try [Icon anatomy](skills/google-ai-era-design/assets/guide/index.html#20-icon-anatomy). Hide the waveform, drag the layers and reveal the back edge. Compare a hard intersection with a diffuse one, then check the same glyph at three small sizes. The [five source examples](skills/google-ai-era-design/assets/icon-sources.svg) show where each accent comes from.
 
 In the [caption editor](skills/google-ai-era-design/assets/guide/index.html#19-revision), change one line, compare it on the same image, apply or undo and export the current subtitles as SRT. Edits live until reload. This independent product exercise uses three local cues on a still photograph.
 

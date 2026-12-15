@@ -14,7 +14,11 @@ The [17 drawings](../assets/marks.js) share a 100-unit optical box. Compare thre
 
 ## Give the light a source
 
-The [essay](design-principles.md) describes bright hue partners, distinctive outlines and a new color where surfaces meet. These are practical ways to apply those ideas to original artwork. Pick the simplest treatment that explains the object. A repeated pale upper-left corner can make an entire set look lit by an unrelated external lamp.
+The [essay principles](design-principles.md) describe bright hue partners, distinctive outlines and a new color where surfaces meet. These are practical ways to apply those ideas to original artwork. Pick the simplest treatment that explains the object. A repeated pale upper-left corner can make an entire set look lit by an unrelated external lamp.
+
+![Audio clips, lamp, pencil, sound level and bookmark](../assets/icon-sources.svg)
+
+Read the [editable SVG](../assets/icon-sources.svg) from left to right. The examples share a 100-unit grid. Each example places the accent differently.
 
 | Source | Draw | Check |
 | --- | --- | --- |
@@ -26,6 +30,10 @@ The [essay](design-principles.md) describes bright hue partners, distinctive out
 
 ## Trace the hidden corner
 
+[Move the audio clips](../assets/guide/index.html#20-icon-anatomy). Compare the small proofs at 18, 29 and 33 CSS pixels. These are example sizes. Use the target product’s actual dimensions for delivery.
+
+![Compare a fixed ramp with a shaped contact, then separate both sheets](../assets/20-icon-anatomy.png)
+
 Hide the foreground symbol. Can you trace the hidden corner of the back sheet from the color inside the front one? A horizontal ramp across the front often lights its entire left edge even where the back sheet ended halfway down.
 
 1. Offset the two shapes so a side and the lower edge of the rear sheet both end inside the front. Leave enough front color beyond them for the transition to finish.
@@ -33,12 +41,16 @@ Hide the foreground symbol. Can you trace the hidden corner of the back sheet fr
 3. Soften **only the copy**, leave enough filter space for the feather, then clip the result with the sharp front. Reversing the order can leak color around the outer silhouette. In a raster renderer, soften an isolated layer and apply the front mask last.
 4. Paint the foreground symbol last. Move it with its face and clip. Keep part of the turn visible around it. A single-axis color ramp works because the shape already supplies both edges.
 
-The coverage is `front alpha × softened rear alpha`. Color is a separate choice. A hard contact uses [the unsoftened intersection](color-and-optics.md). For a soft edge the falloff can cross the rear contour slightly. Test full separation beyond its reach. Leftover light there usually means an unmasked gradient or a drifting copy.
+Keep holes in the visible artwork. When a solid face hides a perforation completely, blurring the perforated copy can produce a stray dark spot inside the glow. Try a solid duplicate with the same outer contour for the diffuse light alone. Preserve any intentional cutouts in the front mask and the visible part of the rear sheet.
+
+The [live drawing](../assets/guide/index.html#20-icon-anatomy) reuses `#rear` for both the visible sheet and the filtered copy. The [controls](../assets/guide/anatomy.js) update that shared geometry. The dashed guide belongs only to the enlarged view.
+
+The coverage is `front alpha × softened rear light mask`. Color is a separate choice. A hard contact uses [the unsoftened intersection](color-and-optics.md). For a soft edge the falloff can cross the rear contour slightly. Test full separation beyond its reach. Leftover light there usually means an unmasked gradient or a drifting copy.
 
 ## Inspect the delivered size
 
 - **Family.** Hide labels briefly and compare the three views at the intended size. A small toolbar, sidebar and photo badge may need different optical drawings. Preserve the primary contour, characteristic angle, negative space and wordmark. Simplify fine textures and open counters before increasing contrast. Keep control hit areas independent of artwork size.
-- **Balance.** Try a few positions at the same width. Two matching circles can read as eyes. Staggering their heights or sizes can restore the motion of a pair of reels. Leave room for the lens and judge the complete silhouette against the wordmark. Fit the offsets to this composition.
+- **Balance.** Try a few positions at the same width. Two matching circles can read as eyes. Try offsetting two equal reels vertically before changing their diameters. Check that each visible hole reads cleanly instead of peeking over the body by a fraction of a pixel. Leave room for the lens and judge the complete silhouette against the wordmark. Fit the offsets to this composition.
 - **Background.** Compare light, dark and high-contrast image crops. Move a busy edge across the key cutout. If a pointer breaks apart, try a quieter placement or a local backing behind the whole mark. Keep the opening transparent.
 - **Movement.** Shift the rear sheet along each axis, then diagonally. Freeze at closest contact, maximum separation and return. Inspect corners, clipping and the letter or glyph. Derive light from the moving shapes every frame.
 - **Operation.** Preview one identifying gesture on focus or hover when useful. With reduced motion and on touch, keep the complete resting icon and the same action. Verify the control name, visible focus and activation without hover.

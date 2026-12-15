@@ -45,6 +45,8 @@ function render() {
   el('cueEdit').classList.remove('arriving');
   el('revision').hidden=id!=='19-revision';
   if(id==='19-revision') CaptionStudy.show(el, tr);
+  el('anatomy').hidden=id!=='20-icon-anatomy';
+  if(id==='20-icon-anatomy') IconStudy.show(el,tr);
   el('subject').textContent=tr(h,z); el('note').textContent=tr(note,explanation);
   el('board').src='../'+id+'.png';el('board').alt=tr(h,z);
   el('options').replaceChildren(...[0,...cues].map(f=>{

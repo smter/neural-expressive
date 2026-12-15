@@ -34,7 +34,8 @@ For an editorial page, introduce one subject and a reason to care. Let the reade
 | Flowing diamond backdrop | [Live folds](assets/guide/index.html#18-soundscape) | [Timing](references/energy-and-cadence.md#ambient-folds) · [Renderer](assets/ambient-field.js) |
 | A button, watch or phone | [Local contours](assets/13-local-light.png) | [Surfaces and optional shader](references/shaders-and-bento.md) |
 | Color, overlap or focus | [Ramps](assets/06-hue-shift-pills.png) · [Contact](assets/07-one-plus-one-equals-three.png) | [Color and optics](references/color-and-optics.md) |
-| Icons, small brand marks, type or an identity reveal | [Silhouettes](assets/08-icons-bento.png) · [Two scales](assets/10-fluid-gradient-g.png) | [Icons and identity](references/icons-and-identity.md) |
+| Icons or small brand marks | [Three views](assets/08-icons-bento.png) · [Move the layers](assets/guide/index.html#20-icon-anatomy) | [Icons and identity](references/icons-and-identity.md) · [Five examples](assets/icon-sources.svg) |
+| Type or an identity reveal | [Guides](assets/09-wordmark-xray.png) · [Two scales](assets/10-fluid-gradient-g.png) | [Icons and identity](references/icons-and-identity.md) |
 | Match an edit or critique an effect | [Shot log](references/film.md) | [60 fps player](assets/studies/index.html#F782) · [136 cues](assets/studies/score.js) |
 | Review a product flow | [Follow one change](assets/18-soundscape.png) | [Product review](references/product-review.md) |
 

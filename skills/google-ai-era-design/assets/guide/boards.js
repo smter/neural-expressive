@@ -57,5 +57,8 @@ const boards = [
     '输入夜行列车、细雨和钢琴。光点从变蓝的输入框升起，落在新场景的月亮上。播放时波形跟着声音变化。把细雨调到 30% 再收藏，重新打开后，在收藏列表里仍能看见这个值。',[]],
   ['19-revision','Caption editor','局部修改','Change a single line','只改这一句',
     'Choose a caption and try a different ending. Compare the two versions on the same image. Export before and after applying to see which words make it into the file.',
-    '选一句字幕，换个说法。在同一张画面上对照两个版本。试试在应用前后各导出一次，看看哪些字真正写进了文件。',[]]
+    '选一句字幕，换个说法。在同一张画面上对照两个版本。试试在应用前后各导出一次，看看哪些字真正写进了文件。',[]],
+  ['20-icon-anatomy','Icon anatomy','图标拆解','Where does the light stop?','光在哪里停下？',
+    'Drag the two audio clips apart. Hide the waveform and trace the back sheet’s corner through the blue face. Turn on the outline to check your guess.',
+    '拖动两张音频卡片。隐藏声波，沿着亮色找出后片被挡住的圆角，再打开轮廓线验证。',[]]
 ];
