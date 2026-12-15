@@ -10,7 +10,7 @@ Build the user’s product in its own voice. Make it clear what the person can d
 ## Begin with the outcome
 
 - Identify a concrete object the person changes. Write a realistic example of its final state first. Preserve the host’s brand, language, type scale, conventions and input semantics. Choose an original subject when the brief is open.
-- Pick the moment where someone could lose track of the action. Name its trigger, the element that carries the light, the direction, the receiving surface and the event that ends it. Keep a visible result after the motion ends. An edit early in the flow must change a downstream view. [See an edit survive](assets/17-outcome.png).
+- Pick the moment where someone could lose track of the action. Name its trigger, the element that carries the light, the direction, the receiving surface and the event that ends it. Keep a visible result after the motion ends. An edit early in the flow must change a downstream view. [See an itinerary edit survive](assets/17-outcome.png) or [follow a saved mix](assets/18-soundscape.png).
 - Give a utility one local cue near the active control. Give a conversation more room, fewer boundaries and a quiet neutral base. Let a single primary movement hand attention to the next one. If many effects are requested, distribute them across the flow. Keep reading and editing surfaces steady.
 - For an editorial page, introduce one subject and a reason to care. Let the reader try it. Explain the color, light and geometry after they have done visible work. For a product showcase, put the promise and a useful way in beside a working product. Put actual task controls inside the device. A narrow viewport should still reach the task quickly.
 
@@ -42,6 +42,6 @@ For web code use classic scripts. Load [energy.js](assets/energy.js) first. Add 
 
 ## Verify the result
 
-- Exercise a complete path with changed input, a mid-action cancellation, a second attempt and an edited result. Inspect the default screen after entry, the active state and the result. Check reduced motion, keyboard, narrow touch layout, text overflow, hidden tabs and missing renderers where relevant.
+- Exercise a complete path with changed input, a mid-action cancellation, a second attempt and an edited result. Inspect the default screen after entry, the active state and the result. Open a sheet with only one saved result. Check that persistent controls neither cover it nor take focus. Test reduced motion, keyboard, narrow touch layout, text overflow, hidden tabs and missing renderers where relevant.
 - Compare rest, first movement, peak, handoff, loop seam and exit at the intended size. Look at the path, sharp side, darkest gap, color order and precise moment of transfer. For close studies use matching source crops, judge the live interface as well as the isolated drawing, and report remaining differences.
 - State what was tested, what remains simulated and which choices extend the reference. Never imply official approval or a pixel match without evidence.

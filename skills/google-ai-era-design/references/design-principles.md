@@ -33,6 +33,12 @@ Start with a verb and the object it changes. A person reviewing a long recording
 - **Everything is animated, yet nothing has happened.** Follow a changed value into the next screen, as in [the edited itinerary](../assets/17-outcome.png). Give every visible action feedback and a persistent consequence. Remove auxiliary controls that have no effect. Test again after interrupting the first pass.
 - **A phone looks like a shrunken poster.** Use realistic text, status areas, reachable primary actions and enough room for the keyboard. Measure the inner viewport. Resize the field to preserve mark size and openings. At narrow widths stack the introduction and usable device. Keep explanatory text outside the screen unless the app itself needs it.
 
+## Another product, from a sentence to a saved mix
+
+[Follow four moments in a sound mixer](../assets/18-soundscape.png). The user asks for a night train, light rain and piano. A local keyword matcher chooses three separate sounds. The system synthesizes them on the device. The folded field stays behind the active input. During mixing the input turns blue and a spark rises to the moon in the next scene. Its destination depends on the artwork. Cancel midway and the draft returns. On playback a small meter follows the output while the sliders stay still. Each track has its own icon, name and color. Test mute and pause by measuring the output as well as watching the meter.
+
+Turn rain to 30%, save the mix, switch scenes and reopen the library. The saved row should report the same value. Try this with **one saved item**. A short sheet can put that row exactly where a persistent composer sits. Move the inactive controls and their light behind the sheet, take them out of the focus order and verify the first row by sight, pointer, touch and keyboard. Return focus on close. Apply this check to other fixed controls such as toolbars and media players.
+
 ## A small visual budget
 
 Choose a single strong color family for the scene, reserve the rarest bright hue for the important change, and use generous neutral space. A full spectrum is useful for a short transition with an intentional direction. A folded field can be quiet while the waveform moves. A glowing control can retire as the result appears. For multilingual work inspect punctuation, line breaks, baselines, digits and truncation with the actual font stack. Keep action names specific to the user’s task. Remove references to studies, film timings and design terminology from customer-facing copy.

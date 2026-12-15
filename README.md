@@ -58,7 +58,9 @@ Run `node --test tests/*.test.cjs` with Node 22 or newer. The tests use built-in
 
 ## Visual studies
 
-[Browse 17 annotated boards and jump to related frames](skills/google-ai-era-design/assets/guide/index.html) in English or Chinese. These are captures of the prototype and code studies. The film stays local.
+[Browse 18 annotated boards and jump to related frames](skills/google-ai-era-design/assets/guide/index.html) in English or Chinese. These are captures of the prototype and code studies. The film stays local.
+
+The [sound mixer case study](skills/google-ai-era-design/assets/guide/index.html#18-soundscape) follows a new prompt into three adjustable sounds. Find the rain setting again after saving the mix.
 
 | Blue exposure and moving edge | Search and voice |
 | --- | --- |

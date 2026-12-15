@@ -51,5 +51,8 @@ const boards = [
     '标志收拢时中心保持稳定。下方的微笑先以特写出现，切换到图标尺寸后再次完成。',[2541,2544,2780,2821]],
   ['03-borealis-dome','Horizon','地平线实验','Change the scale of the light','让光改变画面的空间感',
     'A separate shader experiment. Keep broad movement away from sustained reading. A stationary horizon can serve as the resting state.',
-    '这是一个单独的着色器实验。需要长时间阅读时，大范围的运动应当退去，留下稳定的地平线。',[]]
+    '这是一个单独的着色器实验。需要长时间阅读时，大范围的运动应当退去，留下稳定的地平线。',[]],
+  ['18-soundscape','Sound mixer','声屿混音器','Follow the rain into the saved mix','收藏后，雨声还在吗？',
+    'Ask for a night train, rain and piano. A spark travels from the blue control to the moon in the next scene. Playback drives the waveform. Look for the 30% rain level in the saved mix.',
+    '输入夜行列车、细雨和钢琴。光点从变蓝的输入框升起，落在新场景的月亮上。播放时波形跟着声音变化。把细雨调到 30% 再收藏，重新打开后，在收藏列表里仍能看见这个值。',[]]
 ];
