@@ -132,7 +132,7 @@ const FilmScore = [
       [1727, "Phone"],
       [1757, "Perimeter trace"],
       [1768, "Reveal tools"],
-      [1784, "Stop"],
+      [1785, "Stop"],
       [1790, "Dots to bars"],
       [1803, "Signal takes over"],
       [1853, "Defocus"],

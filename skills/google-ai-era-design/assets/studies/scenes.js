@@ -114,7 +114,7 @@ const Studies = (() => {
           box(x,y,r*2,r*2,r*(1-0.57*wave),fill);
           if (hero && j===1) mic(x,y,white);
           else if (hero) star(x,y,60,white);
-          else text(['+','↗','◌','Ⅱ','≡','✓'][Math.abs(i+j*7)%6],x,y,r*0.72,white);
+          else MaterialGlyphs.draw(c,['edit','arrow_upward','photo_camera','call','forum','keyboard'][Math.abs(i+j*7)%6],x,y,r*.88,white);
         }
       }
       if (dark) background(`rgb(62 119 255 / ${0.6 * (1-unit(f,643,655))})`);
@@ -293,9 +293,11 @@ const Studies = (() => {
       box(-459,71,141,106,53,'#e1e3e6');
       if (f<1785) text('+',-459,71,58);
       else box(-459,71,40,40,5,ink);
-      if (f<1789) mic(320,71,ink);
+      if (f<1789) {
+        c.save(); c.globalAlpha*=1-unit(f,1785,1789); mic(320,71,ink); c.restore();
+      }
       box(459,71,141,106,53,blue);
-      line([[440,71],[459,50],[478,71]],6,white); line([[459,50],[459,93]],6,white);
+      MaterialGlyphs.draw(c,'arrow_upward',459,71,70,white);
       if (f>=1786) Interaction.wave(c,f,0,-4,735);
       c.restore();
     }

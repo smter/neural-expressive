@@ -54,3 +54,13 @@ test('the film lasso, taps and hand-drawn regions pick distinct photo details', 
     assert.equal(pick([{x:x-48,y},{x,y:y-52},{x:x+48,y},{x,y:y+52}]),key);
   }
 });
+
+test('the portable close and submit symbols match the live composer at its native view box', () => {
+  const {paths} = runInNewContext(asset('material-glyphs.js') + '\nMaterialGlyphs');
+  const html = readFileSync(resolve(__dirname, '../index.html'), 'utf8');
+  for (const [name, id] of [['close', 'amc-collapse'], ['arrow_upward', 'amc-send']]) {
+    const button = html.split(`id="${id}"`)[1].split('</button>')[0];
+    assert.match(button, /viewBox="0 -960 960 960"/);
+    assert.equal(button.match(/<path d="([^"]+)"/)[1], paths[name]);
+  }
+});

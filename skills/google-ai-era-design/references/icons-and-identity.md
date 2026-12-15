@@ -10,6 +10,8 @@ The [17 drawings](../assets/marks.js) share a 100-unit optical box. Compare each
 
 Start with an approved icon for the intended service and size. Compare the contour, internal openings and alignment in a single color before adding light. A generic conversation symbol can have square corners where the intended mark uses two overlapping rounded bubbles. On the phone dock, inspect the separated handset, the three clear seams around the browser center and the indicator beside the lens. Treat these as specific identity details. Preserve the host product’s own geometry when transferring the animation.
 
+For an HTML button, the [included Rounded paths](../assets/material-glyphs.js) include `close` and `arrow_upward` from the editable search example. Set the path's `d` to `MaterialGlyphs.paths.close` or `MaterialGlyphs.paths.arrow_upward` with SVG `viewBox="0 -960 960 960"` and `fill="currentColor"`. Keep its own accessible name on the button. For Canvas use `MaterialGlyphs.draw(ctx, name, centerX, centerY, size, color)`. Include the [Apache license](../assets/MATERIAL-LICENSE.txt) when redistributing these symbols. If the host already uses a matching set, inherit that set and verify stroke, counter and alignment beside the text.
+
 ## Release one defining detail · F2525–2572
 
 Trace the Chat smile twice. The macro uses a rounded leading tip with concentrated light and a decelerating right end. At F2542 cut to the full icon with a partially drawn smile. It starts at about 64% of its final white span. Narrow the cyan band into the overlap, settle the green layers and remove the hot spot. Compare F2525, F2529, F2541, F2542, F2547 and F2565 in [the player](../assets/studies/index.html#F2525).

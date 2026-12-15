@@ -31,7 +31,7 @@ Energy.capsule(ctx, 960, 540, 1349);
 const {width, height, spread} = Energy.focusPose(1349);
 ```
 
-The helper bakes the background into the fading cap. For a transparent or differently colored host, render on a matching layer or port the profile to alpha. Compare scan lines across the center using [the measurement notes](film.md). Width, height and focus have different keyframes.
+The current renderer softens both color and alpha on a separate transparent layer. It does not require the sample background. [Inspect the cap](../assets/13-local-light.png) on a light ground and a dark one. `Energy.softSurface(ctx, sigma, axis, dx, paint)` draws around a translated origin. `axis` gives the sharp and soft endpoints as `[x0,y0,x1,y1]`, `dx` offsets the blurred exposure and `paint` receives the drawing context. Keep the artwork and blur inside its 1200 × 640 scratch layer. Put ink, focus indication and hit testing on a stable layer above it. Compare scan lines across the center using [the measurement notes](film.md). Width, height and focus have different keyframes.
 
 ## 1 + 1 = 3
 

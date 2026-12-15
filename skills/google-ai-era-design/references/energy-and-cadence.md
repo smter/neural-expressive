@@ -40,6 +40,8 @@ A useful regression probe at 1920 × 1080 is the fraction of pixels with red abo
 
 ## Transfer attention to speech · F1784–1854
 
+[Compare the control and four signal poses](../assets/15-voice.png). At F1784 the plus is still present. F1785 replaces it with a stop square. The microphone fades by F1789, the bars emerge on the right and the colored edge becomes very faint by F1825. The film does not establish the duration of a complete repeating lap. The example extends listening into a loop for the interactive version.
+
 Show a stop action immediately on recording. Retire the mic and grow bars from a right-hand row of dots toward the center. Lower the rim as the waveform becomes legible. Envelope a real meter with `exp(-4.2 * x * x)` for normalized `x` from −1 to 1. Round bar ends and retain small end dots. If audio input is denied, restore the mic and explain how to type. Never animate a successful recording state on failure.
 
 ## Task progress · F1415–1667
