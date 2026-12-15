@@ -79,3 +79,7 @@ In [Icon anatomy](../skills/google-ai-era-design/assets/guide/index.html#20-icon
 Open [声屿](../examples/soundscape/index.html) offline. Enter `夜行列车、细雨和钢琴`, submit, cancel before the spark lands, then submit the retained text. Three sliders should appear. Start playback and adjust 细雨 to 30%. Save with the heart, switch scenes, reload and reopen the mix through 收藏夹. Check the saved row and the slider. If storage is unavailable, check the in-page notice and recall the mix before reloading.
 
 Pause audio and check that the meter clears while the background keeps drifting. Enable reduced motion and check that the folds stop. Repeat on a phone and with the keyboard. A failed attempt to start audio should keep the mix and offer a retry.
+
+## Single-file exports
+
+Run `node scripts/build-standalone.cjs`. Copy each HTML file from `tmp/standalone/` to its own empty directory. Disconnect the browser and repeat the guide and mixer checks above. The exported guide starts in Chinese and must seek to the selected frame in both players. Neither page should request a sibling file.

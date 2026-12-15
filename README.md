@@ -2,7 +2,40 @@
 
 An independent design skill and six-act prototype studying [Google in the AI Era](https://design.google/library/google-ai-era-visual-identity). The central question is when a user needs to see a change of state. The examples explore a short trace, a dark field of sparks, voice, task progress, selection, color and icon motion.
 
-## Explore locally
+## Start here
+
+Open the HTML files in a local checkout. No install or development server is needed. GitHub shows the source when you follow an HTML link on the web.
+
+| Step | Open | Try it |
+| --- | --- | --- |
+| 1. Watch | [Six-act prototype](index.html) | Follow the light from the opening into the first editable prompt. |
+| 2. Inspect | [Visual guide · 中英双语交互图谱](skills/google-ai-era-design/assets/guide/index.html) | Switch between English and Chinese. Browse 20 boards, inspect a frame or take an icon apart. |
+| 3. Listen | [声屿 · Soundscape mixer](examples/soundscape/index.html) | Mix a night train, rain and piano. Pause the sound and watch what keeps moving. |
+| 4. Create | [Use the skill](#use-the-skill) | Apply the same ideas to a new interaction in your own product. |
+
+## A working example · 声屿
+
+The [mixer study](skills/google-ai-era-design/assets/guide/index.html#18-soundscape) follows one edit from the prompt to a saved mix. Try it in the [full app](examples/soundscape/index.html), built from the skill in a separate session.
+
+1. Enter `夜行列车、细雨和钢琴` or `night train, rain and piano` and submit. Follow the spark from the prompt to the moon.
+2. Press play. Set **细雨** (rain) to 30% and tap the heart. Switch scenes, then open **收藏夹** (favorites) and recall the mix. Check the rain level in both places.
+3. Pause playback. The meter stops with the sound. The diamonds behind the phone keep drifting unless reduced motion is on.
+
+[![The prompt, the new scene, its three volume controls and the saved mix](skills/google-ai-era-design/assets/18-soundscape.png)](examples/soundscape/index.html)
+
+The Chinese interface accepts Chinese and English keywords. [Scene matching](examples/soundscape/scenes.js) selects up to four tracks. [Web Audio](examples/soundscape/audio.js) synthesizes them on the device after you press play. Drafts and favorites stay in the browser when storage is available. The example uses the skill’s motion scripts and lives outside the installable skill folder.
+
+### Share a single HTML file
+
+To share the visual guide or sound mixer without the checkout, run the [offline builder](scripts/build-standalone.cjs) with Node 22 or newer from the repository root.
+
+```sh
+node scripts/build-standalone.cjs
+```
+
+Each file in `tmp/standalone/` opens independently offline. `Neural-Expressive-Visual-Guide.html` includes both players and all 20 boards. It opens in Chinese with an English switch. `Studio.html` includes the mixer, six illustrations and the sound engine. Edit the source files and rebuild to refresh these copies.
+
+## Explore the prototype
 
 - Open [the interactive prototype](index.html) without a fragment to play the full story. The opening fills the viewport and passes its blue light to the live prompt. **Skip** advances past the opening. **Stop tour**, Escape or taking control ends the tour. Use **Play the full story** to start over, or **Replay opening** for the opening alone. Chapter links and reduced motion bypass autoplay. [Go straight to the prompt](index.html#act-hero).
 - Type “Help me imagine Alaska” and pause mid-sentence. Press Enter to send, then edit or press Escape to stop. The microphone adds an editable sample question. The separate three-bar button previews a conversation and restores your draft. The plus holds the lights on. Voice and replies work locally without microphone access.
@@ -16,7 +49,7 @@ An independent design skill and six-act prototype studying [Google in the AI Era
 - Open [Motion studies](skills/google-ai-era-design/assets/studies/index.html) for the offline film comparison. Choose any of 16 chapters and 136 cues. Type a frame, use ← →, or loop at ¼×, ½× or 1×. The study opens on F938. The canvas is a procedural reconstruction. It does not require the film.
 - For side-by-side review, choose **Compare local film** and select the full v32 MP4, 1920 × 1080, 60 fps, frames 0–3000. This uses a local object URL. Pause after a seek to let the decoder catch up. Seeking uses the midpoint of the requested frame and depends on the browser and encode. The repository contains no source footage.
 
-No package installation, bundling or development server is required to open either page. Use a recent browser with Canvas 2D, `Path2D`, `roundRect` and conic gradients. Borealis falls back to CSS and the dot study has a Canvas 2D renderer.
+Use a recent browser with Canvas 2D, `Path2D`, `roundRect` and conic gradients. Borealis falls back to CSS and the dot study has a Canvas 2D renderer.
 
 ## Use the skill
 
@@ -67,8 +100,6 @@ Run `node --test tests/*.test.cjs` with Node 22 or newer. The tests use built-in
 Try [Icon anatomy](skills/google-ai-era-design/assets/guide/index.html#20-icon-anatomy). Hide the waveform, drag the layers and reveal the back edge. Compare a hard intersection with a diffuse one, then check the same glyph at three small sizes. The [five source examples](skills/google-ai-era-design/assets/icon-sources.svg) show where each accent comes from.
 
 In the [caption editor](skills/google-ai-era-design/assets/guide/index.html#19-revision), change one line, compare it on the same image, apply or undo and export the current subtitles as SRT. Edits live until reload. This independent product exercise uses three local cues on a still photograph.
-
-The [sound mixer case study](skills/google-ai-era-design/assets/guide/index.html#18-soundscape) follows a new prompt into three adjustable sounds. Find the rain setting again after saving the mix.
 
 | Blue exposure and moving edge | Search and voice |
 | --- | --- |
