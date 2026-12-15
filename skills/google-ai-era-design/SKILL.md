@@ -40,6 +40,7 @@ Open [the offline player](assets/studies/index.html) directly in a browser to in
 
 ## Verify the result
 
+- Take over during playback. Verify that a real edit or selection changes a visible outcome in the next view, survives an interrupted animation and can be undone. Distinguish simulated services from connected ones.
 - Compare rest, entry, peak, transition and settled frames at the intended size. Check occupancy, color order, path direction, leading edge, negative space, local focus and what remains after motion stops. A similar palette alone is weak evidence.
 - Try a long localized label, a narrow screen, keyboard navigation, pointer cancellation, quick repeat, reset during work, an error, reduced motion and a missing graphics context when applicable. Preserve text contrast and a non-color status. Stop hidden rendering and clear scheduled work when the component is removed.
 - Capture the real page with its live text, icons and controls in addition to checking an isolated drawing. Compare the ordinary view several seconds after entry, the reduced-motion pose and a second visit. A correct peak that passes unnoticed can still leave the wrong impression.

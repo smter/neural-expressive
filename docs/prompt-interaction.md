@@ -18,6 +18,7 @@ The [film notes](../skills/google-ai-era-design/references/energy-and-cadence.md
 
 ## Decisions worth reusing
 
+- Draw the still and the first moving frame with the same ribbon. Hold the perimeter at the landing position until the opening releases it. Let speed rise from zero over 400 ms. On a direct send while the rim is visible, carry that pose under the outgoing trace for up to 290 ms. Compare both sides of the handoff at phone and desktop widths, including focus during the reveal.
 - Keep the native control in place. Restrict the opening blur to the empty hint. Keep the two voice controls in place while typing. Leave Send outside the pill and support Enter. Measure the text up to the insertion point and subtract its horizontal scroll. Clear the tint during composition or selection. Leave Enter and text selection with the browser during composition.
 - Make the shape carry the light. Stroke one rounded path per blur level. Map distances along its two straight runs and two semicircles to color stops. Align the canvas and the form using their fractional bounds. Separate strokes for each color produced bright seams and visibly uneven thickness on the turns.
 - Give the edge and the field separate clocks. [PromptMotion](../prompt-motion.js) samples the current pose before changing a target. A burst of typing can arrive halfway around the bend. The trace finishes once while the folds keep moving. With reduced motion, paint the destination and stop.

@@ -45,11 +45,18 @@ Keep decorative layers out of hit testing. Pause offscreen and in hidden tabs. U
 
 Keep the subject recognizable through a change in action. The example starts with an unfamiliar sky, progresses from a word to a spoken question and a gesture on the image, then finds a booking in the inbox. An equivalent flow for an audio editor could start with a transient on a waveform, select a range, audition the repair and end on a comparison with the original. A visual effect earns its place when the reader can tell which event it communicates.
 
-The reference and the browser have different clocks. The film reaches a cyan Generating pose around F782 and quickly hands attention to the rim. The page holds that exposure for 1.4 additional seconds, then restores the same contour and badge positions. The optional wash during a long preview repeats without a second tap. In a real product, update service badges from actual activity. Stop waiting cues on completion, cancellation and failure.
+The reference and the browser have different clocks. The film reaches a cyan Generating pose around F782 and quickly hands attention to the rim. The page stretches F779–785 over 1.5 seconds so the blue fill keeps moving. Soften the leading edge of the fill and its transparency together. Track the narrower bright crest as it turns the corner. Draw the label and badges in focus. A fixed glow leaves a duplicate edge after the light has moved. The optional wash during a long preview repeats without a second tap. In a real product, update service badges from actual activity. Stop waiting cues on completion, cancellation and failure.
 
 For speech, compare F1794, F1807, F1829 and F1852. Read from right to left across 26 positions. Quiet dots widen into four short dashes before the vertical strokes. The tallest active columns move from 21 to 18 to 14 to 9, counting from zero. The local sample has a synthetic tail to bridge to silence. For real audio, replace the envelope with measurements. Keep stop and send accessible throughout.
 
 For a drag, place light by distance along the path. Sampling per input event makes a slow drag brighter than a fast one. Give the leading contact a local lilac glow and orient it along the tangent. Preserve the final bounds independently of the animation. [Interaction geometry](../assets/interaction.js) implements these calculations with coordinates relative to the image.
+
+## Let the user take over
+
+- Use one renderer for the opening still and the moving edge. Freeze its phase while the opening owns the screen. Accelerate from the displayed position. When a second action starts early, carry over the current opacity and position before fading the first cue.
+- For the voice example, `Interaction.voicePoint` measures distance along every straight and rounded corner. `voiceRim` follows it. Test the join after a complete lap at two aspect ratios. The page extends the short film shot into a loop during listening and a single turn on send. End the motion when listening or sending ends.
+- Let input, scrolling or Escape end a guided sequence. Cancel pending example actions, keep the user's draft and leave focus on the selected control. Skip autoplay on a deep link or with reduced motion. Let the user replay the opening separately.
+- Make the next view reflect the action. A changed departure time moves the clock hands and changes the itinerary. `photoSelection` maps a drawn polygon to five regions specific to the example image. The selected subject also determines the Live preview. For arbitrary images, use an actual selection or recognition service and account for uncertainty. Disclose any simulated voice, mailbox, recognition or reply.
 
 ## Verification for close studies
 

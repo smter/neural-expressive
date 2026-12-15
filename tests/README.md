@@ -49,7 +49,7 @@ Run `node --test tests/*.test.cjs` first. Then open the files directly from the 
 3. Open the composer and use Escape. Start an automatic lasso and immediately draw a manual one. Its bounds must persist. Change the intensity with Home, End and arrows. Check that the selected control owns the highlight.
 4. Switch to Tint and inspect the blue pill. The readout should end at `#99c2ff`. Return to Hue shift, then inspect again. Replay the ring twice. Drag a sphere and verify the clipped duplicate follows. Separate all four pairs and check that contact colors disappear.
 5. Toggle monochrome, trigger the icon wave and use Enter on the Chat card. Start the type timeline and manually select a step. Check X-Ray labels after resizing. Replay the finale and move the pointer away. The G must settle.
-6. Start and stop Auto Reel before a delayed step. Repeat with WebGL disabled and reduced motion enabled. Check 320, 390, 768, 1024 and 1440 CSS px widths, visible keyboard focus and the console. The demo's on-demand studies may jump to a resting pose in reduced motion. The separate film player only runs on explicit play.
+6. Start and stop the full story before a delayed step. Repeat with WebGL disabled and reduced motion enabled. Check 320, 390, 768, 1024 and 1440 CSS px widths, visible keyboard focus and the console. The demo's on-demand studies may jump to a resting pose in reduced motion. The separate film player only runs on explicit play.
 
 ## Conversation in light
 
@@ -57,3 +57,11 @@ Run `node --test tests/*.test.cjs` first. Then open the files directly from the 
 - Observe two complete rim or focus cycles. The word “Generating” holds, the keyboard stays up and packing rows remain legible. In the editable mobile form, try example insertion, typing, submitting, cancellation, and composition during a voice preview. A late preview must never replace a newer draft.
 - Allow the itinerary to reach 100%, stop on the check, then replay. The study renderer ends its evidence at F1667. The product demo continues independently. Confirm that animation cannot move the controls or hide their focus indicator.
 - Inspect every frame of the requested intervals in [Motion in products](../skills/google-ai-era-design/references/motion-in-products.md) using the authorized v32 source. Track the crop through pans, compare equal scales, and separate the artwork check from live HTML and accessibility checks. Keep local film and comparison captures outside version control.
+
+## Tour and interactive examples
+
+1. Load the root page at normal speed. Follow the opening through the prompt, the trip, Search, voice, selection, mail and the finale. Check that Skip continues, Stop tour ends it, and Replay opening plays only the introduction. Try a chapter link and reduced motion separately. Neither should start scrolling automatically.
+2. Compare the last held and first moving prompt frames at 390 and 1440 px. Focus before release and send directly from rest. Check for a jump in position, a duplicated highlight or a flash of the unlit outline. Take over with a wheel, keyboard or pointer mid-tour. Wait past the next scheduled step to check that no draft or scroll position changes.
+3. At F763–824 follow the widening button, the left edge at F778, cyan at F782 and the return to a dark fill. Check the stroke against the moving fill. Inspect the label and badges separately. Extend playback through another wash. Check that waiting never replays the initial tap.
+4. Set the trip length and departure time, add an activity, check a packing item and open the itinerary. Verify the downloaded text against the edited values, then reload to check the reset. Try the phone keys and native text entry. Stop and resume the task, drag the focus controls and open the watch detail.
+5. Close AI Mode with Escape, reopen and submit the retained query. Watch the speech rim traverse all four sides and return to its starting point. Check stop, restart and send. Draw successive loops around the lights, trees and hiker. Cancel a touch gesture, retry, reset and use the keyboard alternatives. Check that Live follows the chosen part of the picture.
