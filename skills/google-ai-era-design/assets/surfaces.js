@@ -45,17 +45,25 @@ const Surfaces = (() => {
       // Travel clockwise up the left cap, across the top and back under the text.
       turn:tail/120 + sample(f-tail, [[774,0.375], [782,0.48], [791,0.70], [798,0.88], [804,1], [810,1.18], [823,1.39], [835,1.49]]),
       light:waiting && f >= 824 ? 1 - 0.26*breathe(f,824,120) : smooth(f, 774, 779) * (1 - smooth(f, 824, 834)),
-      width:sample(f,[[763,312],[768,312],[770,382],[774,476],[780,476]]),
+      width:sample(f,[[763,312],[768,312],[769,335],[770,382],[772,440],[774,476],[780,476]]),
       zoom:sample(f,[[769,1],[774,1.034],[780,1.137],[789,1.19],[803,1.223],[824,1.235]]),
     };
   }
   // The front crosses the blue surface before the trailing edge clears it.
   // Color samples run west to east, away from the label and the badges.
   const fills = [
-    [769, ['#231d19','#231d19','#231d19','#231d19','#231d19']],
-    [773, ['#273f91','#25419c','#202e57','#181a25','#16161b']],
+    [766, Array(5).fill('#231d19')],
+    [769, ['#334669','#232932','#201c19','#201c19','#201c19']],
+    [771, ['#427bdd','#315297','#1e232c','#1b191a','#1b191a']],
+    [773, ['#488aeb','#3f78ec','#274184','#1a1d24','#19171a']],
+    [775, ['#3c7edc','#3c81e9','#3770eb','#24356c','#191c27']],
+    [777, ['#326bdd','#3673dd','#3a7eed','#3264df','#1f3066']],
     [778, ['#3369cf','#3773df','#3979e9','#386fee','#233b84']],
+    [779, ['#3567da','#356ee2','#3a81f8','#3e87f8','#3469ef']],
+    [780, ['#3566df','#356be5','#3a83f6','#4193f7','#3b85f0']],
     [782, ['#357cfa','#3988fa','#47affd','#51ccfa','#51c9f4']],
+    [783, ['#357afa','#3984f7','#48b3fb','#55d8fa','#58e5f7']],
+    [784, ['#3272ef','#3474f7','#449df9','#4dc5fa','#53d5f7']],
     [786, ['#284690','#2c59c0','#3975fa','#4095fa','#4bb4f5']],
     [790, ['#1a2039','#1d2d56','#294698','#325fc6','#3771e1']],
     [793, ['#161821','#192038','#202b55','#263d79','#295299']],
@@ -71,17 +79,19 @@ const Surfaces = (() => {
     const h = 140;
     c.save();
     c.scale(zoom,zoom);
-    c.translate(0, -1.6*smooth(f,778,782)*(1-smooth(f,782,787)));
+    // Compensate for the camera settling as the label expands.
+    c.translate(sample(f,[[767,0],[769,-4],[771,0],[778,5],[782,2],[786,0],[813,1]]),
+      sample(f,[[767,0],[769,2],[771,0],[778,-4],[782,-1.3],[786,2],[793,0],[801,-1.4]]));
     const spread = Math.max(blue * (1-wash) * 10, 11*smooth(cycle,43,84)*(1-smooth(cycle,84,136)),
-      9*smooth(f,773,778)*(1-smooth(f,780,785)));
+      9*smooth(f,774,778)*(1-smooth(f,780,785)));
     const path = new Path2D(); path.roundRect(-w/2,-h/2,w,h,h/2);
     const [x, y] = rimPoint(w, h, turn);
-    Energy.softSurface(c,spread,[w*.04,0,-w*.45,0],-1.6*spread,surface => {
+    Energy.softSurface(c,spread,[w*.04,0,-w*.45,0],-1.85*spread,surface => {
       const gradient = surface.createLinearGradient(-w/2,0,w/2,0);
       for (let i=0; i<5; i++) {
         const rgb = [0,1,2].map(k => {
           const keys = fills.map(([t,colors]) => [t,colors[i][k]]);
-          return mix(sample(f,keys),keys[3][1],wash);
+          return mix(sample(f,keys),sample(782,keys),wash);
         });
         gradient.addColorStop(i/4,`rgb(${rgb.join(',')})`);
       }
@@ -89,34 +99,47 @@ const Surfaces = (() => {
       // The lit side of the fill is refracted with it and follows the tip.
       if (spread >= .25) {
         surface.save(); surface.clip(path);
-        const glint = stops(surface.createRadialGradient(x,y,0,x,y,w*.56),['#72baff','#41b0ffbb','#47a8ff00']);
-        surface.strokeStyle = glint; surface.lineWidth = 25; blur(surface,7);
+        const glint = stops(surface.createRadialGradient(x,y,0,x,y,w*.56),['#77baff','#45aaffaa','#47a8ff00']);
+        surface.strokeStyle = glint; surface.lineWidth = 18; blur(surface,5);
         surface.globalAlpha *= clamp(spread/10); surface.stroke(path); surface.restore();
       }
     });
-    const intensity = light * (1 - Math.max(.91*blue, .4*smooth(f,773,778)*(1-smooth(f,782,786))));
+    // The blue crest narrows as it crosses the cap. Keep it just inside
+    // the softened edge and let it dissolve before the dark trace returns.
+    const crest = smooth(f,774,778)*(1-smooth(f,787,792));
+    if (crest > 0) {
+      c.save();
+      const [cx,cy] = rimPoint(w,h,turn-.071);
+      const edge = c.createRadialGradient(cx,cy,0,cx,cy,w*.60);
+      c.strokeStyle = stops(edge,['#48b4ff','#4597ffde','#3888ff00']);
+      c.globalCompositeOperation = 'screen';
+      c.globalAlpha *= crest*(.90-.35*blue);
+      c.lineWidth = 8; blur(c,3.35); c.stroke(path); c.restore();
+    }
+    const intensity = light * (1 - Math.max(.95*blue, .61*smooth(f,774,778)*(1-smooth(f,782,786))));
     // Project a soft exposure onto an unbroken contour. Keep the glyphs out of the filter.
     c.save(); c.strokeStyle = '#75aaff'; c.lineWidth = 2; blur(c,0.95);
-    c.globalAlpha *= intensity * 0.29; c.stroke(path); c.restore();
+    c.globalAlpha *= intensity * 0.095; c.stroke(path); c.restore();
     // Offset the gradient outwards so the opposite straight edge stays dark.
     const nx = x - Math.max((h-w)/2, Math.min((w-h)/2, x));
-    const g = stops(c.createRadialGradient(x+nx, 2*y, 70, x+nx, 2*y, 204), ['#98baff','#518dfadc','#5387ff00']);
+    const g = stops(c.createRadialGradient(x+nx, 2*y, 70, x+nx, 2*y, 224), ['#98baff','#518dfadc','#5387ff00']);
     c.save(); c.strokeStyle = g;
     const base = c.globalAlpha * intensity;
-    for (const [line, radius, alpha] of [[27,14,0.74],[11,6,0.84],[3,2,0.67]]) {
+    for (const [line, radius, alpha] of [[24,13,0.65],[10,5.5,0.81],[3,1.45,0.82]]) {
       blur(c, radius); c.lineWidth = line; c.globalAlpha = base * alpha; c.stroke(path);
     }
     // Soft, closely spaced glints share the same travelling footprint.
     blur(c, 2.2); c.fillStyle = '#c0dbff';
     for (let i = -12; i <= 12; i++) {
       const [px, py] = rimPoint(w, h, turn + i * 0.009);
-      c.globalAlpha = base * 0.23 * (1 - Math.abs(i)/13);
+      c.globalAlpha = base * 0.15 * (1 - Math.abs(i)/13);
       c.beginPath(); spark(c, px, py, 4.5); c.fill();
     }
     c.restore();
-    const t = smooth(f, 769, 773);
-    c.save(); c.letterSpacing = '0.88px';
-    label(c, f < 770 ? 'Generate' : 'Generating', -62*t, 0, 44, f < 770 ? '#ffeab9' : '#fafbff','center',350);
+    const t = sample(f,[[767,0],[769,.08],[770,.53],[771,.75],[772,.94],[773,1]]);
+    const ink = sample(f,[[767,44],[769,50],[771,51],[773,49],[778,46]]);
+    c.save(); c.letterSpacing = '0.78px';
+    label(c, f < 770 ? 'Generate' : 'Generating', -62*t, -0.2, ink, f < 770 ? '#ffeab9' : '#fafbff','center',350);
     c.restore();
     // Each departing badge slips behind its neighbour. Keep a dark seam
     // between white disks so their count stays clear at small sizes.
@@ -124,11 +147,13 @@ const Surfaces = (() => {
       [792,0.56],[795,0.74],[800,1],[807,1],[811,1.55],[815,1.92],[818,2]]);
     for (let i=-2; i<=2; i++) {
       const u = i+shift;
-      const alpha = smooth(f,770-i,774-i) * smooth(u,-0.51,-0.12) * (1-smooth(u,2.04,2.63));
+      const alpha = smooth(f,771,772)*smooth(f,775-3.6*i,776.6-3.6*i) * smooth(u,-0.51,-0.12) * (1-smooth(u,2.04,2.63));
       if (alpha <= 0) continue;
-      c.save(); c.translate(100+u*31,0); c.globalAlpha *= alpha;
+      c.save();
+      c.translate(100+u*31+sample(f,[[771,4],[774,9],[778,0]]),0);
+      c.scale(1.075,1.075); c.globalAlpha *= alpha;
       const disk = panel(c,0,0,34,34,17,'#fcfdff');
-      c.lineWidth = 1.6; c.strokeStyle = blue > .4 ? '#63bdf7' : '#151822'; c.stroke(disk);
+      c.lineWidth = 1.6; c.strokeStyle = f < 792 || blue > .4 ? '#5196ee' : '#151822'; c.stroke(disk);
       badge(c,i);
       c.restore();
     }
