@@ -41,6 +41,10 @@ The installed folder includes the [visual index](skills/google-ai-era-design/ref
 
 | Question | Guide |
 | --- | --- |
+| How do people move between a library, editor and reading view? | [Layout and reading](skills/google-ai-era-design/references/layout-and-reading.md) |
+| How can someone choose a precise target, compare and apply a change? | [Interaction and agency](skills/google-ai-era-design/references/interaction-and-agency.md) |
+| What happens when one step succeeds and another fails? | [Product workflows](skills/google-ai-era-design/references/product-workflows.md) |
+| How do I check the result after interruption, return or export? | [Product review](skills/google-ai-era-design/references/product-review.md) |
 | How should a working control enter, loop, finish or recover? | [Motion in products and renderer choices](skills/google-ai-era-design/references/motion-in-products.md) |
 | How does a moving mark transfer its light to a surface? | [Observation methods and reusable lessons from the six-second opening](docs/limitless-motion.md) |
 | How do focus, typing and cancellation share the same light? | [Interaction timing and implementation notes](docs/prompt-interaction.md) |

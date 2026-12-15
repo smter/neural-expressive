@@ -25,8 +25,15 @@ The frame numbers below refer to the 60 fps v32 film. Each row gives a visual ob
 - **Entry**. At the handoff, sample the current position, direction, brightness, blur and spread. Carry them into the first moving frame. An initial still with a different leading point creates a jump even with a perfect easing curve.
 - **Editing**. Acknowledge the most recent change close to the caret. Leave earlier text neutral. Avoid replaying entrance geometry on focus, IME composition or every keystroke. Respect selection, horizontal scrolling and forced colors.
 - **Waiting**. Loop the smallest cue that communicates ongoing activity. Wrap a contour by arc length. A repeating bloom can use `(1 - cos(2πt/T)) / 2` to meet its starting value with zero velocity. A position on a moving path should retain its velocity at the join. Do not run a one-shot reveal in reverse.
-- **Finished**. Let an answer, check or other persistent status take over. Freeze the light and stop scheduling frames. Show a percentage only when the application has a measured value. Announce significant changes once.
-- **Interrupted**. Stop motion immediately, invalidate the old request and preserve the draft. Show recovery where the work started. Returning to an illustration can replay the entrance. Returning to a real screen restores the task as it is.
+- **Handoff**. Continue from the current phase as the new actor’s color takes over. Pause the affected trace for a human decision. Keep the action and named actor visible. [See the workflow example](product-workflows.md#carry-identity-through-the-handoff).
+- **Finished**. Let the durable result replace the cue for that operation. Stop scheduling its frames. Other active steps keep their own indicators. Show a percentage only when the application has a measured value. Announce significant changes once.
+- **Interrupted**. Stop the interrupted cue, invalidate the old request and preserve the draft and any confirmed work. Show recovery where the work started. Returning to a real screen restores the current task without an entrance.
+
+### Separate the light layers
+
+In a writing tool, wrap the glow around a single measured outline. Give it a broad falloff with thin local reflections. Let the brightest glint settle first, withdraw the activation diamonds completely, then fade the soft spill. During sustained typing keep the text area quiet. Pause caret-following effects during IME composition. Replay only for a new activation. Check the final frames with a taller field. Extend the moving glow far enough to fade inside its own layer before clipping to the fixed shape.
+
+In the [sound mixer](../assets/guide/index.html#18-soundscape), slow environmental folds can persist while the player is paused. A voice meter belongs to playback and must stop. Test the two signals independently. Pick lifetimes that suit the task. Long reading, side-by-side comparison and an immersive scene place different demands on attention.
 
 For example, on an audio export button a short inward glow can acknowledge the click. Show “Preparing export” until the encoder supplies progress. Then let the measured value own the indicator. On success replace the moving edge with “Open folder”. On failure keep the mix settings and show “Retry”. Reduced motion can use the same labels with an immediate change of state.
 

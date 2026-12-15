@@ -1,5 +1,5 @@
 interface:
   display_name: "Google AI Era Design"
-  short_description: "Build light and motion around real product actions"
+  short_description: "Design AI layouts, motion, handoffs and editable results"
   brand_color: "#2369E8"
-  default_prompt: "Use $google-ai-era-design to turn this product flow into a working interface with clear motion, recoverable actions and a calm result."
+  default_prompt: "Use $google-ai-era-design to design this flow from the final result back to the first action, with clear handoffs and edits I can verify."
