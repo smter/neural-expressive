@@ -486,13 +486,13 @@
             </div>
             <div class="pb-tile pb-workspace-tile" id="tile-workspace">
               <div class="ws-trio">
-                <button type="button" class="ws-app" data-app="gmail" aria-label="Gmail icon pulse">
+                <button type="button" class="ws-app" data-app="gmail" aria-label="Open sample flight">
                   <canvas data-mark="Gmail" width="140" height="140" aria-hidden="true"></canvas>
                 </button>
-                <button type="button" class="ws-app" data-app="calendar" aria-label="Calendar icon pulse">
+                <button type="button" class="ws-app" data-app="calendar" aria-label="View planned days">
                   <canvas data-mark="Calendar" width="140" height="140" aria-hidden="true"></canvas>
                 </button>
-                <button type="button" class="ws-app" data-app="chat" aria-label="Chat icon pulse">
+                <button type="button" class="ws-app" data-app="chat" aria-label="Ask a question">
                   <canvas data-mark="Chat" width="140" height="140" aria-hidden="true"></canvas>
                 </button>
               </div>
@@ -508,9 +508,9 @@
                   <span>5G</span>
                 </div>
                 <div class="gp-bar">
-                  <span class="gp-menu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h12"/></svg></span>
-                  <span class="gp-model">Gemini <small>Flash ▾</small></span>
-                  <span class="gp-edit"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></span>
+                  <button type="button" class="gp-menu" aria-label="View itinerary"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h12"/></svg></button>
+                  <span class="gp-model">Gemini <small>Flash</small></span>
+                  <button type="button" class="gp-edit" aria-label="New question"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
                 </div>
                 <div class="gp-center">
                   <svg class="gp-spark" viewBox="0 0 40 40" width="30" height="30">
@@ -519,20 +519,21 @@
                     </defs>
                     <path d="M20 2c1.2 10.2 7.8 16.8 18 18-10.2 1.2-16.8 7.8-18 18-1.2-10.2-7.8-16.8-18-18 10.2-1.2 16.8-7.8 18-18z" fill="url(#gp-sp-g)"/>
                   </svg>
-                  <div class="gp-greet">What can I help<br/>with, Ryan?</div>
+                  <div class="gp-greet" role="status">What can I help<br/>with, Ryan?</div>
                   <div class="gp-mood-row">
                     <button type="button" class="gp-mood active" data-aura="sky">Sky</button>
                     <button type="button" class="gp-mood" data-aura="aurora">Aurora</button>
                     <button type="button" class="gp-mood" data-aura="rose">Rose</button>
                   </div>
                 </div>
-                <div class="gp-input-bar">
-                  <span class="gp-ib-plus">+</span>
-                  <span class="gp-ib-txt">Ask Gemini</span>
-                  <span class="gp-ib-ic"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span>
-                </div>
+                <form class="gp-input-bar">
+                  <button type="button" aria-label="Insert example" class="gp-ib-plus">+</button>
+                  <input class="gp-ib-txt" aria-label="Ask about Fairbanks" placeholder="Ask Gemini" maxlength="160" enterkeyhint="send">
+                  <button type="button" class="gp-ib-ic" aria-label="Insert voice example"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+                  <button type="submit" aria-label="Send"><svg aria-hidden="true" fill="currentColor" height="24" viewBox="0 -960 960 960" width="24"><path d="M440-647 244-451q-12 12-28 11.5T188-452q-11-12-11.5-28t11.5-28l264-264q6-6 13-8.5t15-2.5q8 0 15 2.5t13 8.5l264 264q11 11 11 27.5T772-452q-12 12-28.5 12T715-452L520-647v447q0 17-11.5 28.5T480-160q-17 0-28.5-11.5T440-200v-447Z"/></svg></button>
+                </form>
                 <div class="gp-kb-row" aria-hidden="true">
-                  <span>Q</span><span>W</span><span>E</span><span>R</span><span>T</span><span>Y</span><span>U</span><span>I</span><span>O</span><span>P</span>
+                  <button type="button" tabindex="-1">Q</button><button type="button" tabindex="-1">W</button><button type="button" tabindex="-1">E</button><button type="button" tabindex="-1">R</button><button type="button" tabindex="-1">T</button><button type="button" tabindex="-1">Y</button><button type="button" tabindex="-1">U</button><button type="button" tabindex="-1">I</button><button type="button" tabindex="-1">O</button><button type="button" tabindex="-1">P</button>
                 </div>
               </div>
             </div>
@@ -545,10 +546,14 @@
                   <path d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3C2.3 8.8 2 10.4 2 12s.3 3.2 1 4.6L6.4 14z" fill="#fec802"/>
                   <path d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8.1 2 4.7 4.1 3 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z" fill="#fc423f"/>
                 </svg>
-                <span class="ss-x">✕</span>
+                <button type="button" class="ss-x" aria-label="Reset example search"><svg aria-hidden="true" fill="currentColor" height="24" viewBox="0 -960 960 960" width="24"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg></button>
               </div>
-              <div class="ss-tabs"><strong class="ss-tab-on">AI Mode ▾</strong><span>All</span><span>Images</span><span>Shopping</span><span>News</span></div>
-              <div class="ss-query">would these be ok in the rain?</div>
+              <div class="ss-tabs" role="group" aria-label="Trip topics">
+                <button type="button" aria-pressed="true">Flight</button>
+                <button type="button" aria-pressed="false">Packing</button>
+                <button type="button" aria-pressed="false">Itinerary</button>
+              </div>
+              <div class="ss-query">When is my flight?</div>
               <div class="ss-status-wrap">
                 <button type="button" class="ss-status-pill" id="ss-status-pill">
                   <span id="ss-status-text">Personalizing</span>
@@ -578,11 +583,11 @@
             </article>
             <div class="pb-tile pb-hugo-tile">
               <div class="hugo-halo" aria-hidden="true"></div>
-              <div class="hugo-title">Hi Hugo, what’s on your mind?</div>
-              <div class="hugo-bar">
-                <span>+ Ask Gemini</span>
-                <span class="hugo-chip">Flash Extended ▾</span>
-              </div>
+              <div class="hugo-title" role="status">Hi Hugo, what’s on your mind?</div>
+              <form class="hugo-bar">
+                <input aria-label="Ask a trip question" placeholder="Ask Gemini" maxlength="160">
+                <button type="submit" class="hugo-chip">Ask</button>
+              </form>
             </div>
             </div>
           </div>
@@ -602,18 +607,19 @@
             </div>
           </div>
 
+          <input type="file" id="orb-file" accept="image/png, image/jpeg, image/webp" hidden>
           <div class="const-stage" id="const-stage">
             <canvas id="const-ripple-canvas" class="const-ripple-canvas" aria-hidden="true"></canvas>
             <!-- Floating controls matching v0 f_012 - f_014 -->
             <div class="c-node c-stack" style="left:4%;top:14%;">
-              <button type="button" class="c-menu-row"><span>Create new</span><span>→</span></button>
-              <button type="button" class="c-menu-row"><span>Templates</span><span>→</span></button>
+              <button type="button" class="c-menu-row" data-action="create"><span>Create new</span><span>→</span></button>
+              <button type="button" class="c-menu-row" data-action="templates"><span>Templates</span><span>→</span></button>
             </div>
-            <button type="button" class="c-node c-dark-pill" style="left:45%;top:10%;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg><span>Entrance</span></button>
-            <button type="button" class="c-node c-dark-pill" style="right:6%;top:18%;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg><span>New_project_…</span><span class="c-x-badge">×</span></button>
-            <button type="button" class="c-node c-blue-circle" style="left:28%;top:28%;" aria-label="Favorite"><svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
-            <button type="button" class="c-node c-navy-circle" style="left:20%;top:54%;" aria-label="Microphone"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#9fc0ff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
-            <button type="button" class="c-node c-ring-loader" style="left:7%;top:62%;" aria-label="Loading arc">
+            <button type="button" class="c-node c-dark-pill" data-action="entrance" style="left:45%;top:10%;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg><span>Entrance</span></button>
+            <button type="button" class="c-node c-dark-pill" data-action="project" style="right:6%;top:18%;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg><span>Trip plan</span></button>
+            <button type="button" class="c-node c-blue-circle" style="left:28%;top:28%;" aria-label="Favorite" data-action="favorite"><svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+            <button type="button" class="c-node c-navy-circle" style="left:20%;top:54%;" aria-label="Microphone" data-action="microphone"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#9fc0ff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+            <button type="button" class="c-node c-ring-loader" style="left:7%;top:62%;" aria-label="Loading arc" data-action="loading">
               <svg viewBox="0 0 64 64" width="58" height="58"><circle cx="32" cy="32" r="22" fill="none" stroke="#1c357a" stroke-width="8" stroke-dasharray="14 140" stroke-linecap="round"/><circle cx="32" cy="32" r="22" fill="none" stroke="#3186ff" stroke-width="8" stroke-dasharray="88 140" stroke-dashoffset="-22" stroke-linecap="round"/></svg>
             </button>
 
@@ -622,18 +628,19 @@
               <svg viewBox="0 0 48 48" width="44" height="44"><path d="M24 4c1.6 11.4 8.6 18.4 20 20-11.4 1.6-18.4 8.6-20 20-1.6-11.4-8.6-18.4-20-20 11.4-1.6 18.4-8.6 20-20z" fill="#fff"/></svg>
             </button>
 
-            <button type="button" class="c-node c-blue-tall" style="left:62%;top:28%;" aria-label="Upload"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V3M3 12l9-9 9 9"/></svg></button>
-            <button type="button" class="c-node c-dark-pill" style="right:10%;top:42%;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Tune</span></button>
-            <button type="button" class="c-node c-blue-pill" id="const-animate-btn" style="right:14%;bottom:16%;"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff"><path d="M12 2c.7 5.5 4.5 9.3 10 10-5.5.7-9.3 4.5-10 10-.7-5.5-4.5-9.3-10-10 5.5-.7 9.3-4.5 10-10z"/></svg><span>Animate</span></button>
-            <button type="button" class="c-node c-blue-circle" style="left:21%;bottom:10%;" aria-label="Energy Bolt"><svg viewBox="0 0 24 24" width="20" height="20" fill="#d8eaff"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg></button>
+            <button type="button" class="c-node c-blue-tall" style="left:62%;top:28%;" aria-label="Preview a local image" data-action="image"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V3M3 12l9-9 9 9"/></svg></button>
+            <button type="button" class="c-node c-dark-pill" data-action="tune" style="right:10%;top:42%;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Tune</span></button>
+            <button type="button" class="c-node c-blue-pill" id="const-animate-btn" data-action="animate" style="right:14%;bottom:16%;"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff"><path d="M12 2c.7 5.5 4.5 9.3 10 10-5.5.7-9.3 4.5-10 10-.7-5.5-4.5-9.3-10-10 5.5-.7 9.3-4.5 10-10z"/></svg><span>Animate</span></button>
+            <button type="button" class="c-node c-blue-circle" style="left:21%;bottom:10%;" aria-label="Energy Bolt" data-action="energy"><svg viewBox="0 0 24 24" width="20" height="20" fill="#d8eaff"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg></button>
 
             <!-- Signature "Generating" Laser-Bottom Pill (v0 f_014) -->
-            <button type="button" class="c-gen-pill" id="const-gen-pill">
+            <button type="button" class="c-gen-pill" id="const-gen-pill" data-action="generate">
               <span class="cgp-laser" aria-hidden="true"></span>
               <span class="cgp-txt">Generating</span>
-              <span class="cgp-badges"><i>G</i><i>M</i><i>✦</i></span>
+              <span class="cgp-badges" aria-hidden="true"><canvas width="52" height="52" data-mark="Gmail"></canvas><canvas width="52" height="52" data-mark="Photos"></canvas><canvas width="52" height="52" data-mark="Calendar"></canvas></span>
             </button>
           </div>
+          <p id="const-feedback" role="status">Choose a control to change the light or open your plan.</p>
         </div>
         </div>
       </div>

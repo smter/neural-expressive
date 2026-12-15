@@ -1041,7 +1041,9 @@
   // Tile 2: Luminous Arrow Launch
   const arrowPill = document.getElementById("luminous-arrow-pill");
   if (arrowPill) {
+    arrowPill.setAttribute("aria-label","View trip summary");
     arrowPill.addEventListener("click", () => {
+      trip.plan();
       arrowPill.classList.remove("launching");
       void arrowPill.offsetWidth;
       arrowPill.classList.add("launching");
@@ -1056,6 +1058,9 @@
       void btn.offsetWidth;
       btn.classList.add("pulsing");
       Sound.chime(480 + idx * 90, 0.24, 0.04);
+      if (btn.dataset.app === "gmail") trip.watch();
+      if (btn.dataset.app === "calendar") trip.plan();
+      if (btn.dataset.app === "chat") document.querySelector(".gp-ib-txt").focus();
     });
   });
 
@@ -1070,17 +1075,48 @@
     });
   });
 
-  // Tile 5: Search AI Mode Status Pill Cycler
-  const ssStatusText = document.getElementById("ss-status-text");
-  const ssStatusPill = document.getElementById("ss-status-pill");
-  const SS_STATES = ["Personalizing", "Searching", "Checking weather", "Ready"];
-  let ssIdx = 0;
-  function advanceSearchStatus() {
-    ssIdx = (ssIdx + 1) % SS_STATES.length;
-    if (ssStatusText) ssStatusText.textContent = SS_STATES[ssIdx];
+  const compactInput = document.querySelector(".gp-ib-txt");
+  const compactAnswer = document.querySelector(".gp-greet");
+  function setQuestion(text) {
+    compactInput.value = text;
+    compactInput.focus();
+    compactAnswer.classList.remove("answered");
+    compactAnswer.textContent = "What can I help with, Ryan?";
   }
-
-  if (ssStatusPill) ssStatusPill.addEventListener("click", () => { advanceSearchStatus(); Sound.chime(560, 0.2, 0.035); });
+  document.querySelector(".gp-menu").addEventListener("click",trip.plan);
+  document.querySelector(".gp-edit").addEventListener("click",() => setQuestion(""));
+  document.querySelector(".gp-ib-plus").addEventListener("click",() => setQuestion("What should I pack?"));
+  document.querySelector(".gp-ib-ic").addEventListener("click",() => setQuestion(voiceQuestion));
+  document.querySelectorAll(".gp-kb-row button").forEach(key => key.addEventListener("click",() => {
+    if (compactInput.value.length < compactInput.maxLength) setQuestion(compactInput.value+key.textContent.toLowerCase());
+  }));
+  for (const [selector,output] of [[".gp-input-bar",compactAnswer],[".hugo-bar",document.querySelector(".hugo-title")]]) {
+    const form = document.querySelector(selector);
+    form.addEventListener("submit",event => {
+      event.preventDefault();
+      const input = form.querySelector("input");
+      if (!input.value.trim()) return input.focus();
+      output.classList.add("answered");
+      output.textContent = tripReply(input.value).text;
+      output.scrollTop = 0;
+    });
+  }
+  const ssStatusText = document.getElementById("ss-status-text");
+  const topics = document.querySelectorAll(".ss-tabs button");
+  let topic = 0, ssIdx = 0;
+  function pickTopic(i) {
+    topic = i; ssIdx = 0;
+    topics.forEach((button,n) => button.setAttribute("aria-pressed",String(n===i)));
+    document.querySelector(".ss-query").textContent = ["When is my flight?","What’s left to pack?","What’s on my itinerary?"][i];
+    ssStatusText.textContent = "Personalizing";
+  }
+  topics.forEach((button,i) => button.addEventListener("click",() => pickTopic(i)));
+  document.querySelector(".ss-x").addEventListener("click",() => pickTopic(0));
+  document.getElementById("ss-status-pill").addEventListener("click",() => {
+    if (++ssIdx === 2) { [trip.watch,trip.packing,trip.plan][topic](); pickTopic(topic); }
+    else ssStatusText.textContent = "View result";
+    Sound.chime(560, 0.2, 0.035);
+  });
 
   // Tile 6b: Interactive Circle to Search (v0 f_033 + v2 right tile)
   const ctsSheet = document.getElementById("cts-sheet");
@@ -1250,6 +1286,7 @@
       m3Slider.setAttribute("aria-valuenow", String(Math.round(pct)));
     }
     setIntensity(72);
+    document.querySelector('[data-action="energy"]').addEventListener("click",() => setIntensity(+m3Slider.getAttribute("aria-valuenow") > 70 ? 18 : 92));
     m3Slider.addEventListener("keydown", e => {
       const current = Number(m3Slider.getAttribute("aria-valuenow"));
       const values = {Home:18, End:92, ArrowRight:current+2, ArrowUp:current+2, ArrowLeft:current-2, ArrowDown:current-2};
@@ -1262,7 +1299,6 @@
   }
 
   const constRippleCanvas = document.getElementById("const-ripple-canvas");
-  const constAnimateBtn = document.getElementById("const-animate-btn");
   const ripples = [];
   if (constRippleCanvas) {
     const rctx = constRippleCanvas.getContext("2d");
@@ -1272,21 +1308,53 @@
       constRippleCanvas.height = rect.height || 430;
     }
     new ResizeObserver(resizeRipples).observe(constRippleCanvas);
-    function spawnRipple(source = constAnimateBtn) {
-      if (!motion.matches) ripples.push({ r: 46, alpha: 0.9, source });
+    function spawnRipple(source) {
+      if (!motion.matches) { ripples.push({ r: 46, alpha: 0.9, source }); refreshRipples(); }
       Sound.chime(520, 0.32, 0.045);
     }
-    const controls = document.querySelectorAll("#const-stage button");
-    controls.forEach(el => el.addEventListener("click", () => {
-      controls.forEach(button => button.setAttribute("aria-pressed", String(button === el)));
-      if (el !== constAnimateBtn) spawnRipple(el);
+    const stage = document.getElementById("const-stage");
+    const orb = document.getElementById("const-orb");
+    const feedback = document.getElementById("const-feedback");
+    const localImage = document.getElementById("orb-file");
+    let imageURL;
+    localImage.addEventListener("change", () => {
+      const file = localImage.files[0];
+      if (!file || !["image/png","image/jpeg","image/webp"].includes(file.type)) return;
+      if (imageURL) URL.revokeObjectURL(imageURL);
+      imageURL = URL.createObjectURL(file);
+      orb.style.background = `center / cover url("${imageURL}")`;
+      feedback.textContent = `Local preview · ${file.name}`;
+    });
+    function toggle(button) {
+      const active = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed",String(active));
+      return active;
+    }
+    const actions = {
+      create:trip.create, templates:trip.generate, project:trip.plan,
+      tune:() => m3Slider.focus(),
+      entrance:() => { if (!motion.matches) orb.animate([{opacity:0,scale:'.65'},{opacity:1,scale:'1'}],{duration:700,easing:'ease-out'}); },
+      favorite:el => { feedback.textContent = toggle(el) ? "Trip marked as a favorite" : "Removed from favorites"; },
+      microphone:() => setQuestion(voiceQuestion),
+      loading:el => { el.style.animationPlayState = toggle(el) ? "paused" : "running"; },
+      image:() => localImage.click(),
+      animate:el => {
+        const active = toggle(el);
+        stage.classList.toggle("pulsing",active);
+        feedback.textContent = active ? "Pulse on" : "Pulse off";
+      },
+      generate:trip.generate,
+    };
+    stage.querySelectorAll("button").forEach(el => el.addEventListener("click", () => {
+      feedback.textContent = el.getAttribute("aria-label") || el.textContent.trim();
+      spawnRipple(el);
+      actions[el.dataset.action]?.(el);
     }));
-    if (constAnimateBtn) constAnimateBtn.addEventListener("click", () => { spawnRipple(); setTimeout(spawnRipple, 220); });
 
     function drawRipples() {
       const cw = constRippleCanvas.width, ch = constRippleCanvas.height;
       rctx.clearRect(0, 0, cw, ch);
-      if (!ripples.length) return;
+      if (!ripples.length) return false;
       const stage = constRippleCanvas.getBoundingClientRect();
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
@@ -1301,7 +1369,7 @@
         rctx.stroke();
       }
     }
-    onStage(constRippleCanvas, drawRipples);
+    const refreshRipples = onStage(constRippleCanvas, drawRipples);
   }
 
   // --------------------------------------------------------------------------
