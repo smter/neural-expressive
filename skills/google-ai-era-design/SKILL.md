@@ -1,6 +1,6 @@
 ---
 name: google-ai-era-design
-description: Design, implement or critique a Google AI Era–inspired interface, visual system or motion study. Use for Google Design page composition, expressive AI interactions, agent handoffs, editable results, luminous prompts, folded spark fields, voice, selection, hue-shifted icons and frame comparisons. Includes annotated boards and offline renderers. General Material component setup alone is outside this scope.
+description: Design, implement or critique a Google AI Era–inspired interface, visual system or motion study. Use for Google Design page composition, expressive AI interactions, agent handoffs, editable results, luminous prompts, folded spark fields, voice, selection, icon families, optical sizing, layered marks and frame comparisons. Includes annotated boards and offline renderers. General Material component setup alone is outside this scope.
 ---
 
 # Google AI Era design
@@ -34,7 +34,7 @@ For an editorial page, introduce one subject and a reason to care. Let the reade
 | Flowing diamond backdrop | [Live folds](assets/guide/index.html#18-soundscape) | [Timing](references/energy-and-cadence.md#ambient-folds) · [Renderer](assets/ambient-field.js) |
 | A button, watch or phone | [Local contours](assets/13-local-light.png) | [Surfaces and optional shader](references/shaders-and-bento.md) |
 | Color, overlap or focus | [Ramps](assets/06-hue-shift-pills.png) · [Contact](assets/07-one-plus-one-equals-three.png) | [Color and optics](references/color-and-optics.md) |
-| Icons, type or an identity reveal | [Silhouettes](assets/08-icons-bento.png) · [Two scales](assets/10-fluid-gradient-g.png) | [Icons and identity](references/icons-and-identity.md) |
+| Icons, small brand marks, type or an identity reveal | [Silhouettes](assets/08-icons-bento.png) · [Two scales](assets/10-fluid-gradient-g.png) | [Icons and identity](references/icons-and-identity.md) |
 | Match an edit or critique an effect | [Shot log](references/film.md) | [60 fps player](assets/studies/index.html#F782) · [136 cues](assets/studies/score.js) |
 | Review a product flow | [Follow one change](assets/18-soundscape.png) | [Product review](references/product-review.md) |
 
@@ -54,5 +54,6 @@ For the bundled web renderers use classic scripts. Load [energy.js](assets/energ
 ## Verify the result
 
 - For a product, [exercise the relevant path](references/product-review.md). Change a value, interrupt, retry and check the downstream result. Compare the outcome with all light layers off. Keep static work legible in its chosen pose.
+- For an icon family, compare the smallest use in color, grayscale and solid ink. [Trace the light](references/icons-and-identity.md#trace-the-hidden-corner) to a physical edge or a meaningful source. Check the real background and the fully separated pose when layers move.
 - For motion, compare rest, first movement, peak, handoff, loop seam and exit at the intended size. Look at the path, sharp side, darkest gap, color order and moment of transfer. For close studies compare matching source crops as well as the live interface.
 - State what was tested, what remains simulated and which choices extend the reference. Never imply official approval or a pixel match without evidence.

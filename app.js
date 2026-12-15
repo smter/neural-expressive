@@ -1528,7 +1528,8 @@
   const icInspector = document.getElementById("ic-inspector-badge");
   const markLarge = document.getElementById("mark-large");
   const btnIconWave = document.getElementById("btn-icon-wave");
-  const btnSil = document.getElementById("btn-silhouette");
+  const iconPanel = document.getElementById("icons-bento");
+  const markModes = iconPanel.querySelectorAll(".mark-modes button");
   const marks = Object.keys(Marks.notes);
   let markIndex = 1, cycling = false, markAge = 0, markLast = 0;
   function showIcon(next) {
@@ -1566,10 +1567,12 @@
     refreshMark();
   }
   btnIconWave.addEventListener("click", runBioluminescentWave);
-  btnSil.addEventListener("click", () => {
-    const on = document.getElementById("icons-bento").classList.toggle("silhouette");
-    btnSil.setAttribute("aria-pressed",String(on));
-  });
+  for (const mode of markModes) {
+    mode.addEventListener("click", () => {
+      iconPanel.dataset.view = mode.dataset.view;
+      for (const option of markModes) option.setAttribute("aria-pressed", String(option === mode));
+    });
+  }
 
   // 9. ACT VI — Wordmark Evolution (v4_sheet.png) & Fluid Gradient G Finale
   // --------------------------------------------------------------------------

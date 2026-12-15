@@ -21,6 +21,8 @@ Choose the probes that fit the brief. Start with a concrete before value, a chan
 - Inspect the few frames before light disappears. Look for a clipped moving edge, two superimposed grids, a restarted loop or a hue snap. Repeat with reduced motion. Hide the view and return during work. Ambient movement should never impersonate activity.
 - For media, play the changed passage and compare a neighbor. Check an export if supported. Report which state was simulated, which action was exercised and which result you could actually inspect.
 
+For an icon or brand accent, [check the family in context](icons-and-identity.md#inspect-the-delivered-size). Compare the smallest visible mark against a busy crop and its neighboring controls.
+
 ## Record a finding
 
 A useful report identifies the action, the observed outcome and the remaining uncertainty. For example, “I changed rain from 30% to 15%, reopened the saved mix and found 15% with the piano unchanged. I checked this on one device. Cross-device sync was outside this test.” Use values you observed. [The mixer board](../assets/18-soundscape.png) provides a different starting exercise with a saved level of 30%.

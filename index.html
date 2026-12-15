@@ -810,11 +810,15 @@
           </div>
           <div class="mark-chooser essay-copy">
             <h3>What makes an icon familiar?</h3>
-            <p>Choose a mark, then switch off the color. Look for the one shape that gives it away.</p>
+            <p>Choose a mark. Grayscale keeps the shading. Silhouette reveals which openings go all the way through.</p>
             <div class="ib-center-grid" id="ib-center-grid" role="group" aria-label="Choose a mark"></div>
             <div class="icons-toolbar">
               <button type="button" class="ic-tool-btn" id="btn-icon-wave">Play the icons</button>
-              <button type="button" class="ic-tool-btn" id="btn-silhouette" aria-pressed="false">Monochrome</button>
+              <div class="mark-modes" role="group" aria-label="Icon appearance">
+                <button type="button" data-view="color" aria-pressed="true">Original</button>
+                <button type="button" data-view="gray" aria-pressed="false">Grayscale</button>
+                <button type="button" data-view="ink" id="btn-silhouette" aria-pressed="false">Silhouette</button>
+              </div>
             </div>
           </div>
         </div>

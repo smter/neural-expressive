@@ -37,6 +37,8 @@ The current renderer softens both color and alpha on a separate transparent laye
 
 ![Interactive contact colors](../assets/07-one-plus-one-equals-three.png)
 
+For diffuse layers in an icon, [follow the hidden corner](icons-and-identity.md#trace-the-hidden-corner). The geometric study below uses a sharp boundary.
+
 Design a third, brighter hue that occupies just the intersection. Ordinary opacity mixing cannot guarantee the desired color. The demo uses a clipped duplicate of the moving path. For two independent fills and a designed contact, give the duplicate the same transform as the original. No light should remain when the paths separate. This is an art-directed overlap, not a physical lighting simulation.
 
 ```html

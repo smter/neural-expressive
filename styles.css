@@ -1448,10 +1448,15 @@ html.opening { scroll-behavior: auto; overflow-anchor: none; }
 .ib-center-grid button[aria-pressed=true] { background: #fff; border-color: #347bea; }
 .ib-center-grid canvas { display: block; width: 100%; }
 .ws-app canvas { width: 54px; height: 54px; }
-.marks.silhouette canvas { filter: grayscale(1); }
-.icons-toolbar { display: flex; gap: 9px; flex-wrap: wrap; }
-.ic-tool-btn { font: 500 15px var(--page-font); color: #212630; border: 1px solid #bec5d1; background: transparent; padding: 12px 18px; border-radius: 99px; }
-.ic-tool-btn:first-child, .ic-tool-btn[aria-pressed=true] { background: #15171b; border-color: transparent; color: white; }
+/* Filter only the transparent artwork. A painted white detail merges into the ink. */
+.marks[data-view="gray"] canvas { filter: grayscale(1); }
+.marks[data-view="ink"] canvas { filter: brightness(0); }
+.icons-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mark-modes { display: flex; padding: 3px; border-radius: 99px; background: #e4eaf2; }
+.icons-toolbar button { font: 500 14px var(--page-font); border: 0; padding: 0 clamp(9px,1vw,15px); min-height: 40px; border-radius: 99px; }
+.mark-modes button { background: transparent; color: #303846; }
+.mark-modes button[aria-pressed=true] { background: white; color: #114fae; box-shadow: 0 1px 4px #102e5a1a; }
+.icons-toolbar .ic-tool-btn { background: #15171b; color: white; min-height: 46px; padding-inline: 18px; }
 @media (max-width: 800px) {
   .marks .spread { display: flex; flex-direction: column; }
   .marks .mark-chooser { display: contents; }
@@ -1461,7 +1466,7 @@ html.opening { scroll-behavior: auto; overflow-anchor: none; }
   #mark-large { width: min(46vw,240px); }
   #ic-inspector-badge { font-size: 15px; margin: 6px 0 0; }
   .marks .ib-center-grid { margin: 0; padding: 0; width: min(100%,435px); }
-  .ic-tool-btn { font-size: 14px; padding: 11px 12px; }
+  .icons-toolbar { justify-content: center; }
 }
 
 /* ACT VI: WORDMARK EVOLUTION (v4) & FLUID GRADIENT G FINALE (v0 f_049)       */
